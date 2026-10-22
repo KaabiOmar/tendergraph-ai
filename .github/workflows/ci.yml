@@ -1,0 +1,76 @@
+# CI Sprint 0 : qualité Python + validation Terraform.
+# Aucun accès AWS ici (pas de secrets, pas de plan). L'authentification OIDC
+# et `terraform plan` en CI arrivent au Sprint 7.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python — lint & tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies (lockfile must be committed)
+        run: uv sync --locked
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format check
+        run: uv run ruff format --check .
+
+      - name: Unit tests (no network, no docker)
+        run: uv run pytest
+
+  terraform:
+    name: Terraform — fmt & validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          # Remplacer par la version exacte utilisée par l'équipe (terraform version)
+          terraform_version: latest
+
+      - name: terraform fmt
+        run: terraform fmt -check -recursive infrastructure/terraform
+
+      - name: terraform validate (bootstrap)
+        working-directory: infrastructure/terraform/bootstrap
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+      - name: terraform validate (dev)
+        working-directory: infrastructure/terraform/environments/dev
+        run: |
+          terraform init -backend=false -input=false
+          terraform validate
+
+  compose:
+    name: Docker Compose — config
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate docker-compose.yml
+        run: cp .env.example .env && docker compose config --quiet

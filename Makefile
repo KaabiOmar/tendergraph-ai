@@ -1,0 +1,62 @@
+# TenderGraph AI — raccourcis de développement
+# Sous Windows : utiliser WSL2 (recommandé) ou lancer les commandes à la main.
+
+TF_DIR := infrastructure/terraform
+
+.PHONY: help check-env setup up down reset ps logs db-check kafka-check \
+        lint fmt test smoke tf-fmt tf-validate
+
+help:  ## Affiche cette aide
+	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
+
+check-env:  ## Vérifie les outils installés
+	@bash scripts/check_env.sh
+
+setup:  ## Installe l'environnement Python + hooks pre-commit
+	uv sync
+	uv run pre-commit install
+
+up:  ## Démarre PostgreSQL et Kafka
+	docker compose up -d
+	@echo "Attendre l'état 'healthy' : make ps"
+
+down:  ## Arrête les services (conserve les données Postgres)
+	docker compose down
+
+reset:  ## Arrête les services ET supprime les volumes (destructif)
+	docker compose down -v
+
+ps:  ## État des services
+	docker compose ps
+
+logs:  ## Logs des services
+	docker compose logs -f --tail=100
+
+db-check:  ## Vérifie les extensions PostgreSQL
+	docker compose exec postgres sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c "SELECT extname, extversion FROM pg_extension ORDER BY extname;"'
+
+kafka-check:  ## Vérifie que le broker Kafka répond
+	docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
+	@echo "Broker OK (liste vide attendue au Sprint 0)"
+
+lint:  ## Lint + vérification du formatage
+	uv run ruff check .
+	uv run ruff format --check .
+
+fmt:  ## Formate le code Python et Terraform
+	uv run ruff check --fix .
+	uv run ruff format .
+	terraform fmt -recursive $(TF_DIR)
+
+test:  ## Tests unitaires (sans réseau ni docker)
+	uv run pytest
+
+smoke:  ## Teste l'accès réel aux API BOAMP, TED, Recherche d'entreprises
+	uv run python scripts/smoke_sources.py
+
+tf-fmt:  ## Vérifie le formatage Terraform
+	terraform fmt -check -recursive $(TF_DIR)
+
+tf-validate:  ## Valide la config Terraform sans backend ni accès AWS
+	cd $(TF_DIR)/bootstrap && terraform init -backend=false -input=false >/dev/null && terraform validate
+	cd $(TF_DIR)/environments/dev && terraform init -backend=false -input=false >/dev/null && terraform validate

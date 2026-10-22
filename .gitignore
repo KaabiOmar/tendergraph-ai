@@ -1,0 +1,65 @@
+# --- Secrets & configuration locale ---------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials
+.aws/
+
+# --- Python ----------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+dist/
+build/
+
+# --- Données locales (jamais dans Git : volumétrie + licences + RGPD) -------
+data/
+mlruns/
+mlartifacts/
+spark-warehouse/
+metastore_db/
+derby.log
+checkpoints/
+
+# --- Terraform ---------------------------------------------------------------
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+backend.hcl
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+# NB : .terraform.lock.hcl DOIT être versionné (versions de providers figées)
+
+# --- Frontend ----------------------------------------------------------------
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+.vercel/
+
+# --- OS / IDE ----------------------------------------------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp

@@ -1,0 +1,8 @@
+# Copier en terraform.tfvars (non versionné) puis adapter.
+aws_profile        = "tendergraph"
+monthly_budget_usd = 15
+budget_alert_emails = [
+  "awatef@example.org",
+  "omar@example.org",
+  "viet@example.org",
+]
