@@ -11,7 +11,7 @@ peut pas stocker son state dans un bucket qui n'existe pas encore).
 | `aws_s3_bucket.tfstate` + 6 ressources de configuration | State distant versionné, chiffré, privé, HTTPS | quelques centimes/mois |
 | `aws_budgets_budget.monthly` | Alertes à 25/50/80/100 % + prévision | budgets sans action : non facturés (à revérifier sur la page tarifs AWS Budgets) |
 
-## Procédure (une seule personne — Awatef — après accord de l'équipe)
+## Procédure (une seule personne, après accord explicite)
 
 ```bash
 cd infrastructure/terraform/bootstrap

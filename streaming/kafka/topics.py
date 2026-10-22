@@ -1,0 +1,28 @@
+"""Déclaration des topics Kafka (création explicite, auto-création désactivée).
+
+Kafka n'est pas la source de vérité : `bronze/` l'est. La rétention ne sert
+qu'au rejeu à court terme ; un rejeu complet repart du Data Lake.
+"""
+
+from dataclasses import dataclass
+
+DAY_MS = 24 * 60 * 60 * 1000
+
+
+@dataclass(frozen=True)
+class TopicSpec:
+    name: str
+    partitions: int
+    retention_ms: int
+    description: str
+
+
+TOPICS: tuple[TopicSpec, ...] = (
+    TopicSpec("tenders.raw.boamp", 3, 30 * DAY_MS, "Avis BOAMP bruts (TenderEvent v1)"),
+    TopicSpec("tenders.raw.ted", 3, 30 * DAY_MS, "Avis TED bruts (TenderEvent v1)"),
+    TopicSpec("tenders.normalized", 3, 30 * DAY_MS, "Avis au schéma canonique"),
+    TopicSpec("tenders.enriched", 3, 30 * DAY_MS, "Avis enrichis (besoins extraits)"),
+    TopicSpec("tenders.dead-letter", 1, 90 * DAY_MS, "Messages en échec (DeadLetterEvent v1)"),
+)
+
+TOPIC_NAMES = frozenset(t.name for t in TOPICS)

@@ -1,9 +1,9 @@
 # =============================================================================
-# TenderGraph AI — services locaux (Sprint 0 : socle minimal)
+# TenderGraph AI — services locaux (socle minimal)
 # Usage : docker compose up -d   |   docker compose ps   |   docker compose down
 # Ports exposés uniquement sur 127.0.0.1 (pas d'exposition réseau local).
-# Services ajoutés plus tard : Kafka UI (S2), Spark (S3), API (S4), MLflow (S5),
-# frontend (S6).
+# Services ajoutés avec leurs composants : Kafka UI, Spark, API, workers,
+# MLflow, LLM local, frontend.
 # =============================================================================
 name: tendergraph
 
@@ -50,11 +50,11 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
-      # Les topics sont créés explicitement (Sprint 2), jamais par effet de bord
+      # Les topics sont créés explicitement (streaming/kafka/topics.py), jamais par effet de bord
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
       KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
-    # Sprint 0 : stockage éphémère (perdu au `docker compose down`).
-    # La persistance + rétention seront configurées et testées au Sprint 2.
+    # Stockage éphémère (perdu au `docker compose down`) : Kafka n'est pas la
+    # source de vérité. Persistance à configurer et tester avec les producteurs.
     healthcheck:
       test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
       interval: 15s

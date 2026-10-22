@@ -4,7 +4,7 @@
 TF_DIR := infrastructure/terraform
 
 .PHONY: help check-env setup up down reset ps logs db-check kafka-check \
-        lint fmt test smoke tf-fmt tf-validate
+        lint fmt test smoke tf-fmt tf-validate schemas
 
 help:  ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -37,7 +37,7 @@ db-check:  ## Vérifie les extensions PostgreSQL
 
 kafka-check:  ## Vérifie que le broker Kafka répond
 	docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
-	@echo "Broker OK (liste vide attendue au Sprint 0)"
+	@echo "Broker OK (liste vide tant que les topics ne sont pas créés)"
 
 lint:  ## Lint + vérification du formatage
 	uv run ruff check .
@@ -50,6 +50,9 @@ fmt:  ## Formate le code Python et Terraform
 
 test:  ## Tests unitaires (sans réseau ni docker)
 	uv run pytest
+
+schemas:  ## Régénère les JSON Schema Kafka depuis les modèles Pydantic
+	uv run python scripts/export_schemas.py
 
 smoke:  ## Teste l'accès réel aux API BOAMP, TED, Recherche d'entreprises
 	uv run python scripts/smoke_sources.py

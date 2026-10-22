@@ -13,31 +13,31 @@ ko()   { printf "  %s✘%s %s\n" "$RED" "$RESET" "$1"; FAILED=1; }
 # version_ge A B : vrai si A >= B
 version_ge() { [ "$(printf '%s\n%s\n' "$2" "$1" | sort -V | head -n1)" = "$2" ]; }
 
-check_tool() {  # nom, commande de version, version minimale, obligatoire(1/0), sprint
-  local name=$1 cmd=$2 min=$3 required=$4 sprint=$5 version
+check_tool() {  # nom, commande, version min, obligatoire(1/0), usage
+  local name=$1 cmd=$2 min=$3 required=$4 usage=$5 version
   if ! command -v "${cmd%% *}" >/dev/null 2>&1; then
-    if [ "$required" = 1 ]; then ko "$name absent (requis dès le Sprint 0)";
-    else warn "$name absent (nécessaire au $sprint)"; fi
+    if [ "$required" = 1 ]; then ko "$name absent (requis)";
+    else warn "$name absent (nécessaire pour : $usage)"; fi
     return
   fi
   version=$(eval "$cmd" 2>&1 | grep -Eo '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1)
   if [ -z "$version" ]; then warn "$name présent, version illisible"; return; fi
   if version_ge "$version" "$min"; then ok "$name $version (>= $min)";
   elif [ "$required" = 1 ]; then ko "$name $version trop ancien (>= $min requis)";
-  else warn "$name $version trop ancien pour le $sprint (>= $min)"; fi
+  else warn "$name $version trop ancien pour : $usage (>= $min)"; fi
 }
 
-echo "== Outils requis (Sprint 0) =="
-check_tool "git"            "git --version"            "2.30" 1 "Sprint 0"
-check_tool "docker"         "docker --version"         "24.0" 1 "Sprint 0"
-check_tool "docker compose" "docker compose version"   "2.20" 1 "Sprint 0"
-check_tool "uv"             "uv --version"             "0.5"  1 "Sprint 0"
-check_tool "terraform"      "terraform version"        "1.11" 1 "Sprint 0"
-check_tool "aws cli"        "aws --version"            "2.15" 1 "Sprint 0"
+echo "== Outils requis =="
+check_tool "git"            "git --version"            "2.30" 1 "socle"
+check_tool "docker"         "docker --version"         "24.0" 1 "socle"
+check_tool "docker compose" "docker compose version"   "2.20" 1 "socle"
+check_tool "uv"             "uv --version"             "0.5"  1 "socle"
+check_tool "terraform"      "terraform version"        "1.11" 1 "socle"
+check_tool "aws cli"        "aws --version"            "2.15" 1 "socle"
 
-echo "== Outils requis plus tard =="
-check_tool "java (PySpark)" "java -version"            "17"   0 "Sprint 3"
-check_tool "node"           "node --version"           "20"   0 "Sprint 6"
+echo "== Outils requis par certains composants =="
+check_tool "java (PySpark)" "java -version"            "17"   0 "Spark"
+check_tool "node"           "node --version"           "20"   0 "frontend"
 
 echo "== Python du projet =="
 if command -v uv >/dev/null 2>&1; then
@@ -67,7 +67,7 @@ fi
 
 echo
 if [ "$FAILED" = 0 ]; then
-  printf "%sEnvironnement prêt pour le Sprint 0.%s\n" "$GREEN" "$RESET"
+  printf "%sEnvironnement prêt.%s\n" "$GREEN" "$RESET"
 else
   printf "%sDes prérequis manquent (✘ ci-dessus).%s\n" "$RED" "$RESET"
 fi

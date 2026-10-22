@@ -2,14 +2,14 @@
 
 Ce script n'est PAS un collecteur. Il envoie une seule requête minimale à chaque
 API, affiche le code HTTP, la latence et les clés de premier niveau de la
-réponse, sans présumer du schéma détaillé (qui sera documenté au Sprint 1).
+réponse, sans présumer du schéma détaillé (documenté lors de l'écriture des collecteurs).
 
 Endpoints vérifiés dans la documentation publique le 22/10/2026 :
 - BOAMP  : Opendatasoft Explore v2.1, dataset `boamp`, GET .../records
 - TED    : Search API v3, POST /v3/notices/search (anonyme, sans clé)
 - SIRENE : API Recherche d'entreprises, GET /search (7 req/s max par IP)
 
-Points À VÉRIFIER au Sprint 1 (ne pas considérer comme acquis) :
+Points À VÉRIFIER avant d'écrire les collecteurs (ne pas considérer comme acquis) :
 - TED : syntaxe exacte de la requête experte et noms de champs. Si TED renvoie
   400, le message d'erreur indique le champ fautif ; valider la requête sur
   https://ted.europa.eu/en/search/expert-search
@@ -65,7 +65,7 @@ def build_checks() -> list[Check]:
             name="TED (Search API v3)",
             method="POST",
             url=f"{ted}/v3/notices/search",
-            # À VÉRIFIER (Sprint 1) : alias "PD" (date de publication) et champ
+            # À VÉRIFIER : alias "PD" (date de publication) et champ
             # "publication-number" d'après la documentation de recherche experte.
             body={
                 "query": f"PD>={since}",

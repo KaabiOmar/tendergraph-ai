@@ -1,6 +1,6 @@
-# CI Sprint 0 : qualité Python + validation Terraform.
+# CI : qualité Python, contrats, validation Terraform et Compose.
 # Aucun accès AWS ici (pas de secrets, pas de plan). L'authentification OIDC
-# et `terraform plan` en CI arrivent au Sprint 7.
+# et `terraform plan` en CI viendront avec le module IAM/OIDC.
 name: CI
 
 on:

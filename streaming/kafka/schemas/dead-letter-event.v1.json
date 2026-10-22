@@ -1,0 +1,73 @@
+{
+  "additionalProperties": false,
+  "description": "Message du topic `tenders.dead-letter`. `original` est brut : il peut être invalide.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "event_id": {
+      "format": "uuid",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "failed_at": {
+      "format": "date-time",
+      "title": "Failed At",
+      "type": "string"
+    },
+    "error_type": {
+      "minLength": 1,
+      "title": "Error Type",
+      "type": "string"
+    },
+    "error_message": {
+      "title": "Error Message",
+      "type": "string"
+    },
+    "origin_topic": {
+      "minLength": 1,
+      "title": "Origin Topic",
+      "type": "string"
+    },
+    "origin_partition": {
+      "minimum": 0,
+      "title": "Origin Partition",
+      "type": "integer"
+    },
+    "origin_offset": {
+      "minimum": 0,
+      "title": "Origin Offset",
+      "type": "integer"
+    },
+    "original_key": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Original Key"
+    },
+    "original_value": {
+      "title": "Original Value",
+      "type": "string"
+    }
+  },
+  "required": [
+    "failed_at",
+    "error_type",
+    "error_message",
+    "origin_topic",
+    "origin_partition",
+    "origin_offset",
+    "original_value"
+  ],
+  "title": "DeadLetterEvent",
+  "type": "object"
+}

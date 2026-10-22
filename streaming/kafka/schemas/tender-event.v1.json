@@ -1,0 +1,86 @@
+{
+  "additionalProperties": false,
+  "description": "Message des topics `tenders.raw.*`.",
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "default": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "event_id": {
+      "format": "uuid",
+      "title": "Event Id",
+      "type": "string"
+    },
+    "event_type": {
+      "enum": [
+        "tender.published",
+        "tender.updated"
+      ],
+      "title": "Event Type",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "boamp",
+        "ted"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "source_id": {
+      "minLength": 1,
+      "title": "Source Id",
+      "type": "string"
+    },
+    "tender_uid": {
+      "title": "Tender Uid",
+      "type": "string"
+    },
+    "content_hash": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Content Hash",
+      "type": "string"
+    },
+    "collected_at": {
+      "format": "date-time",
+      "title": "Collected At",
+      "type": "string"
+    },
+    "collector_run_id": {
+      "format": "uuid",
+      "title": "Collector Run Id",
+      "type": "string"
+    },
+    "official_url": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Official Url"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    }
+  },
+  "required": [
+    "event_type",
+    "source",
+    "source_id",
+    "tender_uid",
+    "content_hash",
+    "collected_at",
+    "collector_run_id",
+    "payload"
+  ],
+  "title": "TenderEvent",
+  "type": "object"
+}

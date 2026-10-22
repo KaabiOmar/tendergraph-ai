@@ -1,28 +1,36 @@
 # TenderGraph AI
 
-**Intelligent Public Procurement Opportunity Discovery** — plateforme SaaS B2B
-qui collecte les marchés publics français et européens (BOAMP, TED), les compare
-sémantiquement aux compétences réelles d'une PME et explique chaque
-recommandation à partir des avis officiels.
+**Intelligent Public Procurement Discovery & Bid Assistant** — plateforme SaaS
+B2B qui aide les entreprises à :
 
-Projet de Master 2 Big Data & Intelligence Artificielle — ESGI.
-Équipe : Awatef (infrastructure, AWS, CI/CD) · Omar (ingestion, Kafka, Spark) ·
-Viet (IA, backend, frontend).
+1. **découvrir** les marchés publics français et européens (BOAMP, TED)
+   pertinents pour leurs compétences réelles, avec des recommandations
+   expliquées à partir des avis officiels ;
+2. **préparer leur candidature** : analyse du dossier de consultation,
+   exigences, matrice de conformité, génération des documents dans les modèles
+   imposés, contrôles et export — l'entreprise relit, valide et dépose elle-même.
 
-> **Statut : Sprint 0 — initialisation.** Aucune ressource AWS n'est créée
-> sans accord explicite de l'équipe.
+Projet de Master 2 Big Data & Intelligence Artificielle — ESGI, réalisé à trois.
+
+> **Statut : contrats définis et testés, composants à implémenter.** Aucune
+> ressource AWS n'est créée sans accord explicite.
 
 ## Documentation
 
 | Document | Contenu |
 |---|---|
-| [Analyse de faisabilité](docs/architecture/00-analyse-faisabilite.md) | Difficultés, dépendances, risques, budget AWS |
-| [Architecture technique](docs/architecture/01-architecture-technique.md) | Local, AWS, flux, contrat Kafka, IA |
-| [Stratégie MVP](docs/architecture/02-strategie-mvp.md) | Périmètre, données, protocole d'évaluation |
-| [Plan d'exécution](docs/architecture/03-plan-execution.md) | Répartition, dépendances, jalons |
+| [État des lieux et écarts](docs/architecture/00-etat-des-lieux-et-ecarts.md) | Existant vs cahier des charges |
+| [Architecture](docs/architecture/01-architecture.md) | Discovery, Bid Assistant, stockage, jobs, LLM, AWS |
+| [Faisabilité, risques, budget](docs/architecture/02-faisabilite-risques-budget.md) | Conditions de réussite, risques, coûts |
+| [Ordre de construction](docs/architecture/03-dependances-et-ordre-de-construction.md) | Graphe de dépendances et critères de validation |
+| [Parcours et cas d'usage](docs/functional/parcours-et-cas-usage.md) | Parcours utilisateur, pages, limites du produit |
+| [Contrats](docs/technical/contrats.md) | Index des contrats entre composants |
+| [Modèle de données](docs/data/postgres-model.md) | Tables PostgreSQL |
+| [API](docs/api/endpoints.md) | Contrat REST |
+| [Évaluation](docs/technical/evaluation.md) | Protocoles sur données réelles |
 | [Décisions (ADR)](docs/decisions/) | Choix d'architecture argumentés |
 | [Sources de données](docs/data/sources.md) | Endpoints vérifiés et points à vérifier |
-| [Procédure Sprint 0](docs/setup/sprint-0.md) | Installation pas à pas + définition de « terminé » |
+| [Installation](docs/setup/installation.md) | Mise en place et validation de l'environnement |
 | [Accès AWS](docs/setup/aws-access.md) | Profils CLI, MFA, règles Free Plan |
 
 ## Démarrage rapide
@@ -45,15 +53,17 @@ make smoke                       # accès réel aux API BOAMP, TED, SIRENE
 ## Structure
 
 ```text
-ingestion/        collecteurs BOAMP, TED, SIRENE
-streaming/        Kafka (topics, producteurs, consommateurs) et Spark (ETL)
-ai/               extraction, embeddings, matching, RAG, évaluation
+ingestion/        collecteurs BOAMP, TED, SIRENE ; contrat des événements
+streaming/        Kafka (topics, schémas, producteurs, consommateurs) et Spark (ETL)
+storage/          migrations PostgreSQL, dépôts, stockage objet
+ai/               extraction, embeddings, matching, reranking, RAG, évaluation
+bid_assistant/    analyse des DCE, conformité, génération, rendu, contrôles
 backend/          API FastAPI
 frontend/         application Next.js
 infrastructure/   Terraform (bootstrap, environnements, modules) et Docker
 docs/             architecture, API, données, décisions
 scripts/          outillage de développement
-tests/            tests transverses
+tests/            unitaires, intégration, end-to-end
 ```
 
 ## Règles de l'équipe
@@ -62,6 +72,7 @@ tests/            tests transverses
 - Aucun secret dans Git ; accès AWS par profil CLI, OIDC en CI.
 - Aucun `terraform apply` sans plan partagé et accord ; destruction documentée.
 - Un score de pertinence n'est ni une garantie d'éligibilité ni une probabilité de gain.
+- Aucune information d'entreprise inventée ; aucun dossier présenté comme conforme sans validation humaine.
 
 Voir [CONTRIBUTING.md](CONTRIBUTING.md).
 
