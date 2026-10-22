@@ -4,10 +4,12 @@ version = "0.1.0"
 description = "TenderGraph AI — Intelligent Public Procurement Opportunity Discovery"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
-# Les dépendances métier sont ajoutées sprint par sprint dans des groupes dédiés
-# (ingestion, streaming, backend, ai) pour éviter d'installer PyTorch ou PySpark
-# chez quelqu'un qui ne travaille que sur l'API.
-dependencies = []
+# Socle commun : les contrats de données (Pydantic) sont partagés par tous les
+# composants. Les dépendances lourdes (PySpark, PyTorch, FastAPI...) sont
+# ajoutées dans des groupes dédiés au moment où le composant est implémenté.
+dependencies = [
+    "pydantic>=2.7",
+]
 
 [dependency-groups]
 dev = [
@@ -17,8 +19,8 @@ dev = [
     "httpx>=0.27",
     "pre-commit>=3.7",
 ]
-# Groupes prévus (ajoutés quand le sprint démarre, jamais "au cas où") :
-# ingestion = Sprint 1 · streaming = Sprints 2-3 · backend = Sprint 4 · ai = Sprint 5
+# Groupes prévus, ajoutés avec le composant correspondant (jamais "au cas où") :
+# ingestion, streaming, backend, ai, bid-assistant
 
 [tool.uv]
 # Monorepo applicatif : le projet racine n'est pas un paquet installable.

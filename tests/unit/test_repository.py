@@ -1,4 +1,4 @@
-"""Tests de structure du dépôt (Sprint 0).
+"""Tests de structure du dépôt.
 
 Ils protègent les conventions de sécurité de base : pas de secrets dans les
 fichiers d'exemple, fichiers sensibles bien ignorés par Git.
@@ -7,7 +7,7 @@ fichiers d'exemple, fichiers sensibles bien ignorés par Git.
 import re
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 REQUIRED_DIRS = [
     "docs/architecture",
@@ -19,6 +19,11 @@ REQUIRED_DIRS = [
     "streaming/kafka",
     "streaming/spark",
     "ai/matching",
+    "ai/reranking",
+    "bid_assistant/schemas",
+    "bid_assistant/generation",
+    "storage/database",
+    "tests/e2e",
     "ai/evaluation",
     "backend/app",
     "frontend",

@@ -1,6 +1,6 @@
 ## Objectif
 
-<!-- Quel problème cette PR résout-elle ? Lien vers l'issue / le sprint. -->
+<!-- Quel problème cette PR résout-elle ? Lien vers l'issue / la tâche (docs/architecture/03-…). -->
 
 ## Changements
 

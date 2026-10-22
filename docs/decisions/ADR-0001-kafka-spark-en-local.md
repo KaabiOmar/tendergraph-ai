@@ -1,6 +1,6 @@
 # ADR-0001 — Kafka et Spark exécutés en local au MVP
 
-- Statut : proposé (Sprint 0)
+- Statut : accepté
 - Contexte : crédits AWS ~100 $, compte Free Plan. Amazon MSK et EMR
   permanents coûtent plusieurs dizaines de dollars par mois.
 - Décision : Kafka (KRaft, mono-nœud) et Spark (PySpark `local[*]`) en Docker.
