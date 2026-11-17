@@ -19,8 +19,10 @@ ai = [
 backend = [
     "alembic>=1.14",
     "fastapi>=0.115",
+    "numpy>=2.0",
     "pgvector>=0.3.6",
     "psycopg[binary]>=3.2",
+    "pyarrow>=17",
     "sqlalchemy>=2.0.36",
     "uvicorn[standard]>=0.32",
 ]
@@ -47,7 +49,7 @@ streaming = [
 # Monorepo applicatif : le projet racine n'est pas un paquet installable.
 # Les modules sont importés depuis la racine (pythonpath pytest ci-dessous).
 package = false
-default-groups = ["dev", "ingestion"]
+default-groups = ["dev", "ingestion", "backend"]
 
 [tool.ruff]
 line-length = 100
@@ -59,6 +61,10 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "N", "SIM", "RUF"]
 
 # N812 : `from pyspark.sql import functions as F` est la convention PySpark
 ignore = ["N812"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Idiome FastAPI : dépendances déclarées en valeur par défaut
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.params.Depends"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]

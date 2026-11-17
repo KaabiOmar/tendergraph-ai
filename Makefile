@@ -6,7 +6,7 @@ TF_DIR := infrastructure/terraform
 .PHONY: help check-env setup up down reset ps logs db-check kafka-check \
         lint fmt test smoke tf-fmt tf-validate schemas \
         kafka-topics collect-backfill collect-incremental spark-batch spark-stream \
-        db-migrate db-load demo-profile index
+        db-migrate db-load demo-profile index match api api-schema test-integration
 
 help:  ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -82,6 +82,18 @@ demo-profile:  ## Profil de démonstration depuis les marchés remportés (TITUL
 
 index:  ## Calcule les embeddings manquants (avis, passages, références)
 	uv run --env-file .env --group backend --group ai python -m ai.embeddings.indexer
+
+match:  ## Lance le matching du profil de démonstration (hors API)
+	uv run --env-file .env python -m ai.matching.cli
+
+api:  ## Démarre l'API FastAPI (http://localhost:8000/docs)
+	uv run --env-file .env uvicorn backend.app.main:app --reload --port 8000
+
+api-schema:  ## Régénère frontend/src/lib/api/openapi.json depuis l'API
+	uv run python -m scripts.export_openapi
+
+test-integration:  ## Tests d'intégration contre docker compose (base chargée)
+	uv run --env-file .env pytest -m integration
 
 smoke:  ## Teste l'accès réel aux API BOAMP, TED, Recherche d'entreprises
 	uv run python scripts/smoke_sources.py

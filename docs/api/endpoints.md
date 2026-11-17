@@ -18,7 +18,33 @@ réutilisent les modèles de `bid_assistant/schemas/` et `ai/interfaces.py`.
 | Téléchargements | URL signées valables 5 minutes, émises après contrôle d'autorisation |
 | Uploads | Taille max configurable (défaut 50 Mo/fichier), types vérifiés sur le contenu réel |
 
-## Endpoints
+## Implémenté dans le prototype (Discovery)
+
+Source : `backend/app/routes.py` ; types du frontend générés depuis l'OpenAPI
+(`make api-schema` -> `frontend/src/lib/api/openapi.json`, vérifié par un test).
+
+| Méthode | Route | Réponse |
+|---|---|---|
+| GET | `/health` | `Health` |
+| GET | `/dashboard` | `DashboardOut` : volumes, priorités (score global ≥ 0,6), échéances à 14 jours, fenêtre des données |
+| GET | `/companies/me` | `CompanyProfile` : profil, provenance, compétences sourcées, références |
+| GET | `/recommendations` | `RecommendationPage` (dernière exécution réussie, curseur par rang) |
+| GET | `/recommendations/{id}` | `RecommendationDetail` : `MatchScore` + explication sourcée |
+| POST | `/matches/run` | `202` + `MatchJob` ; exécution en tâche de fond |
+| GET | `/matches/{job_id}` | `MatchRunInfo` (statut `queued` / `running` / `succeeded` / `failed`) |
+| POST | `/feedback` | `201` + `FeedbackOut` |
+| GET | `/opportunities` | `OpportunityPage` (pipeline, curseur par date) |
+| POST | `/opportunities/{tender_id}/save` | `201` créé, `200` si déjà présent |
+| PATCH | `/opportunities/{id}` | `Opportunity` (statut du pipeline, notes) |
+| GET | `/tenders/{id}` | `TenderDetail` |
+
+Simplifications du prototype : pas d'authentification ; l'organisation courante
+est `DEMO_ORGANIZATION_ID` ou l'unique organisation en base (`backend/app/deps.py`).
+Les dépôts filtrent déjà par organisation : l'isolation est testée
+(`backend/tests/test_api_integration.py`). `/dashboard`, `/companies/me` et
+`/matches/{job_id}` complètent le contrat cible ci-dessous.
+
+## Endpoints (contrat cible)
 
 ### Système et authentification
 

@@ -136,7 +136,10 @@ def run_matching(
     *,
     now: datetime | None = None,
     top_n: int = 50,
+    run: MatchRun | None = None,
 ) -> RunResult:
+    """Exécute le matching. `run` permet de compléter une exécution déjà créée
+    (statut `queued`, lancée en tâche de fond par l'API)."""
     now = now or datetime.now(UTC)
     profile = load_profile(session, organization_id, company_id)
     centroid = np.mean([r.embedding for r in profile.references], axis=0)
@@ -159,15 +162,12 @@ def run_matching(
         .where(or_(Tender.deadline_at.is_(None), Tender.deadline_at > now))
     ).all()
 
-    run = MatchRun(
-        organization_id=organization_id,
-        company_id=company_id,
-        method=METHOD,
-        model_id=MODEL_ID,
-        params={"rrf_k": RRF_K, "top_n": top_n, "now": now.isoformat()},
-        candidate_count=len(candidates),
-    )
-    session.add(run)
+    if run is None:
+        run = MatchRun(organization_id=organization_id, company_id=company_id)
+        session.add(run)
+    run.method, run.model_id, run.status = METHOD, MODEL_ID, "running"
+    run.params = {"rrf_k": RRF_K, "top_n": top_n, "now": now.isoformat()}
+    run.candidate_count = len(candidates)
     session.flush()
     if not candidates:
         run.status, run.finished_at = "succeeded", datetime.now(UTC)
