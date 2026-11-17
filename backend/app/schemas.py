@@ -74,7 +74,7 @@ class ReferenceLink(ApiModel):
 class CitedPassage(ApiModel):
     text: str
     field: Literal["title", "description"]
-    char_start: int
+    char_start: int = Field(description="Position dans le champ `field` de l'avis")
     char_end: int
     similarity: float
     reference: ReferenceLink
@@ -82,9 +82,13 @@ class CitedPassage(ApiModel):
 
 class CommonTerm(ApiModel):
     term: str
-    char_start: int
+    char_start: int = Field(
+        description=(
+            'Position dans `title + "\\n" + (description or "")`, pas dans la description seule'
+        )
+    )
     char_end: int
-    weight: float
+    weight: float = Field(description="idf du terme parmi les candidats (rareté)")
 
 
 class SharedSkill(ApiModel):

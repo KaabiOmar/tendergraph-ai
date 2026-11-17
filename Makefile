@@ -7,7 +7,7 @@ TF_DIR := infrastructure/terraform
         lint fmt test smoke tf-fmt tf-validate schemas \
         kafka-topics collect-backfill collect-incremental spark-batch spark-stream \
         db-migrate db-load demo-profile index match api api-schema test-integration \
-        refresh test-e2e
+        refresh test-e2e front-check front-dev
 
 help:  ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -101,6 +101,12 @@ refresh:  ## Boucle incrémentale : collecte -> Kafka -> Spark -> Postgres -> em
 
 test-e2e:  ## Test de bout en bout sur avis réels enregistrés (docker compose + Java 17)
 	uv run --env-file .env --group streaming --group ai pytest -m e2e tests/e2e
+
+front-check:  ## Frontend : génération des types, lint, typecheck, build
+	cd frontend && npm run check
+
+front-dev:  ## Frontend en développement (http://localhost:3000, API sur :8000)
+	cd frontend && npm run dev
 
 smoke:  ## Teste l'accès réel aux API BOAMP, TED, Recherche d'entreprises
 	uv run python scripts/smoke_sources.py

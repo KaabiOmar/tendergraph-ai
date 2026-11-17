@@ -19,7 +19,11 @@ from storage.database.session import session_scope
 from storage.repositories.discovery import DiscoveryRepository
 
 log = logging.getLogger("tendergraph.api")
-router = APIRouter(prefix="/api/v1")
+_PROBLEM = {"model": s.Problem, "content": {"application/problem+json": {}}}
+router = APIRouter(
+    prefix="/api/v1",
+    responses={400: _PROBLEM, 404: _PROBLEM, 409: _PROBLEM, 422: _PROBLEM, 500: _PROBLEM},
+)
 
 PRIORITY_THRESHOLD = 0.6
 DEFAULT_LIMIT = 20
