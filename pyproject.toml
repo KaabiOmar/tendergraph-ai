@@ -19,6 +19,10 @@ dev = [
     "httpx>=0.27",
     "pre-commit>=3.7",
 ]
+ingestion = [
+    "confluent-kafka>=2.6",
+    "httpx>=0.27",
+]
 # Groupes prévus, ajoutés avec le composant correspondant (jamais "au cas où") :
 # ingestion, streaming, backend, ai, bid-assistant
 
@@ -26,7 +30,7 @@ dev = [
 # Monorepo applicatif : le projet racine n'est pas un paquet installable.
 # Les modules sont importés depuis la racine (pythonpath pytest ci-dessous).
 package = false
-default-groups = ["dev"]
+default-groups = ["dev", "ingestion"]
 
 [tool.ruff]
 line-length = 100

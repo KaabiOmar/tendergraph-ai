@@ -23,7 +23,7 @@ dist/
 build/
 
 # --- Données locales (jamais dans Git : volumétrie + licences + RGPD) -------
-data/
+/data/
 mlruns/
 mlartifacts/
 spark-warehouse/

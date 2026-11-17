@@ -4,7 +4,8 @@
 TF_DIR := infrastructure/terraform
 
 .PHONY: help check-env setup up down reset ps logs db-check kafka-check \
-        lint fmt test smoke tf-fmt tf-validate schemas
+        lint fmt test smoke tf-fmt tf-validate schemas \
+        kafka-topics collect-backfill collect-incremental
 
 help:  ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -53,6 +54,15 @@ test:  ## Tests unitaires (sans réseau ni docker)
 
 schemas:  ## Régénère les JSON Schema Kafka depuis les modèles Pydantic
 	uv run python scripts/export_schemas.py
+
+kafka-topics:  ## Crée les topics Kafka déclarés dans streaming/kafka/topics.py
+	uv run --env-file .env python -m streaming.kafka.create_topics
+
+collect-backfill:  ## Collecte BOAMP des DAYS derniers jours (défaut 30) -> bronze + Kafka
+	uv run --env-file .env python -m ingestion.boamp.cli backfill --days $${DAYS:-30}
+
+collect-incremental:  ## Collecte BOAMP depuis la dernière date collectée -> bronze + Kafka
+	uv run --env-file .env python -m ingestion.boamp.cli incremental
 
 smoke:  ## Teste l'accès réel aux API BOAMP, TED, Recherche d'entreprises
 	uv run python scripts/smoke_sources.py
