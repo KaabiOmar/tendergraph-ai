@@ -1,0 +1,11 @@
+<!--
+  Résolution des paquets Spark (connecteur Kafka) depuis Maven Central uniquement.
+  Le résolveur par défaut de Spark lit aussi ~/.m2, où un .pom sans .jar (laissé
+  par d'autres projets) fait échouer la résolution.
+-->
+<ivysettings>
+  <settings defaultResolver="central"/>
+  <resolvers>
+    <ibiblio name="central" m2compatible="true" root="https://repo1.maven.org/maven2/"/>
+  </resolvers>
+</ivysettings>

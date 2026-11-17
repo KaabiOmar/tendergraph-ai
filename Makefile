@@ -5,7 +5,7 @@ TF_DIR := infrastructure/terraform
 
 .PHONY: help check-env setup up down reset ps logs db-check kafka-check \
         lint fmt test smoke tf-fmt tf-validate schemas \
-        kafka-topics collect-backfill collect-incremental
+        kafka-topics collect-backfill collect-incremental spark-batch spark-stream
 
 help:  ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -63,6 +63,12 @@ collect-backfill:  ## Collecte BOAMP des DAYS derniers jours (défaut 30) -> bro
 
 collect-incremental:  ## Collecte BOAMP depuis la dernière date collectée -> bronze + Kafka
 	uv run --env-file .env python -m ingestion.boamp.cli incremental
+
+spark-batch:  ## Spark batch : bronze/boamp -> silver/tenders (reconstruction complète)
+	uv run --env-file .env --group streaming python -m streaming.spark.batch_job
+
+spark-stream:  ## Spark Streaming : tenders.raw.boamp -> silver + tenders.normalized (availableNow)
+	uv run --env-file .env --group streaming python -m streaming.spark.stream_job
 
 smoke:  ## Teste l'accès réel aux API BOAMP, TED, Recherche d'entreprises
 	uv run python scripts/smoke_sources.py

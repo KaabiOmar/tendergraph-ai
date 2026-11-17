@@ -23,6 +23,11 @@ ingestion = [
     "confluent-kafka>=2.6",
     "httpx>=0.27",
 ]
+streaming = [
+    "pandas>=2.2",
+    "pyarrow>=17",
+    "pyspark>=4.0,<4.1",
+]
 # Groupes prévus, ajoutés avec le composant correspondant (jamais "au cas où") :
 # ingestion, streaming, backend, ai, bid-assistant
 
@@ -39,6 +44,9 @@ extend-exclude = ["frontend", "infrastructure", ".venv"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "N", "SIM", "RUF"]
+
+# N812 : `from pyspark.sql import functions as F` est la convention PySpark
+ignore = ["N812"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
