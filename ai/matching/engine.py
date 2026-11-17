@@ -1,0 +1,282 @@
+"""Moteur Discovery : profil d'entreprise -> opportunités classées et expliquées.
+
+1. Candidats : appels d'offres ouverts (date limite future ou non renseignée).
+2. Dense : similarité cosinus (pgvector, `<=>`) entre l'avis et le centroïde des
+   références de l'entreprise (e5 : références en `query:`, avis en `passage:`).
+3. Lexical : BM25, meilleur score sur les références prises une à une.
+4. Secteur : groupes CPV partagés avec les marchés remportés (`sector.py`).
+5. Fusion RRF des trois classements -> score de compétences relatif ; puis
+   géographie et délai.
+6. Classement sur le score global ; explications sourcées pour le top N.
+
+Choix mesurés sur données réelles (`ai/evaluation/preliminary.py`) ; pas
+d'apprentissage dans le prototype.
+"""
+
+from __future__ import annotations
+
+import uuid
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from typing import Any
+
+import numpy as np
+from sqlalchemy import delete, or_, select
+from sqlalchemy.orm import Session
+
+from ai.embeddings.e5 import MODEL_ID
+from ai.matching.bm25 import BM25Index
+from ai.matching.scoring import (
+    deadline_score,
+    geography_score,
+    match_score,
+    relative_scores,
+    rrf,
+)
+from ai.matching.sector import sector_scores
+from ai.matching.text import tokenize
+from ai.rag.explanations import (
+    ChunkRow,
+    ReferenceRow,
+    common_terms,
+    shared_skills,
+    to_verify,
+    verified_passages,
+)
+from storage.database.models import (
+    Company,
+    CompanyPreference,
+    CompanyReference,
+    CompanySkill,
+    MatchRun,
+    Recommendation,
+    Tender,
+    TenderChunk,
+)
+
+METHOD = "hybrid-rrf(bm25,e5-centroid,cpv-sector)+geo+deadline"
+RRF_K = 60
+# idf >= 3 : terme présent dans moins d'environ 5 % des appels d'offres candidats
+MIN_TERM_IDF = 3.0
+DOC_CHARS = 1500
+
+
+@dataclass
+class Profile:
+    company: Company
+    references: list[ReferenceRow]
+    reference_texts: list[str]
+    reference_cpvs: list[list[str]]
+    skills: list[dict[str, Any]]
+    departments: list[str]
+    min_days: int = 7
+
+
+@dataclass
+class RunResult:
+    match_run_id: uuid.UUID
+    candidate_count: int
+    recommendations: list[dict[str, Any]] = field(default_factory=list)
+
+
+def load_profile(session: Session, organization_id: uuid.UUID, company_id: uuid.UUID) -> Profile:
+    company = session.scalar(
+        select(Company).where(Company.id == company_id, Company.organization_id == organization_id)
+    )
+    if company is None:
+        raise LookupError("entreprise introuvable pour cette organisation")
+    refs = session.scalars(
+        select(CompanyReference).where(
+            CompanyReference.company_id == company_id,
+            CompanyReference.organization_id == organization_id,
+            CompanyReference.embedding.is_not(None),
+        )
+    ).all()
+    if not refs:
+        raise ValueError("aucune référence indexée : lancer `make index`")
+    skills = session.scalars(
+        select(CompanySkill).where(
+            CompanySkill.company_id == company_id,
+            CompanySkill.organization_id == organization_id,
+        )
+    ).all()
+    pref = session.scalar(
+        select(CompanyPreference).where(
+            CompanyPreference.company_id == company_id,
+            CompanyPreference.organization_id == organization_id,
+        )
+    )
+    return Profile(
+        company=company,
+        references=[
+            ReferenceRow(
+                id=str(r.id),
+                title=r.title,
+                buyer_name=r.buyer_name,
+                awarded_on=r.awarded_on.isoformat() if r.awarded_on else None,
+                source_url=r.source_url,
+                descriptors=list(r.descriptors or []),
+                cpv_codes=list(r.cpv_codes or []),
+                embedding=np.asarray(r.embedding, dtype=np.float32),
+            )
+            for r in refs
+        ],
+        reference_texts=[f"{r.title}. {r.description or ''}"[:DOC_CHARS] for r in refs],
+        reference_cpvs=[list(r.cpv_codes or []) for r in refs],
+        skills=[{"label": s.label, "kind": s.kind, "source": s.source} for s in skills],
+        departments=(pref.departments if pref and pref.departments else company.departments) or [],
+        min_days=pref.min_days_before_deadline if pref else 7,
+    )
+
+
+def run_matching(
+    session: Session,
+    organization_id: uuid.UUID,
+    company_id: uuid.UUID,
+    *,
+    now: datetime | None = None,
+    top_n: int = 50,
+) -> RunResult:
+    now = now or datetime.now(UTC)
+    profile = load_profile(session, organization_id, company_id)
+    centroid = np.mean([r.embedding for r in profile.references], axis=0)
+    centroid = (centroid / np.linalg.norm(centroid)).tolist()
+
+    candidates = session.execute(
+        select(
+            Tender.id,
+            Tender.title,
+            Tender.description,
+            Tender.departments,
+            Tender.deadline_at,
+            Tender.descriptors,
+            Tender.cpv_codes,
+            Tender.estimated_amount_eur,
+            (1 - Tender.embedding.cosine_distance(centroid)).label("dense"),
+        )
+        .where(Tender.notice_type == "APPEL_OFFRE")
+        .where(Tender.embedding.is_not(None))
+        .where(or_(Tender.deadline_at.is_(None), Tender.deadline_at > now))
+    ).all()
+
+    run = MatchRun(
+        organization_id=organization_id,
+        company_id=company_id,
+        method=METHOD,
+        model_id=MODEL_ID,
+        params={"rrf_k": RRF_K, "top_n": top_n, "now": now.isoformat()},
+        candidate_count=len(candidates),
+    )
+    session.add(run)
+    session.flush()
+    if not candidates:
+        run.status, run.finished_at = "succeeded", datetime.now(UTC)
+        return RunResult(run.id, 0)
+
+    ids = [str(c.id) for c in candidates]
+    bm25 = BM25Index(ids, [f"{c.title}. {c.description or ''}"[:DOC_CHARS] for c in candidates])
+    lexical = bm25.max_scores(profile.reference_texts)
+    dense = [float(c.dense) for c in candidates]
+    lexical_rank = [ids[i] for i in np.argsort(-np.asarray(lexical), kind="stable")]
+    dense_rank = [ids[i] for i in np.argsort(-np.asarray(dense), kind="stable")]
+    sector = sector_scores([c.cpv_codes or [] for c in candidates], profile.reference_cpvs)
+    sector_rank = [ids[i] for i in np.argsort(-np.asarray(sector), kind="stable")]
+    skills = relative_scores(rrf([lexical_rank, dense_rank, sector_rank], k=RRF_K))
+
+    scored = []
+    for i, cand in enumerate(candidates):
+        score = match_score(
+            skills[ids[i]],
+            geography_score(cand.departments or [], profile.departments),
+            deadline_score(cand.deadline_at, now, min_days=profile.min_days),
+        )
+        scored.append((score, i))
+    scored.sort(key=lambda s: (-s[0].overall, -s[0].skills))
+    top = scored[:top_n]
+
+    chunks = _load_chunks(session, [candidates[i].id for _, i in top])
+    # Termes discriminants des références : rares parmi les candidats (idf >= seuil)
+    ref_stems = {
+        t
+        for text in profile.reference_texts
+        for t in tokenize(text)
+        if bm25.idf.get(t, 0.0) >= MIN_TERM_IDF and not t.isdigit()
+    }
+    results = []
+    for rank, (score, i) in enumerate(top, start=1):
+        cand = candidates[i]
+        explanation = {
+            "method": METHOD,
+            "signals": {
+                "bm25": round(lexical[i], 4),
+                "dense_cosine": round(dense[i], 4),
+                "cpv_sector": round(sector[i], 4),
+            },
+            "passages": verified_passages(
+                chunks.get(cand.id, []),
+                profile.references,
+                {"title": cand.title, "description": cand.description},
+                required_stems=ref_stems,
+            ),
+            "common_terms": common_terms(
+                f"{cand.title}\n{cand.description or ''}", ref_stems, bm25.idf
+            ),
+            "shared_skills": shared_skills(
+                cand.descriptors or [], cand.cpv_codes or [], profile.skills
+            ),
+            "to_verify": to_verify(
+                cand.deadline_at is not None,
+                cand.estimated_amount_eur is not None,
+                bool(cand.departments),
+            ),
+        }
+        rec = Recommendation(
+            organization_id=organization_id,
+            match_run_id=run.id,
+            company_id=company_id,
+            tender_id=cand.id,
+            rank=rank,
+            score_skills=score.skills,
+            score_geography=score.geography,
+            score_deadline=score.deadline_feasibility,
+            score_administrative=score.administrative,
+            score_overall=score.overall,
+            explanation=explanation,
+        )
+        session.add(rec)
+        results.append({"rank": rank, "tender_id": str(cand.id), "score": score.model_dump()})
+    run.status, run.finished_at = "succeeded", datetime.now(UTC)
+    return RunResult(run.id, len(candidates), results)
+
+
+def _load_chunks(session: Session, tender_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[ChunkRow]]:
+    rows = session.execute(
+        select(TenderChunk)
+        .where(TenderChunk.tender_id.in_(tender_ids))
+        .where(TenderChunk.embedding.is_not(None))
+        .order_by(TenderChunk.tender_id, TenderChunk.chunk_index)
+    ).scalars()
+    out: dict[uuid.UUID, list[ChunkRow]] = {}
+    for chunk in rows:
+        out.setdefault(chunk.tender_id, []).append(
+            ChunkRow(
+                field=chunk.field,
+                char_start=chunk.char_start,
+                char_end=chunk.char_end,
+                text=chunk.text,
+                embedding=np.asarray(chunk.embedding, dtype=np.float32),
+            )
+        )
+    return out
+
+
+def purge_old_runs(session: Session, organization_id: uuid.UUID, keep: int = 5) -> None:
+    """Garde les `keep` dernières exécutions d'une organisation."""
+    old = session.scalars(
+        select(MatchRun.id)
+        .where(MatchRun.organization_id == organization_id)
+        .order_by(MatchRun.started_at.desc())
+        .offset(keep)
+    ).all()
+    if old:
+        session.execute(delete(MatchRun).where(MatchRun.id.in_(old)))

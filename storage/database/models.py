@@ -224,7 +224,7 @@ class MatchRun(Base):
     company_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("companies.id", ondelete="CASCADE")
     )
-    method: Mapped[str] = mapped_column(String(50))
+    method: Mapped[str] = mapped_column(String(200))
     model_id: Mapped[str] = mapped_column(String(100))
     params: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     status: Mapped[str] = mapped_column(String(20), default="running")
