@@ -12,6 +12,18 @@ dependencies = [
 ]
 
 [dependency-groups]
+ai = [
+    "sentence-transformers>=3.3",
+    "torch>=2.5",
+]
+backend = [
+    "alembic>=1.14",
+    "fastapi>=0.115",
+    "pgvector>=0.3.6",
+    "psycopg[binary]>=3.2",
+    "sqlalchemy>=2.0.36",
+    "uvicorn[standard]>=0.32",
+]
 dev = [
     "ruff>=0.6",
     "pytest>=8.0",
@@ -51,6 +63,8 @@ ignore = ["N812"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101"]
 "**/tests/**" = ["S101"]
+# Migrations générées par Alembic (autogenerate) : lignes longues acceptées
+"storage/database/migrations/versions/*" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "backend/tests"]

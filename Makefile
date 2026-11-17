@@ -5,7 +5,8 @@ TF_DIR := infrastructure/terraform
 
 .PHONY: help check-env setup up down reset ps logs db-check kafka-check \
         lint fmt test smoke tf-fmt tf-validate schemas \
-        kafka-topics collect-backfill collect-incremental spark-batch spark-stream
+        kafka-topics collect-backfill collect-incremental spark-batch spark-stream \
+        db-migrate db-load demo-profile index
 
 help:  ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -69,6 +70,18 @@ spark-batch:  ## Spark batch : bronze/boamp -> silver/tenders (reconstruction co
 
 spark-stream:  ## Spark Streaming : tenders.raw.boamp -> silver + tenders.normalized (availableNow)
 	uv run --env-file .env --group streaming python -m streaming.spark.stream_job
+
+db-migrate:  ## Applique les migrations Alembic
+	uv run --env-file .env --group backend alembic upgrade head
+
+db-load:  ## Charge silver/tenders dans PostgreSQL (idempotent)
+	uv run --env-file .env --group backend python -m storage.loaders.silver_loader
+
+demo-profile:  ## Profil de démonstration depuis les marchés remportés (TITULAIRE, défaut ADIMEO)
+	uv run --env-file .env --group backend python -m ai.profiles.from_awards --titulaire $${TITULAIRE:-ADIMEO}
+
+index:  ## Calcule les embeddings manquants (avis, passages, références)
+	uv run --env-file .env --group backend --group ai python -m ai.embeddings.indexer
 
 smoke:  ## Teste l'accès réel aux API BOAMP, TED, Recherche d'entreprises
 	uv run python scripts/smoke_sources.py
