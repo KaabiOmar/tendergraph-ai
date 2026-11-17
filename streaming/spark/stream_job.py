@@ -28,6 +28,7 @@ from pydantic import ValidationError
 
 from ingestion.common.events import DeadLetterEvent, TenderEvent
 from storage.lake import layer_path
+from streaming.kafka.topics import topic
 from streaming.spark.common import (
     dedupe_versions,
     latest_path,
@@ -54,7 +55,7 @@ def parse_event(key, value, partition, offset):
             failed_at=datetime.now(UTC),
             error_type=type(exc).__name__,
             error_message=str(exc)[:2000],
-            origin_topic=RAW_TOPIC,
+            origin_topic=topic(RAW_TOPIC),
             origin_partition=partition,
             origin_offset=offset,
             original_key=key.decode("utf-8", errors="replace") if key else None,
@@ -76,7 +77,7 @@ def make_batch_handler(bootstrap: str):
         if not dead.isEmpty():
             spark.createDataFrame(dead, "value STRING").write.format("kafka").option(
                 "kafka.bootstrap.servers", bootstrap
-            ).option("topic", DEAD_LETTER_TOPIC).save()
+            ).option("topic", topic(DEAD_LETTER_TOPIC)).save()
 
         ok, rejects = split_normalized(spark, parsed.filter(lambda r: r[0]).map(lambda r: r[1]))
         if not rejects.isEmpty():
@@ -97,7 +98,7 @@ def make_batch_handler(bootstrap: str):
                 F.to_json(F.struct(*[F.col(c) for c in incoming.columns])).alias("value"),
             ).write.format("kafka").option("kafka.bootstrap.servers", bootstrap).option(
                 "kafka.max.request.size", MAX_REQUEST_BYTES
-            ).option("topic", NORMALIZED_TOPIC).save()
+            ).option("topic", topic(NORMALIZED_TOPIC)).save()
             versions = spark.read.parquet(versions_path())
             latest_versions(versions).write.mode("overwrite").parquet(latest_path())
         print(
@@ -120,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
     source = (
         spark.readStream.format("kafka")
         .option("kafka.bootstrap.servers", bootstrap)
-        .option("subscribe", RAW_TOPIC)
+        .option("subscribe", topic(RAW_TOPIC))
         .option("startingOffsets", "earliest")
         .option("maxOffsetsPerTrigger", 5000)
         .option("failOnDataLoss", "false")

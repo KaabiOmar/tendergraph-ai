@@ -58,6 +58,9 @@ METHOD = "hybrid-rrf(bm25,e5-centroid,cpv-sector)+geo+deadline"
 RRF_K = 60
 # idf >= 3 : terme présent dans moins d'environ 5 % des appels d'offres candidats
 MIN_TERM_IDF = 3.0
+# En dessous, la rareté d'un terme n'est pas mesurable : tout terme non grammatical
+# partagé avec les références compte comme preuve lexicale.
+MIN_CORPUS_FOR_IDF = 200
 DOC_CHARS = 1500
 
 
@@ -200,7 +203,8 @@ def run_matching(
         t
         for text in profile.reference_texts
         for t in tokenize(text)
-        if bm25.idf.get(t, 0.0) >= MIN_TERM_IDF and not t.isdigit()
+        if not t.isdigit()
+        and (len(candidates) < MIN_CORPUS_FOR_IDF or bm25.idf.get(t, 0.0) >= MIN_TERM_IDF)
     }
     results = []
     for rank, (score, i) in enumerate(top, start=1):

@@ -12,8 +12,12 @@ B2B qui aide les entreprises à :
 
 Projet de Master 2 Big Data & Intelligence Artificielle — ESGI, réalisé à trois.
 
-> **Statut : contrats définis et testés, composants à implémenter.** Aucune
-> ressource AWS n'est créée sans accord explicite.
+> **Statut : prototype Discovery fonctionnel en local sur données BOAMP réelles**
+> (collecte, Kafka, Spark, PostgreSQL + pgvector, matching expliqué, API,
+> frontend). Bid Assistant, TED et entraînement des modèles : étapes suivantes.
+> Aucune ressource AWS n'est créée sans accord explicite.
+>
+> Lancer le prototype : [docs/setup/prototype.md](docs/setup/prototype.md).
 
 ## Documentation
 
@@ -31,6 +35,9 @@ Projet de Master 2 Big Data & Intelligence Artificielle — ESGI, réalisé à t
 | [Décisions (ADR)](docs/decisions/) | Choix d'architecture argumentés |
 | [Sources de données](docs/data/sources.md) | Endpoints vérifiés et points à vérifier |
 | [Installation](docs/setup/installation.md) | Mise en place et validation de l'environnement |
+| [Lancer le prototype](docs/setup/prototype.md) | Données, API, frontend, boucle incrémentale, tests |
+| [Cahier des charges](docs/cahier-des-charges.md) | Exigences complètes et permanentes du projet |
+| [Évaluation préliminaire](ai/evaluation/reports/preliminary.md) | Mesures sur étiquette faible et leurs limites |
 | [Accès AWS](docs/setup/aws-access.md) | Profils CLI, MFA, règles Free Plan |
 
 ## Démarrage rapide

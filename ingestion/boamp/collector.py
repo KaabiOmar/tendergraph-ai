@@ -34,6 +34,7 @@ from ingestion.common.events import (
 from ingestion.common.publisher import EventPublisher
 from ingestion.common.state import CollectorState
 from storage.lake import layer_path
+from streaming.kafka.topics import topic
 
 log = logging.getLogger(__name__)
 
@@ -217,7 +218,7 @@ class BoampCollector:
                 self._dead_letter(record, index, exc)
                 report.dead_letters += 1
                 continue
-            self._publisher.publish(RAW_TOPIC, event)
+            self._publisher.publish(topic(RAW_TOPIC), event)
             sent.append(event)
         # L'état n'avance qu'après acquittement de Kafka : un échec de livraison
         # fait réémettre ces avis à la prochaine exécution (au moins une fois).

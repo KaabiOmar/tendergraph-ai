@@ -4,6 +4,7 @@ Kafka n'est pas la source de vérité : `bronze/` l'est. La rétention ne sert
 qu'au rejeu à court terme ; un rejeu complet repart du Data Lake.
 """
 
+import os
 from dataclasses import dataclass
 
 DAY_MS = 24 * 60 * 60 * 1000
@@ -26,3 +27,9 @@ TOPICS: tuple[TopicSpec, ...] = (
 )
 
 TOPIC_NAMES = frozenset(t.name for t in TOPICS)
+
+
+def topic(name: str) -> str:
+    """Nom effectif d'un topic. `KAFKA_TOPIC_SUFFIX` isole une exécution (tests de bout
+    en bout) des topics de démonstration sans changer le code des composants."""
+    return name + os.getenv("KAFKA_TOPIC_SUFFIX", "")

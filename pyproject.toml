@@ -78,6 +78,7 @@ pythonpath = ["."]
 markers = [
     "network: appelle de vraies API externes (exclu par défaut et en CI)",
     "integration: nécessite les services docker compose",
+    "e2e: chaîne complète collecte -> Kafka -> Spark -> PostgreSQL -> matching -> API",
 ]
 # Un -m passé en ligne de commande remplace celui-ci : `pytest -m network`
 addopts = "-ra -m 'not network and not integration'"

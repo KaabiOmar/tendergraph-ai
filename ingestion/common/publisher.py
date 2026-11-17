@@ -6,6 +6,7 @@ import os
 from typing import Protocol
 
 from ingestion.common.events import DeadLetterEvent, TenderEvent
+from streaming.kafka.topics import topic
 
 DEAD_LETTER_TOPIC = "tenders.dead-letter"
 
@@ -50,7 +51,7 @@ class KafkaPublisher:
 
     def publish_dead_letter(self, event: DeadLetterEvent) -> None:
         self._producer.produce(
-            DEAD_LETTER_TOPIC,
+            topic(DEAD_LETTER_TOPIC),
             key=(event.original_key or "").encode("utf-8") or None,
             value=event.model_dump_json().encode("utf-8"),
             on_delivery=self._on_delivery,

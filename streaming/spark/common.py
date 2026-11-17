@@ -21,6 +21,8 @@ SPARK_VERSION = "4.0.5"
 KAFKA_PACKAGE = f"org.apache.spark:spark-sql-kafka-0-10_2.13:{SPARK_VERSION}"
 
 IVY_SETTINGS = Path(__file__).resolve().parents[2] / "infrastructure/spark/ivysettings.xml"
+# Cache des paquets Spark, indépendant du Data Lake (hors Git : data/)
+IVY_DIR = Path(__file__).resolve().parents[2] / "data/ivy"
 
 REJECT_DDL = "source_id STRING, error_type STRING, error_message STRING, raw STRING"
 
@@ -51,7 +53,7 @@ def spark_session(app: str, *, kafka: bool = False):
         builder = (
             builder.config("spark.jars.packages", KAFKA_PACKAGE)
             .config("spark.jars.ivySettings", str(IVY_SETTINGS))
-            .config("spark.jars.ivy", str(layer_path("_state", "ivy")))
+            .config("spark.jars.ivy", os.getenv("SPARK_IVY_DIR", str(IVY_DIR)))
         )
     return builder.getOrCreate()
 

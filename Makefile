@@ -6,7 +6,8 @@ TF_DIR := infrastructure/terraform
 .PHONY: help check-env setup up down reset ps logs db-check kafka-check \
         lint fmt test smoke tf-fmt tf-validate schemas \
         kafka-topics collect-backfill collect-incremental spark-batch spark-stream \
-        db-migrate db-load demo-profile index match api api-schema test-integration
+        db-migrate db-load demo-profile index match api api-schema test-integration \
+        refresh test-e2e
 
 help:  ## Affiche cette aide
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-14s\033[0m %s\n", $$1, $$2}'
@@ -92,8 +93,14 @@ api:  ## Démarre l'API FastAPI (http://localhost:8000/docs)
 api-schema:  ## Régénère frontend/src/lib/api/openapi.json depuis l'API
 	uv run python -m scripts.export_openapi
 
-test-integration:  ## Tests d'intégration contre docker compose (base chargée)
-	uv run --env-file .env pytest -m integration
+test-integration:  ## Tests d'intégration contre docker compose (hors e2e)
+	uv run --env-file .env pytest -m "integration and not e2e"
+
+refresh:  ## Boucle incrémentale : collecte -> Kafka -> Spark -> Postgres -> embeddings -> matching
+	uv run --env-file .env --group streaming --group ai python -m scripts.refresh
+
+test-e2e:  ## Test de bout en bout sur avis réels enregistrés (docker compose + Java 17)
+	uv run --env-file .env --group streaming --group ai pytest -m e2e tests/e2e
 
 smoke:  ## Teste l'accès réel aux API BOAMP, TED, Recherche d'entreprises
 	uv run python scripts/smoke_sources.py

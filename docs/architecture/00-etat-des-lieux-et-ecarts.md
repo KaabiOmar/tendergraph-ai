@@ -3,7 +3,27 @@
 > Cahier des charges de référence : *Master Prompt TenderGraph AI — Discovery &
 > Bid Assistant* (version incluant le Use Case 2). Analyse du 22/10/2026.
 
-## Ce qui existe
+## Mise à jour du 17/11/2026 — prototype Discovery
+
+Implémenté et testé sur données réelles (détails : `docs/setup/prototype.md`) :
+
+| Bloc | Implémentation | Preuve |
+|---|---|---|
+| §7.1 Ingestion BOAMP | `ingestion/boamp/` : export journalier, retry/backoff, limiteur, incrémental, collecte ciblée, rapports | 9 661 + 38 avis réels ; tests sur réponses enregistrées |
+| §7.2 Kafka | Topics, producteur idempotent, DLQ, état avancé après acquittement | 9 698 messages ; tests DLQ / idempotence |
+| §7.3 Spark | Normalisation pure partagée batch + Structured Streaming, versions, vue dernière version | batch 16 s ; rejeu streaming ; checkpoint |
+| §7.5–7.6 PostgreSQL + pgvector | Migrations Alembic, HNSW, plein texte `fr_unaccent`, dépôts filtrés par organisation | tests d'isolation |
+| §8 Discovery | BM25 + dense e5 + secteur CPV (RRF), `MatchScore` décomposé, citations vérifiées | évaluation préliminaire (étiquette faible) |
+| §12 Backend | FastAPI (12 routes), problem+json, request id, pagination par curseur | tests unitaires + intégration |
+| §11 Frontend | Next.js : tableau de bord, opportunités, analyse, profil, pipeline | `make front-check` |
+| §16.4 E2E (Discovery) | Avis réel -> Kafka -> Spark -> PostgreSQL -> matching -> API | `make test-e2e` |
+
+Toujours manquant : TED, authentification, Bid Assistant (§9), Terraform
+au-delà du bootstrap, entraînement et évaluation DECP + MLflow, monitoring.
+
+Le reste de ce document décrit l'état au 22/10/2026.
+
+## Ce qui existait au 22/10/2026
 
 | Domaine | État | Testé |
 |---|---|---|

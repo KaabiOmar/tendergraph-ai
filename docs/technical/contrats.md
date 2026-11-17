@@ -7,9 +7,10 @@ si nécessaire, incrémente la version.
 |---|---|---|---|
 | Événements Kafka v1 | `ingestion/common/events.py` | `streaming/kafka/schemas/*.json` (`make schemas`) | `tests/unit/test_events.py`, `test_schema_export.py` |
 | Topics Kafka | `streaming/kafka/topics.py` | `docs/data/event-envelope.md` | `test_events.py` |
-| Schéma canonique d'un marché | `docs/data/tender-schema.md` (modèle Pydantic à écrire avec la normalisation) | — | à venir |
-| Modèle PostgreSQL | `docs/data/postgres-model.md` → migrations `storage/database/` | — | à venir |
-| API REST | `docs/api/endpoints.md` → routes FastAPI | OpenAPI généré | à venir |
+| Schéma canonique d'un marché | `streaming/normalization/canonical.py` (`CanonicalTender` + DDL Spark) | `docs/data/tender-schema.md` | `tests/unit/test_normalization.py` |
+| Noms de topics effectifs | `streaming/kafka/topics.py::topic()` (`KAFKA_TOPIC_SUFFIX`) | — | `tests/e2e/` |
+| Modèle PostgreSQL | `storage/database/models.py` → migrations `storage/database/migrations/` | `docs/data/postgres-model.md` | intégration + e2e |
+| API REST | `backend/app/schemas.py` + `routes.py` | `frontend/src/lib/api/openapi.json` (`make api-schema`) | `backend/tests/test_api_unit.py` (fichier à jour) |
 | Interfaces IA | `ai/interfaces.py` | — | via implémentations |
 | Schémas Bid Assistant | `bid_assistant/schemas/` | — | `tests/unit/test_bid_assistant_schemas.py` |
 | Interfaces Bid Assistant | `bid_assistant/interfaces.py` | — | via implémentations |

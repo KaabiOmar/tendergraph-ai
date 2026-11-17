@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 import sys
 
-from streaming.kafka.topics import TOPICS
+from streaming.kafka.topics import TOPICS, topic
 
 MAX_MESSAGE_BYTES = "5000000"  # avis BOAMP volumineux (eForms)
 
@@ -20,16 +20,16 @@ def main() -> int:
         {"bootstrap.servers": os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")}
     )
     existing = set(admin.list_topics(timeout=10).topics)
-    missing = [t for t in TOPICS if t.name not in existing]
+    missing = [t for t in TOPICS if topic(t.name) not in existing]
     for spec in TOPICS:
-        if spec.name in existing:
-            print(f"= {spec.name} (existe déjà)")
+        if topic(spec.name) in existing:
+            print(f"= {topic(spec.name)} (existe déjà)")
     if not missing:
         return 0
     futures = admin.create_topics(
         [
             NewTopic(
-                t.name,
+                topic(t.name),
                 num_partitions=t.partitions,
                 replication_factor=1,
                 config={
