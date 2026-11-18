@@ -3,8 +3,8 @@ import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 import { RunMatchingButton } from "@/components/actions";
 import { ScoreInline, ScoreNotice } from "@/components/score";
-import { Card, CardTitle, ExternalLink, Missing, PageHeader, ProblemPanel, Skeleton } from "@/components/ui";
-import { api, settle, type RecommendationItem } from "@/lib/api/client";
+import { Badge, Card, CardTitle, ExternalLink, Missing, PageHeader, ProblemPanel, Skeleton } from "@/components/ui";
+import { api, settle, type RecommendationItem, type Schemas } from "@/lib/api/client";
 import { formatDateTime, formatDay, formatEur, formatInt, formatPct } from "@/lib/format";
 import { RUN_STATUS_LABELS } from "@/lib/labels";
 
@@ -61,19 +61,71 @@ function CompactItem({ item, showDeadline = false }: { item: RecommendationItem;
   );
 }
 
+const BANNER_SKILLS = 3;
+const BANNER_BUYERS = 3;
+
+/** Domaine d'activité de l'entreprise suivie, tiré de son profil (marchés remportés). */
+function ProfileBanner({ profile }: { profile: Schemas["CompanyProfile"] }) {
+  const domain = profile.skills
+    .filter((s) => s.kind === "descriptor")
+    .sort((a, b) => b.occurrences - a.occurrences)
+    .slice(0, BANNER_SKILLS);
+  const buyers = [...new Set(profile.references.map((r) => r.buyer_name).filter((b): b is string => !!b))].slice(
+    0,
+    BANNER_BUYERS,
+  );
+  return (
+    <section
+      aria-label="Entreprise suivie"
+      className="rounded-lg border border-indigo-200 bg-indigo-50 p-4 text-sm text-indigo-950"
+    >
+      <p className="text-xs font-medium uppercase tracking-wide text-indigo-700">Entreprise suivie</p>
+      <p className="mt-1 text-lg font-semibold">{profile.name}</p>
+      <p className="mt-2">
+        Domaine d&apos;activité observé sur ses {profile.references.length} marchés publics remportés :
+      </p>
+      <div className="mt-1 flex flex-wrap gap-1">
+        {domain.length ? (
+          domain.map((s) => (
+            <Badge key={s.label}>
+              {s.label} · {s.occurrences} marchés
+            </Badge>
+          ))
+        ) : (
+          <Missing>Aucune compétence dans le profil</Missing>
+        )}
+      </div>
+      {buyers.length ? <p className="mt-2 text-indigo-900">Clients publics, par exemple : {buyers.join(", ")}.</p> : null}
+      <p className="mt-2">
+        Les recommandations ci-dessous sont les appels d&apos;offres ouverts les plus proches de ce profil.{" "}
+        <Link href="/profil" className="font-medium text-indigo-700 underline">Voir le profil complet</Link>
+      </p>
+    </section>
+  );
+}
+
+function FallbackCompany({ name }: { name: string }) {
+  return (
+    <p className="text-sm text-slate-700">
+      Entreprise suivie : <strong>{name}</strong> —{" "}
+      <Link href="/profil" className="font-medium text-indigo-700 underline">voir la provenance du profil</Link>
+    </p>
+  );
+}
+
 async function Dashboard() {
   await connection();
-  const res = await settle(api.GET("/api/v1/dashboard"));
+  const [res, profile] = await Promise.all([
+    settle(api.GET("/api/v1/dashboard")),
+    settle(api.GET("/api/v1/companies/me")),
+  ]);
   if (!res.ok) return <ProblemPanel problem={res.problem} context="Tableau de bord indisponible" />;
   const d = res.data;
   const run = d.run;
 
   return (
     <div className="space-y-6">
-      <p className="text-sm text-slate-700">
-        Entreprise suivie : <strong>{d.company_name}</strong> —{" "}
-        <Link href="/profil" className="font-medium text-indigo-700 underline">voir la provenance du profil</Link>
-      </p>
+      {profile.ok ? <ProfileBanner profile={profile.data} /> : <FallbackCompany name={d.company_name} />}
 
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Kpi label="Appels d'offres ouverts" value={formatInt(d.open_calls)} />
