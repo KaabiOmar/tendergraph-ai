@@ -9,6 +9,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class FileFormat(StrEnum):
     DOCX = "DOCX"
+    DOC = "DOC"  # Word 97-2003 : converti en DOCX par LibreOffice pour être lu ou rempli
     PDF = "PDF"
     XLSX = "XLSX"
     ZIP = "ZIP"

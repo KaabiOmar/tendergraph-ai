@@ -157,6 +157,162 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/applications/{application_id}/download/{export_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download
+         * @description Téléchargement d'un export : session de l'organisation ET lien signé non expiré.
+         */
+        get: operations["download_api_v1_applications__application_id__download__export_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/applications/{application_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Export
+         * @description Archive ZIP : `submission` (pièces à déposer, validées) ou `internal` (pièces,
+         *     DCE, matrice, contrôles, sources, historique). `409` si un contrôle bloque un
+         *     export « prêt au dépôt » ; `draft: true` produit un brouillon identifié.
+         */
+        post: operations["export_api_v1_applications__application_id__export_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/applications/{application_id}/exports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Exports */
+        get: operations["list_exports_api_v1_applications__application_id__exports_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/applications/{application_id}/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate
+         * @description Produit (ou met à jour) une pièce. Les sections corrigées à la main sont gardées
+         *     sauf `overwrite_human`. `409` si la pièce est bloquée (modèle obligatoire absent).
+         */
+        post: operations["generate_api_v1_applications__application_id__generate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/applications/{application_id}/generated-documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Generated Documents */
+        get: operations["generated_documents_api_v1_applications__application_id__generated_documents_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/applications/{application_id}/generated-documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Generated
+         * @description Corrections (sections ; zones et prix d'un fichier imposé) -> nouvelle version ;
+         *     `status: validated` : validation humaine (refusée s'il reste des champs à compléter
+         *     ou si un contrôle de fidélité échoue).
+         */
+        patch: operations["update_generated_api_v1_applications__application_id__generated_documents__document_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/applications/{application_id}/generated-documents/{document_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Generated Content
+         * @description Fichier produit (version courante ou `version`), ou son aperçu PDF (`pdf=true`).
+         */
+        get: operations["generated_content_api_v1_applications__application_id__generated_documents__document_id__content_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/applications/{application_id}/generation-status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Generation Status */
+        get: operations["generation_status_api_v1_applications__application_id__generation_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/applications/{application_id}/requirements": {
         parameters: {
             query?: never;
@@ -196,6 +352,67 @@ export interface paths {
          * @description Validation, correction, rejet ou changement de statut par l'utilisateur.
          */
         patch: operations["update_requirement_api_v1_applications__application_id__requirements__requirement_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/applications/{application_id}/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Templates
+         * @description Pour chaque pièce à produire : mode retenu (fichier imposé, plan imposé, trame,
+         *     bloqué), source de l'obligation, et bibliothèque des trames TenderGraph.
+         */
+        get: operations["templates_api_v1_applications__application_id__templates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/applications/{application_id}/templates/{document_id}/mapping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Mapping
+         * @description Correction des valeurs des zones d'un fichier imposé (alias de la route précédente).
+         */
+        patch: operations["update_mapping_api_v1_applications__application_id__templates__document_id__mapping_patch"];
+        trace?: never;
+    };
+    "/api/v1/applications/{application_id}/validate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Validate Application
+         * @description Contrôles avant export : réussis, échoués, non vérifiables, à valider par vous.
+         */
+        post: operations["validate_application_api_v1_applications__application_id__validate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/auth/login": {
@@ -952,6 +1169,38 @@ export interface components {
             /** Technical Means */
             technical_means?: string | null;
         };
+        /** CheckOut */
+        CheckOut: {
+            /** Blocking */
+            blocking: boolean;
+            /** Detail */
+            detail: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "passed" | "failed" | "not_verifiable" | "needs_human";
+            /** Requirement */
+            requirement: string | null;
+        };
+        /** ChecksOut */
+        ChecksOut: {
+            /** Checks */
+            checks: components["schemas"]["CheckOut"][];
+            /**
+             * Ready
+             * @description Aucun contrôle bloquant (jamais une garantie de conformité)
+             */
+            ready: boolean;
+            /** Summary */
+            summary: {
+                [key: string]: number;
+            };
+        };
         /** CitedPassage */
         CitedPassage: {
             /** Char End */
@@ -1214,6 +1463,55 @@ export interface components {
             /** Relevance */
             relevance: number | null;
         };
+        /** ExportOut */
+        ExportOut: {
+            /** Checks */
+            checks: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Download Url
+             * @description Lien valable 15 minutes, pour l'utilisateur connecté
+             */
+            download_url: string;
+            /** Draft */
+            draft: boolean;
+            /** Filename */
+            filename: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Manifest */
+            manifest: {
+                [key: string]: unknown;
+            }[];
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+        };
+        /** ExportRequest */
+        ExportRequest: {
+            /**
+             * Draft
+             * @default false
+             */
+            draft: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "submission" | "internal";
+        };
         /** FeatureContribution */
         FeatureContribution: {
             /**
@@ -1324,6 +1622,23 @@ export interface components {
              */
             recommendation_id: string;
         };
+        /** FidelityCheckOut */
+        FidelityCheckOut: {
+            /**
+             * Detail
+             * @default
+             */
+            detail: string;
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "passed" | "failed" | "not_verifiable" | "needs_human";
+        };
         /** FieldProvenance */
         FieldProvenance: {
             /**
@@ -1384,6 +1699,80 @@ export interface components {
              * @enum {string}
              */
             doc_type: "reglement_consultation" | "cctp" | "ccap" | "acte_engagement" | "bpu" | "dpgf" | "dqe" | "annexe" | "modele_reponse" | "autre";
+        };
+        /** GenerateRequest */
+        GenerateRequest: {
+            /**
+             * Overwrite Human
+             * @description Remplacer aussi les sections corrigées à la main
+             * @default false
+             */
+            overwrite_human: boolean;
+            /** Piece */
+            piece: string;
+            /** Template Code */
+            template_code?: string | null;
+        };
+        /** GeneratedOut */
+        GeneratedOut: {
+            /** Current Version */
+            current_version: number;
+            /** Fidelity */
+            fidelity: components["schemas"]["FidelityCheckOut"][];
+            /** Format */
+            format: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Mapping
+             * @description Zones du fichier imposé : valeur, source, statut
+             */
+            mapping: {
+                [key: string]: unknown;
+            }[];
+            /** Mode */
+            mode: string;
+            /** Name */
+            name: string;
+            /** Page Count */
+            page_count: number | null;
+            /** Piece */
+            piece: string;
+            /**
+             * Remaining
+             * @description Champs « À COMPLÉTER » ou prix restants
+             */
+            remaining: number;
+            /** Sections */
+            sections: components["schemas"]["SectionOut"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "draft" | "validated";
+            /** Template Ref */
+            template_ref: string | null;
+            /** Validated At */
+            validated_at: string | null;
+            /** Versions */
+            versions: components["schemas"]["VersionOut"][];
+        };
+        /** GeneratedPatch */
+        GeneratedPatch: {
+            /** Sections */
+            sections?: components["schemas"]["SectionPatch"][] | null;
+            /** Status */
+            status?: ("validated" | "draft") | null;
+            /**
+             * Values
+             * @description Zone -> valeur saisie (null : effacer) ; prix en euros HT
+             */
+            values?: {
+                [key: string]: string | number | null;
+            } | null;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1731,6 +2120,40 @@ export interface components {
             notes?: string | null;
             /** Status */
             status?: ("new" | "to_analyze" | "relevant" | "preparing" | "ready" | "submitted" | "won" | "lost" | "dismissed") | null;
+        };
+        /** PieceOut */
+        PieceOut: {
+            /** Document Id */
+            document_id: string | null;
+            /** Document Status */
+            document_status: string | null;
+            /** Document Version */
+            document_version: number | null;
+            /** File Id */
+            file_id: string | null;
+            /** File Name */
+            file_name: string | null;
+            /** Label */
+            label: string;
+            /** Max Pages */
+            max_pages: number | null;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "imposed_file" | "imposed_plan" | "template" | "blocked";
+            /** Obligation */
+            obligation: string | null;
+            /** Piece */
+            piece: string;
+            /** Plan */
+            plan: {
+                [key: string]: unknown;
+            }[];
+            /** Reason */
+            reason: string;
+            /** Template Code */
+            template_code: string | null;
         };
         /** PreferencesOut */
         PreferencesOut: {
@@ -2148,6 +2571,32 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** SectionOut */
+        SectionOut: {
+            /** Content */
+            content: string;
+            /** Id */
+            id: string;
+            /** Missing */
+            missing?: string[];
+            /** Number */
+            number?: string | null;
+            /** Origin */
+            origin: string;
+            /** Sources */
+            sources?: {
+                [key: string]: unknown;
+            }[];
+            /** Title */
+            title: string;
+        };
+        /** SectionPatch */
+        SectionPatch: {
+            /** Content */
+            content: string;
+            /** Id */
+            id: string;
+        };
         /** ServiceIn */
         ServiceIn: {
             /** Deliverables */
@@ -2322,6 +2771,29 @@ export interface components {
             /** Validated Ids */
             validated_ids?: string[];
         };
+        /** TemplateInfo */
+        TemplateInfo: {
+            /** Code */
+            code: string;
+            /** Description */
+            description: string;
+            /** Sections */
+            sections: string[];
+            /** Title */
+            title: string;
+            /** Version */
+            version: string;
+        };
+        /** TemplatesOut */
+        TemplatesOut: {
+            /**
+             * Library
+             * @description Trames TenderGraph (mode 3)
+             */
+            library: components["schemas"]["TemplateInfo"][];
+            /** Pieces */
+            pieces: components["schemas"]["PieceOut"][];
+        };
         /** TenderDetail */
         TenderDetail: {
             /** Buyer Name */
@@ -2424,6 +2896,24 @@ export interface components {
             status: "À vérifier" | "Non renseigné";
             /** Topic */
             topic: string;
+        };
+        /** VersionOut */
+        VersionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Note */
+            note: string | null;
+            /** Origin */
+            origin: string;
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Version */
+            version: number;
         };
     };
     responses: never;
@@ -3180,6 +3670,564 @@ export interface operations {
             };
         };
     };
+    download_api_v1_applications__application_id__download__export_id__get: {
+        parameters: {
+            query: {
+                token: string;
+            };
+            header?: never;
+            path: {
+                application_id: string;
+                export_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    export_api_v1_applications__application_id__export_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ExportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    list_exports_api_v1_applications__application_id__exports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExportOut"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    generate_api_v1_applications__application_id__generate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenerateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    generated_documents_api_v1_applications__application_id__generated_documents_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedOut"][];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    update_generated_api_v1_applications__application_id__generated_documents__document_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeneratedPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    generated_content_api_v1_applications__application_id__generated_documents__document_id__content_get: {
+        parameters: {
+            query?: {
+                version?: number | null;
+                pdf?: boolean;
+            };
+            header?: never;
+            path: {
+                application_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    generation_status_api_v1_applications__application_id__generation_status_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     list_requirements_api_v1_applications__application_id__requirements_get: {
         parameters: {
             query?: never;
@@ -3341,6 +4389,214 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RequirementOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    templates_api_v1_applications__application_id__templates_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TemplatesOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    update_mapping_api_v1_applications__application_id__templates__document_id__mapping_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    [key: string]: string | number | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneratedOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    validate_application_api_v1_applications__application_id__validate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                application_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecksOut"];
                 };
             };
             /** @description Unauthorized */

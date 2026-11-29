@@ -26,6 +26,8 @@ def sniff_format(data: bytes, filename: str) -> FileFormat:
     """Format lu dans les octets ; l'extension ne sert qu'à départager les ZIP Office."""
     if data.startswith(b"%PDF-"):
         return FileFormat.PDF
+    if data.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1") and filename.lower().endswith(".doc"):
+        return FileFormat.DOC  # conteneur OLE (Word 97-2003)
     if data.startswith(b"PK\x03\x04") or data.startswith(b"PK\x05\x06"):
         try:
             names = set(zipfile.ZipFile(io.BytesIO(data)).namelist())
@@ -49,6 +51,7 @@ def content_type(fmt: FileFormat) -> str:
     return {
         FileFormat.PDF: "application/pdf",
         FileFormat.DOCX: _DOCX_MIME,
+        FileFormat.DOC: "application/msword",
         FileFormat.XLSX: _XLSX_MIME,
         FileFormat.TXT: "text/plain; charset=utf-8",
         FileFormat.ZIP: "application/zip",
@@ -208,11 +211,33 @@ def parse_txt(data: bytes, document_id: str, file_name: str) -> ParsedDocument:
     )
 
 
+def parse_doc(data: bytes, document_id: str, file_name: str) -> ParsedDocument:
+    from bid_assistant.rendering.docx_renderer import doc_to_docx
+
+    converted = doc_to_docx(data)
+    if converted is None:
+        return ParsedDocument(
+            document_id=document_id,
+            file_name=file_name,
+            format=FileFormat.DOC,
+            readable=False,
+            issues=["document Word 97-2003 : LibreOffice requis pour le lire"],
+        )
+    parsed = parse_docx(converted, document_id, file_name)
+    return parsed.model_copy(
+        update={
+            "format": FileFormat.DOC,
+            "issues": [*parsed.issues, "lu après conversion .doc -> .docx (LibreOffice)"],
+        }
+    )
+
+
 def parse(data: bytes, document_id: str, file_name: str) -> ParsedDocument:
     fmt = sniff_format(data, file_name)
     parser = {
         FileFormat.PDF: parse_pdf,
         FileFormat.DOCX: parse_docx,
+        FileFormat.DOC: parse_doc,
         FileFormat.XLSX: parse_xlsx,
         FileFormat.TXT: parse_txt,
     }.get(fmt)
@@ -222,7 +247,7 @@ def parse(data: bytes, document_id: str, file_name: str) -> ParsedDocument:
             file_name=file_name,
             format=fmt,
             readable=False,
-            issues=["format non pris en charge (PDF, DOCX, XLSX, TXT, ZIP)"],
+            issues=["format non pris en charge (PDF, DOCX, DOC, XLSX, TXT, ZIP)"],
         )
     try:
         return parser(data, document_id, file_name)

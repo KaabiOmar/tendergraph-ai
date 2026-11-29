@@ -49,7 +49,13 @@ class GeneratedSection(BaseModel):
 
     @model_validator(mode="after")
     def _generated_content_must_be_sourced(self) -> GeneratedSection:
-        if self.origin is SectionOrigin.GENERATED and self.content.strip() and not self.sources:
+        # Les champs « À COMPLÉTER » ne sont pas des affirmations : ils n'ont pas besoin de source
+        asserted = [
+            line
+            for line in self.content.splitlines()
+            if line.strip() and not line.strip().startswith("[À COMPLÉTER")
+        ]
+        if self.origin is SectionOrigin.GENERATED and asserted and not self.sources:
             raise ValueError(
                 "Une section générée non vide doit citer au moins une source ; "
                 "sinon la laisser vide et déclarer missing_fields."

@@ -90,9 +90,16 @@ extend-immutable-calls = [
 "storage/database/migrations/versions/*" = ["E501"]
 # Table de motifs (une pièce par ligne, lisible) : lignes longues acceptées
 "bid_assistant/analysis/requirement_extractor.py" = ["E501", "RUF001"]
+"bid_assistant/templates/docx_fields.py" = ["E501"]
+"bid_assistant/templates/xlsx_fields.py" = ["E501"]
+"bid_assistant/validation/validation_engine.py" = ["E501"]
+"backend/app/bid_generation.py" = ["E501"]
+"backend/app/bid_routes.py" = ["E501"]
 # Textes de test avec la typographie réelle des DCE (apostrophes courbes)
 "tests/unit/test_bid_analysis.py" = ["S101", "E501", "RUF001"]
 "backend/tests/test_bid_integration.py" = ["S101", "S105", "S106", "E501"]
+"backend/tests/test_bid_generation_integration.py" = ["S101", "S105", "S106", "E501"]
+"tests/unit/test_bid_generation.py" = ["S101", "E501", "RUF001"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "backend/tests"]

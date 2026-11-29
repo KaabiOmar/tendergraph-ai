@@ -18,7 +18,9 @@ Projet de Master 2 Big Data & Intelligence Artificielle — ESGI, réalisé à t
 > modèle de classement entraîné à partir de zéro sur ~50 000 attributions BOAMP
 > (nDCG@10 +0,044 face au moteur sans apprentissage, IC 95 % [+0,019 ; +0,069]).
 > Boucle de retour personnalisée : classement recalculé et poussé en SSE, p95 472 ms
-> sous 10 utilisateurs simultanés. Bid Assistant et TED : étapes suivantes.
+> sous 10 utilisateurs simultanés. Bid Assistant : import du DCE, exigences et
+> matrice de conformité, pièces produites en trois modes (modèle imposé, plan
+> imposé, trame) avec sources, versions, contrôles et export ZIP. TED : étape suivante.
 > Aucune ressource AWS n'est créée sans accord explicite.
 >
 > Lancer le prototype : [docs/setup/prototype.md](docs/setup/prototype.md).

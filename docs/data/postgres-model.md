@@ -55,6 +55,9 @@ relie chaque exécution à la version du profil utilisée.
 | `application_files` | Fichier du DCE : nom, chemin dans l'archive, format lu dans les octets, empreinte (unique par dossier), clé du stockage privé, lisibilité et problèmes (OCR requis, protégé…), type de pièce, confiance et méthode |
 | `document_blocks` | Texte extrait, dans l'ordre, avec page (PDF), section (DOCX) ou feuille (XLSX) : sert aux citations |
 | `tender_requirements` | Exigence (TenderRequirements) : nature, catégorie, obligatoire, pièce attendue, données (plan, pondération, limite), source et extrait exact, confiance, méthode, statut, validée / modifiée / écartée |
+| `generated_documents` | Pièce produite (une par pièce et par dossier) : mode, trame (`code@version`) ou fichier imposé, format, statut (`draft`/`validated`, par qui, quand), sections avec sources, zones du modèle, contrôles de fidélité, nombre de pages, version courante |
+| `document_versions` | Chaque version : origine (`generated`, `regenerated`, `filled` : modèle imposé rempli, y compris après saisie de prix, `human_edit`), note, clé du stockage privé, SHA-256, taille, auteur |
+| `application_exports` | Export ZIP : type (`submission`/`internal`), brouillon ou non, manifeste (chemin, empreinte, rôle), résumé des contrôles au moment de l'export, clé du stockage privé |
 
 ## Modèles de classement (global)
 

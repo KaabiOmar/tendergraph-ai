@@ -19,7 +19,9 @@ export function StartApplicationButton({ tenderId }: { tenderId: string }) {
         disabled={pending}
         onClick={async () => {
           setPending(true);
-          const res = await settle(api.POST("/api/v1/applications", { body: { tender_id: tenderId } }));
+          const res = await settle(
+            api.POST("/api/v1/applications", { body: { tender_id: tenderId } }),
+          );
           if (!res.ok) {
             setPending(false);
             return setProblem(res.problem);
@@ -29,7 +31,9 @@ export function StartApplicationButton({ tenderId }: { tenderId: string }) {
       >
         {pending ? "Ouverture…" : "Préparer une candidature"}
       </button>
-      {problem ? <ProblemPanel problem={problem} context="Dossier non créé" /> : null}
+      {problem ? (
+        <ProblemPanel problem={problem} context="Dossier non créé" />
+      ) : null}
     </div>
   );
 }

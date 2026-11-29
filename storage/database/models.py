@@ -720,3 +720,87 @@ class TenderRequirement(Timestamped, Base):
     edited: Mapped[bool] = mapped_column(Boolean, default=False)
     rejected: Mapped[bool] = mapped_column(Boolean, default=False)
     notes: Mapped[str | None] = mapped_column(Text)
+
+
+class GeneratedDocument(Timestamped, Base):
+    """Pièce produite pour un dossier (une par pièce attendue).
+
+    `mode` : imposed_file (fichier de l'acheteur rempli) | imposed_plan | template.
+    `sections` : parties rédigées (modes plan et trame) ; `mapping` : zones du
+    fichier imposé et leur valeur, avec la source (TemplateFields/TemplateMappings) ;
+    `fidelity` : contrôles de fidélité à l'original. Toute modification après
+    validation remet la pièce en brouillon."""
+
+    __tablename__ = "generated_documents"
+    __table_args__ = (UniqueConstraint("application_id", "piece"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("applications.id", ondelete="CASCADE"), index=True
+    )
+    piece: Mapped[str] = mapped_column(String(40))
+    name: Mapped[str] = mapped_column(String(255))
+    mode: Mapped[str] = mapped_column(String(20))
+    template_ref: Mapped[str | None] = mapped_column(String(120))
+    source_file_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("application_files.id", ondelete="SET NULL")
+    )
+    format: Mapped[str] = mapped_column(String(10))
+    status: Mapped[str] = mapped_column(String(20), default="draft")  # draft | validated
+    current_version: Mapped[int] = mapped_column(Integer, default=0)
+    sections: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    mapping: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    fidelity: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    page_count: Mapped[int | None] = mapped_column(Integer)
+    storage_key: Mapped[str | None] = mapped_column(Text)
+    validated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    validated_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
+
+
+class DocumentVersion(Base):
+    """Historique immuable des versions d'une pièce produite (DocumentVersions)."""
+
+    __tablename__ = "document_versions"
+    __table_args__ = (UniqueConstraint("document_id", "version"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    document_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("generated_documents.id", ondelete="CASCADE"), index=True
+    )
+    version: Mapped[int] = mapped_column(Integer)
+    origin: Mapped[str] = mapped_column(String(20))  # generated | regenerated | human_edit | filled
+    sections: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    mapping: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    storage_key: Mapped[str] = mapped_column(Text)
+    sha256: Mapped[str] = mapped_column(String(64))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    note: Mapped[str | None] = mapped_column(Text)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class ApplicationExport(Base):
+    """Archive exportée : dossier de dépôt (pièces à transmettre) ou dossier interne."""
+
+    __tablename__ = "application_exports"
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("applications.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(20))  # submission | internal
+    draft: Mapped[bool] = mapped_column(Boolean, default=False)
+    filename: Mapped[str] = mapped_column(String(255))
+    storage_key: Mapped[str] = mapped_column(Text)
+    sha256: Mapped[str] = mapped_column(String(64))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    manifest: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    checks: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

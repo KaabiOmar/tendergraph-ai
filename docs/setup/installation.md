@@ -14,6 +14,7 @@ l'environnement n'est pas validé sur la machine de chaque contributeur.
 | AWS CLI | 2.15 | Profil `tendergraph` (voir `aws-access.md`) |
 | Java 17 | — | Spark |
 | Node 20+ | — | Frontend |
+| LibreOffice (`soffice`) | 7.6 | Bid Assistant : `.doc` → `.docx`, aperçu PDF, nombre de pages (`brew install --cask libreoffice`, `apt install libreoffice-writer libreoffice-calc`) ; sinon `SOFFICE_BIN` |
 
 Sous Windows, travailler dans **WSL2 (Ubuntu)**, dépôt cloné dans le home Linux.
 

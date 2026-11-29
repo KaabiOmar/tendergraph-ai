@@ -30,6 +30,7 @@ from storage.database.models import (
     Company,
     CompanyDocument,
     DocumentBlock,
+    GeneratedDocument,
     SavedOpportunity,
     Tender,
     TenderRequirement,
@@ -403,7 +404,16 @@ def library(session: Session, app: Application) -> list[cm.LibraryDocument]:
 
 
 def matrix(session: Session, app: Application, today: date | None = None) -> list[cm.MatrixRow]:
-    return cm.build(requirements(session, app), library(session, app), set(), today)
+    # Une pièce produite ne compte comme « préparée » qu'une fois validée par l'utilisateur
+    prepared = set(
+        session.scalars(
+            select(GeneratedDocument.piece).where(
+                GeneratedDocument.application_id == app.id,
+                GeneratedDocument.status == "validated",
+            )
+        )
+    )
+    return cm.build(requirements(session, app), library(session, app), prepared, today)
 
 
 def matrix_xlsx(rows: list[cm.MatrixRow], title: str) -> bytes:

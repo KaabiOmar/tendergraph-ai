@@ -89,6 +89,9 @@ make front-check                 # lint + types + build du frontend
   personnalisé par les retours (ADR-0016) ; effet des retours mesuré avec un
   utilisateur simulé, pas encore avec de vrais utilisateurs.
 - Critères administratifs non extraits : toujours « À vérifier ».
+- Bid Assistant (ADR-0017) : exigences extraites par règles et pièces rédigées par
+  assemblage des données du profil, sans LLM ; LibreOffice requis pour les `.doc`,
+  l'aperçu PDF et la limite de pages. Le dépôt reste fait par l'utilisateur.
 - BOAMP seulement (TED : accès vérifié, collecte non implémentée).
 - Volume réduit : 30 jours d'avis au lieu de 12 mois (la collecte de 12 mois
   est la même commande avec `DAYS=365`).

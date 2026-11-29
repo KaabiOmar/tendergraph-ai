@@ -51,6 +51,20 @@ Source : `backend/app/routes.py` ; types du frontend générés depuis l'OpenAPI
 | GET · POST · PATCH | `/applications/{id}/requirements` | Exigences (pièce, plan imposé, contrainte, critère) avec extrait source ; validation, correction, rejet, saisie |
 | GET | `/applications/{id}/compliance` · `.xlsx` | Matrice de conformité (statut proposé + justification, décision de l'utilisateur prioritaire) ; export Excel |
 
+### Bid Assistant : production des pièces (implémentée, ADR-0017)
+
+| Méthode | Route | Réponse |
+|---|---|---|
+| GET | `/applications/{id}/templates` | `TemplatesOut` : pour chaque pièce exigée, mode retenu (`imposed_file` > `imposed_plan` > `template`, sinon `blocked` avec la raison), exigence d'origine, plan, limite de pages, pièce déjà produite ; trames TenderGraph disponibles |
+| POST | `/applications/{id}/generate` | `GeneratedOut` : `piece`, `template_code` (mode trame), `overwrite_human` (défaut : les sections corrigées à la main sont gardées) ; `409` si la pièce est bloquée |
+| GET | `/applications/{id}/generation-status` | Avancement du dossier et des pièces |
+| GET · PATCH | `/applications/{id}/generated-documents[/{doc}]` | Pièces produites : sections (contenu, sources, origine), zones du modèle (valeur, source, statut ; `never` pour signature, date, prix), contrôles de fidélité, versions ; `PATCH` : `sections`, `values` (prix HT saisis), `status` (`validated` refusé `409` tant qu'il reste « À COMPLÉTER ») |
+| PATCH | `/applications/{id}/templates/{doc}/mapping` | Correction d'une zone d'un modèle imposé |
+| GET | `/applications/{id}/generated-documents/{doc}/content?version=&pdf=` | Fichier (DOCX ou XLSX), une version donnée, ou aperçu PDF (LibreOffice) |
+| POST | `/applications/{id}/validate` | `ChecksOut` : contrôles `passed` / `failed` / `not_verifiable` / `needs_human`, `blocking`, résumé ; `ready` n'est jamais une garantie de conformité |
+| POST | `/applications/{id}/export` | `201` + `ExportOut` : `kind` `submission` (`409` si un contrôle bloque, sauf `draft: true` → `BROUILLON_…zip`) ou `internal` (DCE, matrice, contrôles, historique, sources) ; manifeste et empreintes |
+| GET | `/applications/{id}/exports` · `/download/{export_id}?token=` | Exports ; téléchargement par lien signé valable 15 minutes, `403` si le jeton est faux ou expiré, `404` hors de l'organisation |
+
 ### Boucle de retour (implémentée, ADR-0016)
 
 | Méthode | Route | Réponse |

@@ -149,3 +149,142 @@ class MatrixOut(BaseModel):
     rows: list[MatrixRowOut]
     summary: dict[str, int] = Field(description="Nombre d'exigences par statut")
     blocking: int = Field(description="Exigences obligatoires sans information disponible")
+
+
+# --- production des pièces (§12.3.1, §12.4) ------------------------------------------
+
+Mode = Literal["imposed_file", "imposed_plan", "template", "blocked"]
+
+
+class TemplateInfo(BaseModel):
+    code: str
+    version: str
+    title: str
+    description: str
+    sections: list[str]
+
+
+class PieceOut(BaseModel):
+    piece: str
+    label: str
+    mode: Mode
+    reason: str
+    obligation: str | None
+    file_id: str | None
+    file_name: str | None
+    plan: list[dict[str, Any]]
+    template_code: str | None
+    max_pages: int | None
+    document_id: uuid.UUID | None
+    document_status: str | None
+    document_version: int | None
+
+
+class TemplatesOut(BaseModel):
+    pieces: list[PieceOut]
+    library: list[TemplateInfo] = Field(description="Trames TenderGraph (mode 3)")
+
+
+class GenerateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    piece: str = Field(max_length=40)
+    template_code: str | None = Field(default=None, max_length=80)
+    overwrite_human: bool = Field(
+        default=False, description="Remplacer aussi les sections corrigées à la main"
+    )
+
+
+class SectionOut(BaseModel):
+    id: str
+    number: str | None = None
+    title: str
+    content: str
+    origin: str
+    sources: list[dict[str, Any]] = Field(default_factory=list)
+    missing: list[str] = Field(default_factory=list)
+
+
+class FidelityCheckOut(BaseModel):
+    id: str
+    label: str
+    outcome: Literal["passed", "failed", "not_verifiable", "needs_human"]
+    detail: str = ""
+
+
+class VersionOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    version: int
+    origin: str
+    note: str | None
+    sha256: str
+    size_bytes: int
+    created_at: datetime
+
+
+class GeneratedOut(BaseModel):
+    id: uuid.UUID
+    piece: str
+    name: str
+    mode: str
+    template_ref: str | None
+    format: str
+    status: Literal["draft", "validated"]
+    current_version: int
+    page_count: int | None
+    sections: list[SectionOut]
+    mapping: list[dict[str, Any]] = Field(
+        description="Zones du fichier imposé : valeur, source, statut"
+    )
+    fidelity: list[FidelityCheckOut]
+    remaining: int = Field(description="Champs « À COMPLÉTER » ou prix restants")
+    versions: list[VersionOut]
+    validated_at: datetime | None
+
+
+class SectionPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str
+    content: str = Field(max_length=50_000)
+
+
+class GeneratedPatch(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    sections: list[SectionPatch] | None = None
+    values: dict[str, str | float | None] | None = Field(
+        default=None, description="Zone -> valeur saisie (null : effacer) ; prix en euros HT"
+    )
+    status: Literal["validated", "draft"] | None = None
+
+
+class CheckOut(BaseModel):
+    id: str
+    label: str
+    outcome: Literal["passed", "failed", "not_verifiable", "needs_human"]
+    detail: str
+    blocking: bool
+    requirement: str | None
+
+
+class ChecksOut(BaseModel):
+    checks: list[CheckOut]
+    summary: dict[str, int]
+    ready: bool = Field(description="Aucun contrôle bloquant (jamais une garantie de conformité)")
+
+
+class ExportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    kind: Literal["submission", "internal"]
+    draft: bool = False
+
+
+class ExportOut(BaseModel):
+    id: uuid.UUID
+    kind: str
+    draft: bool
+    filename: str
+    size_bytes: int
+    sha256: str
+    manifest: list[dict[str, Any]]
+    checks: dict[str, Any]
+    created_at: datetime
+    download_url: str = Field(description="Lien valable 15 minutes, pour l'utilisateur connecté")
