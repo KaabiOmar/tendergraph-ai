@@ -6,7 +6,8 @@ TF_DIR := infrastructure/terraform
 .PHONY: help check-env setup up down reset ps logs db-check kafka-check \
         lint fmt test smoke tf-fmt tf-validate schemas \
         kafka-topics collect-backfill collect-incremental spark-batch spark-stream \
-        db-migrate db-load demo-profile index match api api-schema test-integration \
+        db-migrate db-load demo-profile index awards-collect train-dataset train models mlflow-ui \
+        match api api-schema test-integration \
         refresh test-e2e front-check front-dev
 
 help:  ## Affiche cette aide
@@ -83,6 +84,22 @@ demo-profile:  ## Profil de démonstration depuis les marchés remportés (TITUL
 
 index:  ## Calcule les embeddings manquants (avis, passages, références)
 	uv run --env-file .env --group backend --group ai python -m ai.embeddings.indexer
+
+awards-collect:  ## Collecte 24 mois d'avis d'attribution BOAMP (vérité terrain du modèle)
+	uv run --env-file .env python -m ai.training.awards_dataset --months $${MONTHS:-24}
+
+train-dataset:  ## Couples entreprise-avis réels (séparation par date et par entreprise)
+	uv run --env-file .env --group ai python -m ai.training.pairs
+
+train:  ## Entraîne, compare (MLflow), enregistre et active le modèle de classement
+	MLFLOW_DISABLE_AGENT_HINT=1 uv run --env-file .env --group ml python -m ai.training.train --activate
+	MLFLOW_DISABLE_AGENT_HINT=1 uv run --env-file .env --group ml python -m ai.evaluation.ranker_report
+
+models:  ## Liste les versions du modèle de classement
+	uv run --env-file .env python -m ai.ranking.cli list
+
+mlflow-ui:  ## Interface MLflow des expériences (http://127.0.0.1:5000)
+	MLFLOW_DISABLE_AGENT_HINT=1 uv run --group ml mlflow ui --backend-store-uri sqlite:///data/training/mlflow/mlflow.db
 
 match:  ## Lance le matching du profil de démonstration (hors API)
 	uv run --env-file .env python -m ai.matching.cli

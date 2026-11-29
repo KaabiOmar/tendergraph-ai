@@ -3,7 +3,7 @@ import { formatPct } from "@/lib/format";
 import { SCORE_NOTICE } from "@/lib/labels";
 
 const DIMENSIONS: { key: keyof Omit<MatchScore, "overall">; label: string }[] = [
-  { key: "skills", label: "Compétences" },
+  { key: "skills", label: "Adéquation au profil" },
   { key: "geography", label: "Géographie" },
   { key: "deadline_feasibility", label: "Faisabilité calendaire" },
   { key: "administrative", label: "Administratif" },
@@ -58,7 +58,7 @@ export function ScoreNotice() {
 /** Version courte pour les listes : pastilles par dimension. */
 export function ScoreInline({ score }: { score: MatchScore }) {
   const items: [string, string, number | null | undefined][] = [
-    ["Comp.", "Compétences", score.skills],
+    ["Adéq.", "Adéquation au profil", score.skills],
     ["Géo.", "Géographie", score.geography],
     ["Cal.", "Faisabilité calendaire", score.deadline_feasibility],
     ["Adm.", "Administratif", score.administrative],

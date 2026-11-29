@@ -78,6 +78,8 @@ def import_selected(
                 descriptors=award.descriptors,
                 source_notice_uid=award.tender_uid,
                 source_url=award.official_url,
+                estimated_amount_eur=award.estimated_amount_eur,
+                contract_types=award.contract_types,
                 origin="boamp_award",
                 validated=True,
             )

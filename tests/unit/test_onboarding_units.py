@@ -263,3 +263,27 @@ def test_content_disposition_is_ascii_safe():
     header = private_files.content_disposition('é "x".pdf')
     header.encode("latin-1")  # ne lève pas
     assert 'filename="e x.pdf"' in header and "filename*=UTF-8''%C3%A9" in header
+
+
+def test_jsonl_lines_are_split_on_newline_only():
+    from ingestion.boamp.client import parse_jsonl
+
+    record = {"objet": "Lot 1" + chr(0x2028) + "Lot 2"}
+    text = json.dumps(record, ensure_ascii=False) + "\n" + json.dumps(record, ensure_ascii=False)
+    assert parse_jsonl(text) == [record, record]
+
+
+def test_sparse_bm25_matches_the_reference_implementation():
+    from ai.matching.bm25 import BM25Index
+
+    docs = [
+        "refonte du site internet de la ville",
+        "maintenance applicative drupal",
+        "travaux de voirie",
+        "site intranet drupal et hébergement",
+    ]
+    index = BM25Index([str(i) for i in range(len(docs))], docs)
+    queries = ["refonte site drupal", "hébergement intranet", "rien à voir zzz"]
+    expected = [max(index.scores(q)[i] for q in queries) for i in range(len(docs))]
+    assert index.max_scores(queries) == pytest.approx(expected)
+    assert index.max_scores([]) == [0.0] * len(docs)

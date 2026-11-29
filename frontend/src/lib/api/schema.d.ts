@@ -822,6 +822,8 @@ export interface components {
             common_terms: components["schemas"]["CommonTerm"][];
             /** Method */
             method: string;
+            /** @description Présent quand le classement vient du modèle entraîné */
+            model?: components["schemas"]["ModelExplanation"] | null;
             /** Passages */
             passages: components["schemas"]["CitedPassage"][];
             /** Shared Skills */
@@ -829,6 +831,26 @@ export interface components {
             signals: components["schemas"]["Signals"];
             /** To Verify */
             to_verify: components["schemas"]["VerifyItem"][];
+        };
+        /** FeatureContribution */
+        FeatureContribution: {
+            /**
+             * Contribution
+             * @description Modèle linéaire : coefficient x valeur standardisée (positif = rapproche)
+             */
+            contribution: number;
+            /** Feature */
+            feature: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "linear" | "importance";
+            /**
+             * Value
+             * @description Valeur de la caractéristique pour cet avis
+             */
+            value: number;
         };
         /** FeedbackOut */
         FeedbackOut: {
@@ -1084,6 +1106,20 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+        };
+        /** ModelExplanation */
+        ModelExplanation: {
+            /** Contributions */
+            contributions: components["schemas"]["FeatureContribution"][];
+            /** Kind */
+            kind: string;
+            /**
+             * Relevance
+             * @description Indice de pertinence sur 100 ; ni probabilité de gain, ni éligibilité
+             */
+            relevance: number;
+            /** Version */
+            version: string;
         };
         /** OnboardingPatchBody */
         OnboardingPatchBody: {

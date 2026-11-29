@@ -45,6 +45,15 @@ et préférences souples. Un champ inconnu reste `NULL`, jamais 0.
 `declared` (saisi par l'entreprise, non vérifié). `match_runs.profile_version`
 relie chaque exécution à la version du profil utilisée.
 
+## Modèles de classement (global)
+
+| Table | Rôle |
+|---|---|
+| `ranking_model_versions` | Version entraînée : type, chemin dans `MODEL_STORE_URI`, empreinte SHA-256, version des caractéristiques, métriques, données, run MLflow ; une seule ligne `active` (index unique partiel), `activated_at` pour le retour arrière |
+
+`company_references` garde aussi le montant estimé et le type de marché de
+l'avis (caractéristiques du modèle).
+
 ## Comptes (privé)
 
 | Table | Rôle |

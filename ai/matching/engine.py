@@ -21,6 +21,7 @@ d'apprentissage dans le prototype.
 
 from __future__ import annotations
 
+import logging
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -38,6 +39,7 @@ from ai.matching.scoring import (
     deadline_score,
     geography_score,
     match_score,
+    model_score,
     relative_scores,
     rrf,
 )
@@ -51,6 +53,9 @@ from ai.rag.explanations import (
     to_verify,
     verified_passages,
 )
+from ai.ranking import registry
+from ai.ranking.features import CandidateView, ProfileView, compute
+from ai.ranking.model import RankingModel
 from storage.database.models import (
     Company,
     CompanyPreference,
@@ -63,6 +68,7 @@ from storage.database.models import (
     TenderChunk,
 )
 
+log = logging.getLogger(__name__)
 METHOD = "hybrid-rrf(bm25,e5-centroid,cpv-sector)+geo+deadline+constraints"
 RRF_K = 60
 _ANCHOR_KINDS = ("reference", "declared_reference", "service", "declared_profile")
@@ -86,6 +92,11 @@ class Profile:
     sectors: list[str] = field(default_factory=list)
     nationwide: bool | None = None
     constraints: Constraints = field(default_factory=Constraints)
+    # Alignés sur `references` (une valeur par ancre) : entrées du modèle de classement
+    anchor_cpvs: list[list[str]] = field(default_factory=list)
+    anchor_descriptors: list[list[str]] = field(default_factory=list)
+    anchor_amounts: list[float] = field(default_factory=list)
+    contract_types: set[str] = field(default_factory=set)
 
 
 @dataclass
@@ -260,7 +271,14 @@ def load_profile(
         contract_types=frozenset(pref.contract_types or []) if pref else frozenset(),
         strict=frozenset(pref.strict_criteria or []) if pref else frozenset(),
     )
+    declared_types = {t.upper() for t in (pref.contract_types or [])} if pref else set()
     return Profile(
+        anchor_cpvs=[list(r.cpv_codes or []) for r in refs]
+        + [[] for _ in range(len(anchors) - len(refs))],
+        anchor_descriptors=[list(r.descriptors or []) for r in refs]
+        + [[] for _ in range(len(anchors) - len(refs))],
+        anchor_amounts=[r.estimated_amount_eur for r in refs if r.estimated_amount_eur],
+        contract_types=declared_types | {t.upper() for r in refs for t in (r.contract_types or [])},
         company=company,
         references=anchors,
         reference_texts=texts,
@@ -274,6 +292,46 @@ def load_profile(
     )
 
 
+def _resolve_ranker(session: Session, ranker) -> RankingModel | None:
+    if isinstance(ranker, RankingModel):
+        return ranker
+    if not ranker:
+        return None
+    try:
+        return registry.active_model(session)
+    except Exception:  # fichier absent ou altéré : on le dit, et on classe sans le modèle
+        log.exception("Modèle de classement actif inutilisable : fusion RRF à la place")
+        return None
+
+
+def _profile_view(profile: Profile) -> ProfileView:
+    return ProfileView(
+        texts=profile.reference_texts,
+        embeddings=np.vstack([a.embedding for a in profile.references]),
+        cpvs=profile.anchor_cpvs,
+        descriptors=profile.anchor_descriptors,
+        departments=profile.departments,
+        amounts=profile.anchor_amounts,
+        contract_types=profile.contract_types,
+        declared_sectors=profile.sectors,
+        nationwide=profile.nationwide,
+    )
+
+
+def _candidate_view(candidates) -> CandidateView:
+    return CandidateView(
+        ids=[str(c.id) for c in candidates],
+        texts=[f"{c.title}. {c.description or ''}"[:DOC_CHARS] for c in candidates],
+        embeddings=np.asarray([c.embedding for c in candidates], dtype=np.float32),
+        cpvs=[list(c.cpv_codes or []) for c in candidates],
+        descriptors=[list(c.descriptors or []) for c in candidates],
+        departments=[list(c.departments or []) for c in candidates],
+        amounts=[c.estimated_amount_eur for c in candidates],
+        contract_types=[list(c.contract_types or []) for c in candidates],
+        has_description=[bool(c.description) for c in candidates],
+    )
+
+
 def run_matching(
     session: Session,
     organization_id: uuid.UUID,
@@ -283,9 +341,14 @@ def run_matching(
     top_n: int = 50,
     run: MatchRun | None = None,
     embedder: Embedder | None = None,
+    ranker: RankingModel | bool | None = True,
 ) -> RunResult:
     """Exécute le matching. `run` permet de compléter une exécution déjà créée
-    (statut `queued`, lancée en tâche de fond par l'API)."""
+    (statut `queued`, lancée en tâche de fond par l'API).
+
+    `ranker` : `True` (défaut) utilise le modèle actif du registre s'il existe ;
+    `None`/`False` force la fusion RRF sans apprentissage ; un `RankingModel` est
+    utilisé tel quel (modèle personnalisé d'une organisation, tests)."""
     now = now or datetime.now(UTC)
     profile = load_profile(session, organization_id, company_id, embedder)
     centroid = np.mean([r.embedding for r in profile.references], axis=0)
@@ -302,6 +365,7 @@ def run_matching(
             Tender.cpv_codes,
             Tender.estimated_amount_eur,
             Tender.contract_types,
+            Tender.embedding,
             (1 - Tender.embedding.cosine_distance(centroid)).label("dense"),
         )
         .where(Tender.notice_type == "APPEL_OFFRE")
@@ -324,10 +388,13 @@ def run_matching(
             excluded[reason] = excluded.get(reason, 0) + 1
     candidates = kept
 
+    model = _resolve_ranker(session, ranker)
+    method = f"ranker({model.meta.version})+deadline+constraints" if model else METHOD
     if run is None:
         run = MatchRun(organization_id=organization_id, company_id=company_id)
         session.add(run)
-    run.method, run.model_id, run.status = METHOD, MODEL_ID, "running"
+    run.method, run.status = method, "running"
+    run.model_id = f"{model.meta.version}|{MODEL_ID}" if model else MODEL_ID
     run.params = {
         "rrf_k": RRF_K,
         "top_n": top_n,
@@ -353,16 +420,22 @@ def run_matching(
     sector = [max(a, b) for a, b in zip(cpv_sector, declared_sector, strict=True)]
     sector_rank = [ids[i] for i in np.argsort(-np.asarray(sector), kind="stable")]
     skills = relative_scores(rrf([lexical_rank, dense_rank, sector_rank], k=RRF_K))
+    features = None
+    if model is not None:
+        features = compute(_profile_view(profile), _candidate_view(candidates), bm25)
+        proba = model.predict_proba(features)
+        relevance = {ids[i]: float(p) for i, p in enumerate(proba)}
 
     scored = []
     for i, cand in enumerate(candidates):
-        score = match_score(
-            skills[ids[i]],
-            geography_score(
-                cand.departments or [], profile.departments, nationwide=profile.nationwide
-            ),
-            deadline_score(cand.deadline_at, now, min_days=profile.min_days),
+        geography = geography_score(
+            cand.departments or [], profile.departments, nationwide=profile.nationwide
         )
+        deadline = deadline_score(cand.deadline_at, now, min_days=profile.min_days)
+        if model is not None:
+            score = model_score(relevance[ids[i]], geography, deadline)
+        else:
+            score = match_score(skills[ids[i]], geography, deadline)
         scored.append((score, i))
     scored.sort(key=lambda s: (-s[0].overall, -s[0].skills))
     top = scored[:top_n]
@@ -380,12 +453,22 @@ def run_matching(
     for rank, (score, i) in enumerate(top, start=1):
         cand = candidates[i]
         explanation = {
-            "method": METHOD,
+            "method": method,
             "signals": {
                 "bm25": round(lexical[i], 4),
                 "dense_cosine": round(dense[i], 4),
                 "cpv_sector": round(sector[i], 4),
             },
+            "model": (
+                {
+                    "version": model.meta.version,
+                    "kind": model.meta.kind,
+                    "relevance": round(100 * score.skills, 1),
+                    "contributions": model.contributions(features[i]),
+                }
+                if model is not None and features is not None
+                else None
+            ),
             "passages": verified_passages(
                 chunks.get(cand.id, []),
                 profile.references,

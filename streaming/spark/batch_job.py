@@ -49,10 +49,12 @@ def main() -> int:
     spark = spark_session("tendergraph-boamp-batch")
     sc = spark.sparkContext
     stamps_b = sc.broadcast(stamps)
-    # wholeTextFiles garde le chemin : le run_id est le nom du fichier
+    # wholeTextFiles garde le chemin : le run_id est le nom du fichier.
+    # split("\n") et non splitlines() : les avis sont écrits avec ensure_ascii=False
+    # et un texte peut contenir U+2028 / U+2029, que splitlines() couperait.
     lines = sc.wholeTextFiles(",".join(str(f) for f in files)).flatMap(
         lambda kv: (
-            (line, stamps_b.value[Path(kv[0]).stem]) for line in kv[1].splitlines() if line.strip()
+            (line, stamps_b.value[Path(kv[0]).stem]) for line in kv[1].split("\n") if line.strip()
         )
     )
     ok, ko = split_normalized(spark, lines)

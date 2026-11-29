@@ -114,9 +114,32 @@ class Signals(ApiModel):
     cpv_sector: float
 
 
+class FeatureContribution(ApiModel):
+    feature: str
+    value: float = Field(description="Valeur de la caractéristique pour cet avis")
+    contribution: float = Field(
+        description="Modèle linéaire : coefficient x valeur standardisée (positif = rapproche)"
+    )
+    kind: Literal["linear", "importance"]
+
+
+class ModelExplanation(ApiModel):
+    version: str
+    kind: str
+    relevance: float = Field(
+        ge=0,
+        le=100,
+        description="Indice de pertinence sur 100 ; ni probabilité de gain, ni éligibilité",
+    )
+    contributions: list[FeatureContribution]
+
+
 class Explanation(ApiModel):
     method: str
     signals: Signals
+    model: ModelExplanation | None = Field(
+        default=None, description="Présent quand le classement vient du modèle entraîné"
+    )
     passages: list[CitedPassage]
     common_terms: list[CommonTerm]
     shared_skills: list[SharedSkill]

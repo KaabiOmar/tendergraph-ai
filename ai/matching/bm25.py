@@ -6,6 +6,8 @@ import math
 from collections import Counter, defaultdict
 from collections.abc import Sequence
 
+import numpy as np
+
 from ai.interfaces import Candidate, RetrievalQuery
 from ai.matching.text import tokenize
 
@@ -30,6 +32,8 @@ class BM25Index:
         self.idf = {
             t: math.log(1 + (n - len(p) + 0.5) / (len(p) + 0.5)) for t, p in self._postings.items()
         }
+        self._weights = None
+        self._vocab: dict[str, int] = {}
 
     def scores(self, text: str) -> list[float]:
         out = [0.0] * len(self.ids)
@@ -45,13 +49,49 @@ class BM25Index:
         return out
 
     def max_scores(self, queries: Sequence[str]) -> list[float]:
-        """Score d'un document = meilleur score sur plusieurs requêtes (une par référence)."""
-        best = [0.0] * len(self.ids)
-        for query in queries:
-            for i, s in enumerate(self.scores(query)):
-                if s > best[i]:
-                    best[i] = s
-        return best
+        """Score d'un document = meilleur score sur plusieurs requêtes (une par référence).
+
+        Calcul matriciel creux (mêmes valeurs que `scores`, testé) : poids BM25 des
+        documents (docs x termes) multipliés par les requêtes binaires (termes x requêtes).
+        """
+        if not queries or not self.ids or not self._avg:
+            return [0.0] * len(self.ids)
+        weights = self._weight_matrix()
+        rows, cols = [], []
+        for q, text in enumerate(queries):
+            for term in set(tokenize(text)):
+                j = self._vocab.get(term)
+                if j is not None:
+                    rows.append(j)
+                    cols.append(q)
+        if not rows:
+            return [0.0] * len(self.ids)
+        from scipy.sparse import csr_matrix
+
+        query_matrix = csr_matrix(
+            (np.ones(len(rows), dtype=np.float64), (rows, cols)),
+            shape=(len(self._vocab), len(queries)),
+        )
+        best = (weights @ query_matrix).max(axis=1).toarray().ravel()
+        return best.tolist()
+
+    def _weight_matrix(self):
+        if self._weights is None:
+            from scipy.sparse import csr_matrix
+
+            self._vocab = {t: j for j, t in enumerate(self._postings)}
+            data, rows, cols = [], [], []
+            for term, postings in self._postings.items():
+                j, idf = self._vocab[term], self.idf[term]
+                for doc, tf in postings:
+                    norm = 1 - self.b + self.b * self._lengths[doc] / self._avg
+                    data.append(idf * tf * (self.k1 + 1) / (tf + self.k1 * norm))
+                    rows.append(doc)
+                    cols.append(j)
+            self._weights = csr_matrix(
+                (data, (rows, cols)), shape=(len(self.ids), len(self._vocab))
+            )
+        return self._weights
 
     def search(self, query: RetrievalQuery, k: int) -> list[Candidate]:
         scored = sorted(zip(self.ids, self.scores(query.text), strict=True), key=lambda x: -x[1])

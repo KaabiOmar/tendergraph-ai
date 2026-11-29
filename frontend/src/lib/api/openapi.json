@@ -927,6 +927,17 @@
             "title": "Method",
             "type": "string"
           },
+          "model": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelExplanation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Présent quand le classement vient du modèle entraîné"
+          },
           "passages": {
             "items": {
               "$ref": "#/components/schemas/CitedPassage"
@@ -961,6 +972,40 @@
           "to_verify"
         ],
         "title": "Explanation",
+        "type": "object"
+      },
+      "FeatureContribution": {
+        "properties": {
+          "contribution": {
+            "description": "Modèle linéaire : coefficient x valeur standardisée (positif = rapproche)",
+            "title": "Contribution",
+            "type": "number"
+          },
+          "feature": {
+            "title": "Feature",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "linear",
+              "importance"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "description": "Valeur de la caractéristique pour cet avis",
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "feature",
+          "value",
+          "contribution",
+          "kind"
+        ],
+        "title": "FeatureContribution",
         "type": "object"
       },
       "FeedbackOut": {
@@ -1719,6 +1764,40 @@
           "onboarding_step"
         ],
         "title": "Me",
+        "type": "object"
+      },
+      "ModelExplanation": {
+        "properties": {
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureContribution"
+            },
+            "title": "Contributions",
+            "type": "array"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "relevance": {
+            "description": "Indice de pertinence sur 100 ; ni probabilité de gain, ni éligibilité",
+            "maximum": 100.0,
+            "minimum": 0.0,
+            "title": "Relevance",
+            "type": "number"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "kind",
+          "relevance",
+          "contributions"
+        ],
+        "title": "ModelExplanation",
         "type": "object"
       },
       "OnboardingPatchBody": {

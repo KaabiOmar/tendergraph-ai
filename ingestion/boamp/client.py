@@ -48,7 +48,8 @@ class BoampClient:
 
 def parse_jsonl(text: str) -> list[dict[str, Any]]:
     records = []
-    for line in text.splitlines():
+    # split("\n") et non splitlines() : U+2028 / U+2029 peuvent figurer dans un texte
+    for line in text.split("\n"):
         line = line.strip()
         if line:
             records.append(json.loads(line))

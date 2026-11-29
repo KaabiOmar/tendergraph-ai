@@ -1,7 +1,7 @@
 # ADR-0013 — Matching hybride sans entraînement pour le prototype de démonstration
 
-- Statut : accepté pour le prototype (17/11/2026) ; à réviser après l'étape
-  d'entraînement et d'évaluation DECP.
+- Statut : remplacé par l'ADR-0015 quand un modèle entraîné est actif (29/11/2026) ;
+  reste le classement de repli sans modèle et la référence de comparaison.
 - Contexte : le prototype doit être présenté sur des données réelles avant
   l'entraînement des modèles. Mesure préliminaire sur étiquette faible
   (`ai/evaluation/reports/preliminary.md`) : BM25 seul P@50 = 0,32 ; dense

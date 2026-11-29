@@ -35,6 +35,9 @@ _REGIONS = {
 REGION_OF = {dept: region for region, depts in _REGIONS.items() for dept in depts.split()}
 
 WEIGHTS = {"skills": 0.70, "geography": 0.15, "deadline_feasibility": 0.15}
+# Avec le modèle entraîné : la géographie est déjà une de ses caractéristiques ;
+# seul le délai (faisabilité, pas pertinence) est combiné à part.
+MODEL_WEIGHTS = {"relevance": 0.85, "deadline_feasibility": 0.15}
 
 
 def normalize_department(code: str) -> str:
@@ -113,5 +116,28 @@ def match_score(
         geography=geography,
         deadline_feasibility=deadline_feasibility,
         administrative=None,  # aucun critère d'éligibilité extrait avec une source
+        overall=round(overall, 4),
+    )
+
+
+def model_score(
+    relevance: float, geography: float | None, deadline_feasibility: float | None
+) -> MatchScore:
+    """Score global quand le modèle entraîné est actif.
+
+    `skills` porte l'indice de pertinence du modèle (0-1) ; la géographie est
+    affichée mais n'est pas recomptée (elle fait partie des caractéristiques)."""
+    if deadline_feasibility is None:
+        overall = relevance
+    else:
+        overall = (
+            MODEL_WEIGHTS["relevance"] * relevance
+            + MODEL_WEIGHTS["deadline_feasibility"] * deadline_feasibility
+        )
+    return MatchScore(
+        skills=round(relevance, 4),
+        geography=geography,
+        deadline_feasibility=deadline_feasibility,
+        administrative=None,
         overall=round(overall, 4),
     )

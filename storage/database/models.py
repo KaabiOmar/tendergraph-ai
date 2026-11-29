@@ -28,6 +28,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
@@ -142,6 +143,9 @@ class CompanyReference(Timestamped, Base):
     source_notice_uid: Mapped[str] = mapped_column(String(100))
     source_url: Mapped[str | None] = mapped_column(Text)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
+    # Montant et type de marché de l'avis : caractéristiques du modèle de classement
+    estimated_amount_eur: Mapped[float | None] = mapped_column(Float)
+    contract_types: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
     # boamp_award : avis d'attribution officiel ; declared : saisie de l'entreprise
     origin: Mapped[str] = mapped_column(String(20), default="boamp_award")
     validated: Mapped[bool] = mapped_column(Boolean, default=True)
@@ -487,3 +491,35 @@ class ProfileVersion(Base):
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --- Modèles de classement ----------------------------------------------------------
+
+
+class RankingModelVersion(Base):
+    """Version d'un modèle de classement entraîné (fichiers dans `MODEL_STORE_URI`).
+
+    Une seule version globale est active à la fois ; l'activation précédente
+    reste disponible pour un retour arrière (`ai/ranking/registry.py`)."""
+
+    __tablename__ = "ranking_model_versions"
+    __table_args__ = (
+        Index(
+            "uq_ranking_model_active",
+            "active",
+            unique=True,
+            postgresql_where=text("active"),
+        ),
+    )
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    version: Mapped[str] = mapped_column(String(80), unique=True)
+    kind: Mapped[str] = mapped_column(String(30))
+    path: Mapped[str] = mapped_column(Text)
+    sha256: Mapped[str] = mapped_column(String(64))
+    features_version: Mapped[str] = mapped_column(String(10))
+    metrics: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    dataset: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    mlflow_run_id: Mapped[str | None] = mapped_column(String(64))
+    active: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    activated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

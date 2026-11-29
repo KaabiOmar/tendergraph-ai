@@ -17,6 +17,12 @@ de la commande publique (DECP) indiquent quelle entreprise a remporté quel marc
 Limite : un marché non remporté n'est pas forcément non pertinent ; le rappel sur
 attributions est une borne prudente.
 
+État (29/11/2026) : points 1 à 3, 5 et 6 réalisés sur les avis d'attribution
+BOAMP, toutes entreprises confondues (pas seulement le numérique), avec
+séparation par date et par entreprise et suivi MLflow. Résultats, intervalles
+de confiance et limites : `ai/evaluation/reports/ranker.md` (généré). Le
+point 4 (annotation manuelle du top-20) reste à faire par l'équipe.
+
 ## Bid Assistant
 
 **Corpus** : 20 à 30 DCE réels téléchargés sur des profils d'acheteurs publics,

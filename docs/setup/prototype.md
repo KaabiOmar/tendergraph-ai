@@ -25,6 +25,19 @@ make setup && make up && make ps
 | 7 | `make index` | Embeddings e5-small (avis, passages, références) | 9 698 / 36 172 / 38, 148 s |
 | 8 | `make match` | Recommandations | 5 888 candidats, 0,4 s |
 
+### Modèle de classement (≈ 6 minutes, données réelles)
+
+| # | Commande | Effet | Mesuré le 29/11/2026 |
+|---|---|---|---|
+| 9 | `make awards-collect` | 24 mois d'avis d'attribution BOAMP (vérité terrain) | ~70 000 avis, 1 min |
+| 10 | `make train-dataset` | Couples entreprise-avis, séparation par date et par entreprise | 600 / 150 / 250 entreprises, 3 min |
+| 11 | `make train` | Entraînement, comparaison MLflow, enregistrement, activation, rapport | 2 min |
+| 12 | `make match` | Recommandations classées par le modèle actif | 3 927 candidats, 0,55 s |
+
+`make models` liste les versions ; `uv run --env-file .env python -m ai.ranking.cli
+rollback` réactive la précédente ; `make mlflow-ui` ouvre les expériences. Sans
+modèle actif, le moteur classe par fusion RRF (ADR-0013).
+
 `make spark-stream` traite la même chose depuis Kafka (Structured Streaming) :
 utile après une collecte incrémentale, sans effet si le batch a déjà tout écrit.
 
@@ -65,9 +78,9 @@ make front-check                 # lint + types + build du frontend
   réinitialisation de mot de passe ni de vérification d'adresse e-mail.
 - Le profil de démonstration est déduit de marchés publics remportés (ADR-0014) ;
   un nouveau compte remplit le sien dans le wizard d'onboarding.
-- Matching sans entraînement (ADR-0013) ; l'évaluation présentée est
-  préliminaire (étiquette faible). L'entraînement (DECP, bi-encoder affiné,
-  learning-to-rank, MLflow) est l'étape suivante.
+- Modèle de classement entraîné sur les attributions BOAMP (ADR-0015) ; pas
+  encore d'annotation humaine indépendante, ni de personnalisation par les
+  retours (étape suivante).
 - Critères administratifs non extraits : toujours « À vérifier ».
 - BOAMP seulement (TED : accès vérifié, collecte non implémentée).
 - Volume réduit : 30 jours d'avis au lieu de 12 mois (la collecte de 12 mois

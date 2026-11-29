@@ -55,7 +55,7 @@ def find_awards(name: str, bronze: Path | None = None) -> list[CanonicalTender]:
     bronze = bronze or layer_path("bronze", "boamp")
     seen: dict[str, CanonicalTender] = {}
     for path in sorted(bronze.glob("date=*/*.jsonl")):
-        for line in path.read_text(encoding="utf-8").splitlines():
+        for line in path.read_text(encoding="utf-8").split("\n"):  # pas splitlines() : U+2028
             if not line.strip():
                 continue
             record = json.loads(line)
@@ -101,22 +101,30 @@ def build(name: str, organization_name: str) -> dict[str, Any]:
         session.flush()
 
         for award in awards:
+            stmt = insert(CompanyReference).values(
+                organization_id=org.id,
+                company_id=company.id,
+                title=award.title,
+                description=award.description,
+                buyer_name=award.buyer_name,
+                awarded_on=award.published_on,
+                departments=award.departments,
+                cpv_codes=award.cpv_codes,
+                descriptors=award.descriptors,
+                source_notice_uid=award.tender_uid,
+                source_url=award.official_url,
+                estimated_amount_eur=award.estimated_amount_eur,
+                contract_types=award.contract_types,
+            )
+            # Relance : complète les colonnes ajoutées depuis (montant, type de marché)
             session.execute(
-                insert(CompanyReference)
-                .values(
-                    organization_id=org.id,
-                    company_id=company.id,
-                    title=award.title,
-                    description=award.description,
-                    buyer_name=award.buyer_name,
-                    awarded_on=award.published_on,
-                    departments=award.departments,
-                    cpv_codes=award.cpv_codes,
-                    descriptors=award.descriptors,
-                    source_notice_uid=award.tender_uid,
-                    source_url=award.official_url,
+                stmt.on_conflict_do_update(
+                    index_elements=["company_id", "source_notice_uid"],
+                    set_={
+                        "estimated_amount_eur": stmt.excluded.estimated_amount_eur,
+                        "contract_types": stmt.excluded.contract_types,
+                    },
                 )
-                .on_conflict_do_nothing(index_elements=["company_id", "source_notice_uid"])
             )
         for skill in derive_skills(awards):
             stmt = insert(CompanySkill).values(

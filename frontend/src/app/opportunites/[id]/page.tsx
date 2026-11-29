@@ -10,6 +10,25 @@ import { requireUser, serverApi } from "@/lib/api/server";
 import { A_VERIFIER, formatDateTime, formatDay, formatDecimal, formatEur, formatInt } from "@/lib/format";
 import { skillKindLabel } from "@/lib/labels";
 
+const FEATURE_LABELS: Record<string, string> = {
+  bm25_log: "Mots en commun avec vos références et prestations",
+  dense_centroid: "Proximité de sens avec l'ensemble de votre profil",
+  dense_max: "Proximité de sens avec votre référence la plus proche",
+  cpv_group: "Mêmes codes CPV que vos marchés remportés",
+  cpv_division: "Même famille CPV que vos marchés remportés",
+  cpv_missing: "Avis sans code CPV",
+  descriptor_share: "Mêmes descripteurs BOAMP que votre profil",
+  descriptor_missing: "Avis sans descripteur",
+  geography: "Proximité géographique",
+  geography_missing: "Lieu non comparable",
+  amount_gap: "Écart de montant avec vos marchés habituels",
+  amount_missing: "Montant non renseigné",
+  contract_type_match: "Type de marché habituel",
+  contract_type_missing: "Type de marché non comparable",
+  text_missing: "Avis sans description",
+  anchors_log: "Richesse de votre profil",
+};
+
 const ANCHOR_LABELS: Record<string, string> = {
   reference: "Rapproché d'un marché remporté (avis d'attribution BOAMP)",
   declared_reference: "Rapproché d'une référence déclarée (non vérifiée)",
@@ -258,6 +277,33 @@ async function RecommendationAnalysis({ params }: { params: Promise<{ id: string
               <p className="text-sm text-slate-600">Aucun terme commun avec les références.</p>
             )}
           </Card>
+
+          {ex.model ? (
+            <Card>
+              <CardTitle>Indice de pertinence du modèle</CardTitle>
+              <p className="text-3xl font-semibold tabular-nums text-slate-900">
+                {formatDecimal(ex.model.relevance)}
+                <span className="text-base font-normal text-slate-500"> / 100</span>
+              </p>
+              <p className="mt-1 text-xs text-slate-600">
+                Modèle entraîné sur des marchés publics réellement remportés (avis d&apos;attribution BOAMP). Ni une probabilité de
+                gagner, ni une garantie d&apos;éligibilité.
+              </p>
+              <p className="mt-3 text-xs font-medium uppercase tracking-wide text-slate-500">Ce qui pèse le plus dans ce score</p>
+              <ul className="mt-1 space-y-1 text-sm">
+                {ex.model.contributions.map((c) => (
+                  <li key={c.feature} className="flex items-center justify-between gap-2">
+                    <span>{FEATURE_LABELS[c.feature] ?? c.feature}</span>
+                    <span className={`tabular-nums font-medium ${c.contribution >= 0 ? "text-emerald-700" : "text-rose-700"}`}>
+                      {c.kind === "linear" ? (c.contribution >= 0 ? "+" : "") : ""}
+                      {formatDecimal(c.contribution)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2 font-mono text-[11px] text-slate-500">{ex.model.version}</p>
+            </Card>
+          ) : null}
 
           <details className="rounded-lg border border-slate-200 bg-white p-4 text-sm shadow-sm">
             <summary className="cursor-pointer font-semibold text-slate-900">Détails techniques du matching</summary>
