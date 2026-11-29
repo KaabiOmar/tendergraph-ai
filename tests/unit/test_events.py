@@ -101,4 +101,8 @@ def test_expected_topics_are_declared():
         "tenders.normalized",
         "tenders.enriched",
         "tenders.dead-letter",
+        "feedback.received",
+        "company.profile.updated",
+        "ranking.updated",
+        "feedback.dead-letter",
     } == TOPIC_NAMES

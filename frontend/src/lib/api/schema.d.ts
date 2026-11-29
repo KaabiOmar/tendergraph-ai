@@ -308,10 +308,76 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * List Feedback
+         * @description Historique des retours de l'organisation (le plus récent en premier).
+         */
+        get: operations["list_feedback_api_v1_feedback_get"];
+        put?: never;
+        /**
+         * Post Feedback
+         * @description Accusé de réception immédiat (`received`) ; le nouveau classement suit par le
+         *     flux `/recommendations/events` ou `GET /feedback/{id}`.
+         */
+        post: operations["post_feedback_api_v1_feedback_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feedback/{feedback_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Feedback */
+        get: operations["get_feedback_api_v1_feedback__feedback_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feedback/{feedback_id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
         get?: never;
         put?: never;
-        /** Post Feedback */
-        post: operations["post_feedback_api_v1_feedback_post"];
+        /**
+         * Retry Feedback
+         * @description Relance idempotente d'un retour en échec (jamais appliqué deux fois).
+         */
+        post: operations["retry_feedback_api_v1_feedback__feedback_id__retry_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/feedback/{feedback_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo Feedback
+         * @description Annule un retour : le modèle personnalisé est reconstruit par rejeu des
+         *     retours restants depuis le modèle global, puis le classement est recalculé.
+         */
+        post: operations["undo_feedback_api_v1_feedback__feedback_id__undo_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -437,6 +503,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/recommendations/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Events
+         * @description Flux SSE des retours traités de l'organisation (`event: feedback`).
+         */
+        get: operations["events_api_v1_recommendations_events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/recommendations/{rec_id}": {
         parameters: {
             query?: never;
@@ -446,6 +532,26 @@ export interface paths {
         };
         /** Get Recommendation */
         get: operations["get_recommendation_api_v1_recommendations__rec_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/recommendations/{rec_id}/explanation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Explanation
+         * @description Contributions du modèle qui calcule le score courant (personnalisé ou global).
+         */
+        get: operations["explanation_api_v1_recommendations__rec_id__explanation_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -832,6 +938,27 @@ export interface components {
             /** To Verify */
             to_verify: components["schemas"]["VerifyItem"][];
         };
+        /**
+         * ExplanationOut
+         * @description Contributions du modèle qui a calculé le score courant, et ses versions.
+         */
+        ExplanationOut: {
+            /** Contributions */
+            contributions: components["schemas"]["FeatureContribution"][];
+            /** Global Model Version */
+            global_model_version: string | null;
+            /** Initial Relevance */
+            initial_relevance: number | null;
+            /** Personalized Version */
+            personalized_version: number | null;
+            /**
+             * Recommendation Id
+             * Format: uuid
+             */
+            recommendation_id: string;
+            /** Relevance */
+            relevance: number | null;
+        };
         /** FeatureContribution */
         FeatureContribution: {
             /**
@@ -854,41 +981,93 @@ export interface components {
         };
         /** FeedbackOut */
         FeedbackOut: {
+            /** Applied At */
+            applied_at: string | null;
+            /**
+             * Changes
+             * @description Recommandations dont le score a changé
+             */
+            changes: components["schemas"]["ScoreChange"][];
+            /** Comment */
+            comment: string | null;
             /**
              * Created At
              * Format: date-time
              */
             created_at: string;
+            /** Desired Score */
+            desired_score: number | null;
+            /** Detail */
+            detail: string | null;
+            /** Global Model Version */
+            global_model_version: string | null;
             /**
              * Id
              * Format: uuid
              */
             id: string;
+            /** Initial Score */
+            initial_score: number;
+            /** Label */
+            label: ("relevant" | "not_relevant") | null;
             /**
-             * Recommendation Id
-             * Format: uuid
+             * Latency Ms
+             * @description Validation du retour -> nouveau classement
              */
-            recommendation_id: string;
+            latency_ms: number | null;
+            /** Personalized Version After */
+            personalized_version_after: number | null;
+            /** Personalized Version Before */
+            personalized_version_before: number | null;
+            /** Reason Codes */
+            reason_codes: string[];
+            /** Recommendation Id */
+            recommendation_id: string | null;
             /**
-             * Value
+             * Status
              * @enum {string}
              */
-            value: "relevant" | "not_relevant";
+            status: "received" | "applied" | "ignored" | "failed" | "undone";
+            /**
+             * Tender Id
+             * Format: uuid
+             */
+            tender_id: string;
+            /**
+             * Training Label
+             * @description 1 pertinent, 0 non pertinent, null : incertain
+             */
+            training_label: number | null;
+            /** Undone At */
+            undone_at: string | null;
         };
-        /** FeedbackRequest */
+        /** FeedbackPage */
+        FeedbackPage: {
+            /** Items */
+            items: components["schemas"]["FeedbackOut"][];
+        };
+        /**
+         * FeedbackRequest
+         * @description Retour sur une recommandation : un avis (pertinent / non pertinent), une note
+         *     souhaitée sur 100, ou les deux. La note est conservée telle quelle ; elle ne
+         *     devient une étiquette d'apprentissage que hors de la zone incertaine (41-59).
+         */
         FeedbackRequest: {
             /** Comment */
             comment?: string | null;
+            /** Desired Score */
+            desired_score?: number | null;
+            /** Idempotency Key */
+            idempotency_key: string;
+            /** Label */
+            label?: ("relevant" | "not_relevant") | null;
+            /** Reason Codes */
+            reason_codes?: ("services" | "skills" | "sector" | "location" | "budget" | "availability" | "other")[];
             /**
              * Recommendation Id
              * Format: uuid
              */
             recommendation_id: string;
-            /**
-             * Value
-             * @enum {string}
-             */
-            value: "relevant" | "not_relevant";
         };
         /** FieldProvenance */
         FieldProvenance: {
@@ -1303,18 +1482,46 @@ export interface components {
              */
             id: string;
             /**
+             * Initial Overall
+             * @description Score global initial (modèle global)
+             */
+            initial_overall: number | null;
+            /**
+             * Initial Rank
+             * @description Rang donné par le modèle global au matching
+             */
+            initial_rank: number | null;
+            /**
              * Match Run Id
              * Format: uuid
              */
             match_run_id: string;
             /** Passage Count */
             passage_count: number;
-            /** Rank */
+            /**
+             * Personalized Version
+             * @description Version du modèle personnalisé qui a calculé le score courant, sinon null
+             */
+            personalized_version: number | null;
+            /**
+             * Rank
+             * @description Rang courant (personnalisé par les retours, le cas échéant)
+             */
             rank: number;
             /** Saved */
             saved: boolean;
             score: components["schemas"]["MatchScore"];
             tender: components["schemas"]["TenderDetail"];
+            /**
+             * User Desired Score
+             * @description Dernière note donnée /100
+             */
+            user_desired_score?: number | null;
+            /**
+             * User Judgment
+             * @description Jugement explicite courant de l'entreprise sur cet avis (affiché à part du score prédit) ; « not_relevant » place l'avis après les autres
+             */
+            user_judgment?: ("relevant" | "not_relevant") | null;
         };
         /** RecommendationItem */
         RecommendationItem: {
@@ -1323,14 +1530,42 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /**
+             * Initial Overall
+             * @description Score global initial (modèle global)
+             */
+            initial_overall: number | null;
+            /**
+             * Initial Rank
+             * @description Rang donné par le modèle global au matching
+             */
+            initial_rank: number | null;
             /** Passage Count */
             passage_count: number;
-            /** Rank */
+            /**
+             * Personalized Version
+             * @description Version du modèle personnalisé qui a calculé le score courant, sinon null
+             */
+            personalized_version: number | null;
+            /**
+             * Rank
+             * @description Rang courant (personnalisé par les retours, le cas échéant)
+             */
             rank: number;
             /** Saved */
             saved: boolean;
             score: components["schemas"]["MatchScore"];
             tender: components["schemas"]["TenderSummary"];
+            /**
+             * User Desired Score
+             * @description Dernière note donnée /100
+             */
+            user_desired_score?: number | null;
+            /**
+             * User Judgment
+             * @description Jugement explicite courant de l'entreprise sur cet avis (affiché à part du score prédit) ; « not_relevant » place l'avis après les autres
+             */
+            user_judgment?: ("relevant" | "not_relevant") | null;
         };
         /** RecommendationPage */
         RecommendationPage: {
@@ -1433,6 +1668,24 @@ export interface components {
              * @enum {string}
              */
             status: "new" | "to_analyze" | "relevant" | "preparing" | "ready" | "submitted" | "won" | "lost" | "dismissed";
+        };
+        /** ScoreChange */
+        ScoreChange: {
+            /** New Overall */
+            new_overall: number;
+            /** New Rank */
+            new_rank: number;
+            /** Old Overall */
+            old_overall: number;
+            /** Old Rank */
+            old_rank: number;
+            /**
+             * Recommendation Id
+             * Format: uuid
+             */
+            recommendation_id: string;
+            /** Tender Title */
+            tender_title: string;
         };
         /** SectionCompleteness */
         SectionCompleteness: {
@@ -3112,6 +3365,74 @@ export interface operations {
             };
         };
     };
+    list_feedback_api_v1_feedback_get: {
+        parameters: {
+            query?: {
+                recommendation_id?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackPage"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     post_feedback_api_v1_feedback_post: {
         parameters: {
             query?: never;
@@ -3126,22 +3447,12 @@ export interface operations {
         };
         responses: {
             /** @description Successful Response */
-            201: {
+            202: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
                     "application/json": components["schemas"]["FeedbackOut"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Problem"];
-                    "application/problem+json": unknown;
                 };
             };
             /** @description Unauthorized */
@@ -3150,7 +3461,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Problem"];
                     "application/problem+json": unknown;
                 };
             };
@@ -3160,7 +3470,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Problem"];
                     "application/problem+json": unknown;
                 };
             };
@@ -3170,7 +3479,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Problem"];
                     "application/problem+json": unknown;
                 };
             };
@@ -3180,17 +3488,216 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Problem"];
                     "application/problem+json": unknown;
                 };
             };
-            /** @description Internal Server Error */
-            500: {
+            /** @description Too Many Requests */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    get_feedback_api_v1_feedback__feedback_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                feedback_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    retry_feedback_api_v1_feedback__feedback_id__retry_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                feedback_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    undo_feedback_api_v1_feedback__feedback_id__undo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                feedback_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FeedbackOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/problem+json": unknown;
                 };
             };
@@ -3785,6 +4292,71 @@ export interface operations {
             };
         };
     };
+    events_api_v1_recommendations_events_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     get_recommendation_api_v1_recommendations__rec_id__get: {
         parameters: {
             query?: never;
@@ -3862,6 +4434,73 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    explanation_api_v1_recommendations__rec_id__explanation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rec_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ExplanationOut"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/problem+json": unknown;
                 };
             };

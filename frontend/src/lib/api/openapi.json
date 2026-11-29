@@ -974,6 +974,77 @@
         "title": "Explanation",
         "type": "object"
       },
+      "ExplanationOut": {
+        "description": "Contributions du modèle qui a calculé le score courant, et ses versions.",
+        "properties": {
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureContribution"
+            },
+            "title": "Contributions",
+            "type": "array"
+          },
+          "global_model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Global Model Version"
+          },
+          "initial_relevance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Initial Relevance"
+          },
+          "personalized_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personalized Version"
+          },
+          "recommendation_id": {
+            "format": "uuid",
+            "title": "Recommendation Id",
+            "type": "string"
+          },
+          "relevance": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relevance"
+          }
+        },
+        "required": [
+          "recommendation_id",
+          "global_model_version",
+          "personalized_version",
+          "relevance",
+          "initial_relevance",
+          "contributions"
+        ],
+        "title": "ExplanationOut",
+        "type": "object"
+      },
       "FeatureContribution": {
         "properties": {
           "contribution": {
@@ -1010,40 +1081,236 @@
       },
       "FeedbackOut": {
         "properties": {
+          "applied_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applied At"
+          },
+          "changes": {
+            "description": "Recommandations dont le score a changé",
+            "items": {
+              "$ref": "#/components/schemas/ScoreChange"
+            },
+            "title": "Changes",
+            "type": "array"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
             "type": "string"
+          },
+          "desired_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desired Score"
+          },
+          "detail": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Detail"
+          },
+          "global_model_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Global Model Version"
           },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
           },
+          "initial_score": {
+            "title": "Initial Score",
+            "type": "number"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "relevant",
+                  "not_relevant"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Validation du retour -> nouveau classement",
+            "title": "Latency Ms"
+          },
+          "personalized_version_after": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personalized Version After"
+          },
+          "personalized_version_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Personalized Version Before"
+          },
+          "reason_codes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reason Codes",
+            "type": "array"
+          },
           "recommendation_id": {
-            "format": "uuid",
-            "title": "Recommendation Id",
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommendation Id"
+          },
+          "status": {
+            "enum": [
+              "received",
+              "applied",
+              "ignored",
+              "failed",
+              "undone"
+            ],
+            "title": "Status",
             "type": "string"
           },
-          "value": {
-            "enum": [
-              "relevant",
-              "not_relevant"
-            ],
-            "title": "Value",
+          "tender_id": {
+            "format": "uuid",
+            "title": "Tender Id",
             "type": "string"
+          },
+          "training_label": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "1 pertinent, 0 non pertinent, null : incertain",
+            "title": "Training Label"
+          },
+          "undone_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Undone At"
           }
         },
         "required": [
           "id",
           "recommendation_id",
-          "value",
-          "created_at"
+          "tender_id",
+          "label",
+          "desired_score",
+          "training_label",
+          "reason_codes",
+          "comment",
+          "status",
+          "detail",
+          "initial_score",
+          "global_model_version",
+          "personalized_version_before",
+          "personalized_version_after",
+          "latency_ms",
+          "changes",
+          "created_at",
+          "applied_at",
+          "undone_at"
         ],
         "title": "FeedbackOut",
         "type": "object"
       },
+      "FeedbackPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/FeedbackOut"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "FeedbackPage",
+        "type": "object"
+      },
       "FeedbackRequest": {
+        "additionalProperties": false,
+        "description": "Retour sur une recommandation : un avis (pertinent / non pertinent), une note\nsouhaitée sur 100, ou les deux. La note est conservée telle quelle ; elle ne\ndevient une étiquette d'apprentissage que hors de la zone incertaine (41-59).",
         "properties": {
           "comment": {
             "anyOf": [
@@ -1057,23 +1324,67 @@
             ],
             "title": "Comment"
           },
+          "desired_score": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Desired Score"
+          },
+          "idempotency_key": {
+            "maxLength": 100,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Idempotency Key",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "enum": [
+                  "relevant",
+                  "not_relevant"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "reason_codes": {
+            "items": {
+              "enum": [
+                "services",
+                "skills",
+                "sector",
+                "location",
+                "budget",
+                "availability",
+                "other"
+              ],
+              "type": "string"
+            },
+            "maxItems": 7,
+            "title": "Reason Codes",
+            "type": "array"
+          },
           "recommendation_id": {
             "format": "uuid",
             "title": "Recommendation Id",
-            "type": "string"
-          },
-          "value": {
-            "enum": [
-              "relevant",
-              "not_relevant"
-            ],
-            "title": "Value",
             "type": "string"
           }
         },
         "required": [
           "recommendation_id",
-          "value"
+          "idempotency_key"
         ],
         "title": "FeedbackRequest",
         "type": "object"
@@ -2448,6 +2759,30 @@
             "title": "Id",
             "type": "string"
           },
+          "initial_overall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Score global initial (modèle global)",
+            "title": "Initial Overall"
+          },
+          "initial_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rang donné par le modèle global au matching",
+            "title": "Initial Rank"
+          },
           "match_run_id": {
             "format": "uuid",
             "title": "Match Run Id",
@@ -2457,7 +2792,20 @@
             "title": "Passage Count",
             "type": "integer"
           },
+          "personalized_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Version du modèle personnalisé qui a calculé le score courant, sinon null",
+            "title": "Personalized Version"
+          },
           "rank": {
+            "description": "Rang courant (personnalisé par les retours, le cas échéant)",
             "title": "Rank",
             "type": "integer"
           },
@@ -2470,6 +2818,34 @@
           },
           "tender": {
             "$ref": "#/components/schemas/TenderDetail"
+          },
+          "user_desired_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dernière note donnée /100",
+            "title": "User Desired Score"
+          },
+          "user_judgment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "relevant",
+                  "not_relevant"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Jugement explicite courant de l'entreprise sur cet avis (affiché à part du score prédit) ; « not_relevant » place l'avis après les autres",
+            "title": "User Judgment"
           }
         },
         "required": [
@@ -2479,6 +2855,9 @@
           "tender",
           "passage_count",
           "saved",
+          "initial_rank",
+          "initial_overall",
+          "personalized_version",
           "explanation",
           "match_run_id",
           "feedback"
@@ -2493,11 +2872,48 @@
             "title": "Id",
             "type": "string"
           },
+          "initial_overall": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Score global initial (modèle global)",
+            "title": "Initial Overall"
+          },
+          "initial_rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rang donné par le modèle global au matching",
+            "title": "Initial Rank"
+          },
           "passage_count": {
             "title": "Passage Count",
             "type": "integer"
           },
+          "personalized_version": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Version du modèle personnalisé qui a calculé le score courant, sinon null",
+            "title": "Personalized Version"
+          },
           "rank": {
+            "description": "Rang courant (personnalisé par les retours, le cas échéant)",
             "title": "Rank",
             "type": "integer"
           },
@@ -2510,6 +2926,34 @@
           },
           "tender": {
             "$ref": "#/components/schemas/TenderSummary"
+          },
+          "user_desired_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dernière note donnée /100",
+            "title": "User Desired Score"
+          },
+          "user_judgment": {
+            "anyOf": [
+              {
+                "enum": [
+                  "relevant",
+                  "not_relevant"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Jugement explicite courant de l'entreprise sur cet avis (affiché à part du score prédit) ; « not_relevant » place l'avis après les autres",
+            "title": "User Judgment"
           }
         },
         "required": [
@@ -2518,7 +2962,10 @@
           "score",
           "tender",
           "passage_count",
-          "saved"
+          "saved",
+          "initial_rank",
+          "initial_overall",
+          "personalized_version"
         ],
         "title": "RecommendationItem",
         "type": "object"
@@ -2859,6 +3306,45 @@
           }
         },
         "title": "SaveRequest",
+        "type": "object"
+      },
+      "ScoreChange": {
+        "properties": {
+          "new_overall": {
+            "title": "New Overall",
+            "type": "number"
+          },
+          "new_rank": {
+            "title": "New Rank",
+            "type": "integer"
+          },
+          "old_overall": {
+            "title": "Old Overall",
+            "type": "number"
+          },
+          "old_rank": {
+            "title": "Old Rank",
+            "type": "integer"
+          },
+          "recommendation_id": {
+            "format": "uuid",
+            "title": "Recommendation Id",
+            "type": "string"
+          },
+          "tender_title": {
+            "title": "Tender Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "recommendation_id",
+          "tender_title",
+          "old_overall",
+          "new_overall",
+          "old_rank",
+          "new_rank"
+        ],
+        "title": "ScoreChange",
         "type": "object"
       },
       "SectionCompleteness": {
@@ -5202,7 +5688,89 @@
       }
     },
     "/api/v1/feedback": {
+      "get": {
+        "description": "Historique des retours de l'organisation (le plus récent en premier).",
+        "operationId": "list_feedback_api_v1_feedback_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "recommendation_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Recommendation Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "List Feedback",
+        "tags": [
+          "feedback"
+        ]
+      },
       "post": {
+        "description": "Accusé de réception immédiat (`received`) ; le nouveau classement suit par le\nflux `/recommendations/events` ou `GET /feedback/{id}`.",
         "operationId": "post_feedback_api_v1_feedback_post",
         "requestBody": {
           "content": {
@@ -5215,7 +5783,7 @@
           "required": true
         },
         "responses": {
-          "201": {
+          "202": {
             "content": {
               "application/json": {
                 "schema": {
@@ -5225,76 +5793,231 @@
             },
             "description": "Successful Response"
           },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              },
-              "application/problem+json": {}
-            },
-            "description": "Bad Request"
-          },
           "401": {
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              },
               "application/problem+json": {}
             },
             "description": "Unauthorized"
           },
           "404": {
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              },
               "application/problem+json": {}
             },
             "description": "Not Found"
           },
           "409": {
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              },
               "application/problem+json": {}
             },
             "description": "Conflict"
           },
           "422": {
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              },
               "application/problem+json": {}
             },
             "description": "Unprocessable Entity"
           },
-          "500": {
+          "429": {
             "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              },
               "application/problem+json": {}
             },
-            "description": "Internal Server Error"
+            "description": "Too Many Requests"
           }
         },
         "summary": "Post Feedback",
         "tags": [
-          "discovery"
+          "feedback"
+        ]
+      }
+    },
+    "/api/v1/feedback/{feedback_id}": {
+      "get": {
+        "operationId": "get_feedback_api_v1_feedback__feedback_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "feedback_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Feedback Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Get Feedback",
+        "tags": [
+          "feedback"
+        ]
+      }
+    },
+    "/api/v1/feedback/{feedback_id}/retry": {
+      "post": {
+        "description": "Relance idempotente d'un retour en échec (jamais appliqué deux fois).",
+        "operationId": "retry_feedback_api_v1_feedback__feedback_id__retry_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "feedback_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Feedback Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Retry Feedback",
+        "tags": [
+          "feedback"
+        ]
+      }
+    },
+    "/api/v1/feedback/{feedback_id}/undo": {
+      "post": {
+        "description": "Annule un retour : le modèle personnalisé est reconstruit par rejeu des\nretours restants depuis le modèle global, puis le classement est recalculé.",
+        "operationId": "undo_feedback_api_v1_feedback__feedback_id__undo_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "feedback_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Feedback Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FeedbackOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Undo Feedback",
+        "tags": [
+          "feedback"
         ]
       }
     },
@@ -6040,6 +6763,54 @@
         ]
       }
     },
+    "/api/v1/recommendations/events": {
+      "get": {
+        "description": "Flux SSE des retours traités de l'organisation (`event: feedback`).",
+        "operationId": "events_api_v1_recommendations_events_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {}
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Events",
+        "tags": [
+          "feedback"
+        ]
+      }
+    },
     "/api/v1/recommendations/{rec_id}": {
       "get": {
         "operationId": "get_recommendation_api_v1_recommendations__rec_id__get",
@@ -6136,6 +6907,70 @@
         "summary": "Get Recommendation",
         "tags": [
           "discovery"
+        ]
+      }
+    },
+    "/api/v1/recommendations/{rec_id}/explanation": {
+      "get": {
+        "description": "Contributions du modèle qui calcule le score courant (personnalisé ou global).",
+        "operationId": "explanation_api_v1_recommendations__rec_id__explanation_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "rec_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Rec Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExplanationOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unauthorized"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unprocessable Entity"
+          },
+          "429": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Too Many Requests"
+          }
+        },
+        "summary": "Explanation",
+        "tags": [
+          "feedback"
         ]
       }
     },

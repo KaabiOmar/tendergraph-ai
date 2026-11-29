@@ -13,7 +13,7 @@ export type CompanyProfile = Schemas["CompanyProfile"];
 export type Opportunity = Schemas["Opportunity"];
 export type OpportunityPage = Schemas["OpportunityPage"];
 export type OpportunityStatus = Opportunity["status"];
-export type FeedbackValue = Schemas["FeedbackRequest"]["value"];
+export type FeedbackValue = NonNullable<Schemas["FeedbackRequest"]["label"]>;
 export type TenderSummary = Schemas["TenderSummary"];
 
 export type Me = Schemas["Me"];

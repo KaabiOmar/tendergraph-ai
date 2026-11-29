@@ -300,6 +300,15 @@ class Recommendation(Base):
     score_overall: Mapped[float] = mapped_column(Float)
     explanation: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Valeurs du modèle global au moment du matching ; `rank` et `score_*` ci-dessus
+    # sont les valeurs courantes, recalculées par le modèle personnalisé après un retour
+    initial_rank: Mapped[int | None] = mapped_column(Integer)
+    initial_score_overall: Mapped[float | None] = mapped_column(Float)
+    initial_score_skills: Mapped[float | None] = mapped_column(Float)
+    # Caractéristiques vues par le modèle (RankingFeatures) : l'apprentissage
+    # incrémental réutilise exactement ce vecteur
+    features: Mapped[list[float] | None] = mapped_column(ARRAY(Float))
+    personalized_version: Mapped[int | None] = mapped_column(Integer)
 
 
 class SavedOpportunity(Timestamped, Base):
@@ -314,16 +323,98 @@ class SavedOpportunity(Timestamped, Base):
     notes: Mapped[str | None] = mapped_column(Text)
 
 
-class Feedback(Base):
-    __tablename__ = "feedback"
+class FeedbackEvent(Base):
+    """Retour d'un utilisateur sur une recommandation (FeedbackEvents).
+
+    Le score initial, la note souhaitée, les motifs, les caractéristiques et les
+    versions des modèles sont conservés tels qu'au moment du retour. `status` :
+    received -> applied | ignored (note entre les seuils, ou doublon) | failed ;
+    puis éventuellement undone."""
+
+    __tablename__ = "feedback_events"
+    __table_args__ = (
+        UniqueConstraint("organization_id", "idempotency_key"),
+        Index("ix_feedback_events_company_created", "company_id", "created_at"),
+    )
     id: Mapped[uuid.UUID] = _uuid_pk()
     organization_id: Mapped[uuid.UUID] = _org_fk()
-    recommendation_id: Mapped[uuid.UUID] = mapped_column(
-        UUID(as_uuid=True), ForeignKey("recommendations.id", ondelete="CASCADE"), index=True
+    company_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("companies.id", ondelete="CASCADE")
     )
-    value: Mapped[str] = mapped_column(String(20))  # relevant | not_relevant
+    recommendation_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("recommendations.id", ondelete="SET NULL"), index=True
+    )
+    tender_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("tenders.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    idempotency_key: Mapped[str] = mapped_column(String(100))
+    label: Mapped[str | None] = mapped_column(String(20))  # relevant | not_relevant
+    desired_score: Mapped[int | None] = mapped_column(Integer)  # 0-100
+    training_label: Mapped[int | None] = mapped_column(Integer)  # 1, 0 ou NULL (incertain)
+    reason_codes: Mapped[list[str]] = mapped_column(ARRAY(String(30)), default=list)
     comment: Mapped[str | None] = mapped_column(Text)
+    initial_score: Mapped[float] = mapped_column(Float)
+    features: Mapped[list[float] | None] = mapped_column(ARRAY(Float))
+    # Caractéristiques dont le poids a pu bouger (motifs x caractéristiques variables) :
+    # figé à l'application pour que le rejeu (annulation) soit exactement reproductible
+    learned_features: Mapped[list[str] | None] = mapped_column(ARRAY(String(40)))
+    global_model_version: Mapped[str | None] = mapped_column(String(80))
+    personalized_version_before: Mapped[int | None] = mapped_column(Integer)
+    personalized_version_after: Mapped[int | None] = mapped_column(Integer)
+    status: Mapped[str] = mapped_column(String(20), default="received")
+    detail: Mapped[str | None] = mapped_column(Text)
+    changes: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    applied_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    latency_ms: Mapped[float | None] = mapped_column(Float)
+    undone_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class PersonalizedModel(Base):
+    """Poids du modèle personnalisé d'une entreprise (PersonalizedWeights).
+
+    Copie du modèle global ajustée par `partial_fit` sur les seuls retours de
+    l'entreprise ; `version` sert de verrou optimiste et de numéro de version."""
+
+    __tablename__ = "personalized_models"
+    __table_args__ = (UniqueConstraint("company_id"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    company_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("companies.id", ondelete="CASCADE")
+    )
+    global_version: Mapped[str] = mapped_column(String(80))
+    version: Mapped[int] = mapped_column(Integer, default=0)
+    coef: Mapped[list[float]] = mapped_column(ARRAY(Float))
+    intercept: Mapped[float] = mapped_column(Float)
+    t: Mapped[float] = mapped_column(Float)  # compteur du pas d'apprentissage SGD
+    updates: Mapped[int] = mapped_column(Integer, default=0)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
+class OutboxEvent(Base):
+    """Transactional outbox : écrit dans la même transaction que la donnée, publié
+    ensuite dans Kafka par `streaming/kafka/outbox_relay.py` (au moins une fois ;
+    les consommateurs dédoublonnent par `id` = event_id)."""
+
+    __tablename__ = "outbox_events"
+    __table_args__ = (Index("ix_outbox_pending", "published_at", "next_attempt_at"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    topic: Mapped[str] = mapped_column(String(100))
+    key: Mapped[str] = mapped_column(String(200))
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    published_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_error: Mapped[str | None] = mapped_column(Text)
+    dead_lettered: Mapped[bool] = mapped_column(Boolean, default=False)
 
 
 # --- Comptes et sessions -------------------------------------------------------------

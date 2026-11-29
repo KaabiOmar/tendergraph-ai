@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import { FeedbackButtons, SaveButton } from "@/components/actions";
+import { SaveButton } from "@/components/actions";
+import { FeedbackPanel } from "@/components/feedback";
 import { HighlightedText, type HighlightRange } from "@/components/highlighted-text";
 import { ScoreBreakdown } from "@/components/score";
 import { Badge, Card, CardTitle, ExternalLink, Missing, ProblemPanel, Skeleton } from "@/components/ui";
@@ -213,6 +214,24 @@ async function RecommendationAnalysis({ params }: { params: Promise<{ id: string
           <Card>
             <CardTitle>Score de pertinence</CardTitle>
             <ScoreBreakdown score={rec.score} />
+            {rec.user_judgment || rec.user_desired_score != null ? (
+              <p className="mt-2 rounded bg-amber-50 p-2 text-xs text-amber-950 ring-1 ring-amber-200">
+                Votre jugement :{" "}
+                {rec.user_judgment === "not_relevant"
+                  ? "écarté (placé après les autres recommandations)"
+                  : rec.user_judgment === "relevant"
+                    ? "pertinent"
+                    : "aucun avis"}
+                {rec.user_desired_score != null ? ` · votre note ${rec.user_desired_score}/100` : ""}. Le score ci-dessus reste celui du
+                modèle.
+              </p>
+            ) : null}
+            {rec.personalized_version != null && rec.initial_overall != null ? (
+              <p className="mt-2 text-xs text-slate-600">
+                Recalculé par votre modèle personnalisé (v{rec.personalized_version}) : score initial{" "}
+                {Math.round(rec.initial_overall * 100)} %, rang initial {rec.initial_rank}.
+              </p>
+            ) : null}
           </Card>
 
           <Card>
@@ -221,7 +240,7 @@ async function RecommendationAnalysis({ params }: { params: Promise<{ id: string
               <SaveButton tenderId={t.id} initiallySaved={rec.saved} />
               <div>
                 <p className="mb-2 text-sm text-slate-700">Cette recommandation est-elle pertinente ?</p>
-                <FeedbackButtons recommendationId={rec.id} initial={rec.feedback ?? null} />
+                <FeedbackPanel recommendationId={rec.id} currentScore={rec.score.overall} />
               </div>
             </div>
           </Card>

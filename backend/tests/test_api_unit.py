@@ -8,7 +8,8 @@ import uuid
 import pytest
 from fastapi.testclient import TestClient
 
-from backend.app.deps import get_repository
+from backend.app.auth import AuthContext
+from backend.app.deps import current_auth, get_repository, get_session
 from backend.app.main import create_app
 from backend.app.routes import decode_cursor, encode_cursor
 from scripts.export_openapi import TARGET, render
@@ -38,10 +39,18 @@ class EmptyRepo:
         return None
 
 
+def no_session():
+    yield None  # aucune base dans ces tests : les routes testées n'y accèdent pas
+
+
 @pytest.fixture
 def client() -> TestClient:
     app = create_app()
     app.dependency_overrides[get_repository] = EmptyRepo
+    app.dependency_overrides[get_session] = no_session
+    app.dependency_overrides[current_auth] = lambda: AuthContext(
+        uuid.uuid4(), uuid.uuid4(), "owner", uuid.uuid4()
+    )
     return TestClient(app)
 
 

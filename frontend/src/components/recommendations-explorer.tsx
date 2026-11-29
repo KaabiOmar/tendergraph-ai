@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import { useCallback, useId, useMemo, useState } from "react";
 import { api, settle, type Problem, type RecommendationItem } from "@/lib/api/client";
 import { formatDateTime, formatEur, parisDayKey } from "@/lib/format";
 import { SaveButton, BTN_SECONDARY } from "./actions";
+import { QuickFeedback, useFeedbackEvents, type Feedback } from "./feedback";
 import { ScoreInline, ScoreNotice } from "./score";
 import { Badge, ExternalLink, Missing, ProblemPanel } from "./ui";
 
@@ -24,6 +25,19 @@ export function RecommendationsExplorer({ initialItems, initialCursor }: { initi
   const [text, setText] = useState("");
   const [sort, setSort] = useState<Sort>("overall");
   const ids = useId();
+  const [lastChange, setLastChange] = useState<Feedback | null>(null);
+
+  // Nouveau classement : on recharge les recommandations déjà affichées, sans
+  // recharger la page (retour envoyé ici, depuis une fiche ou un autre onglet)
+  const refresh = useCallback(async () => {
+    const res = await settle(api.GET("/api/v1/recommendations", { params: { query: { limit: Math.min(100, Math.max(items.length, PAGE_SIZE)) } } }));
+    if (!res.ok) return setProblem(res.problem);
+    setItems(res.data.items);
+    setCursor(res.data.next_cursor ?? null);
+  }, [items.length]);
+  useFeedbackEvents((e) => {
+    if (e.status === "applied" || e.status === "undone") void refresh();
+  });
 
   async function loadMore() {
     if (!cursor) return;
@@ -68,7 +82,10 @@ export function RecommendationsExplorer({ initialItems, initialCursor }: { initi
         const db = b.tender.deadline_at ?? "￿";
         return da === db ? a.rank - b.rank : da < db ? -1 : 1;
       }
-      return b.score.overall - a.score.overall || a.rank - b.rank;
+      // Les avis écartés par l'entreprise restent visibles, après les autres
+      const da = a.user_judgment === "not_relevant" ? 1 : 0;
+      const db = b.user_judgment === "not_relevant" ? 1 : 0;
+      return da - db || b.score.overall - a.score.overall || a.rank - b.rank;
     });
   }, [items, dept, deadlineBefore, includeNoDeadline, text, sort]);
 
@@ -105,6 +122,13 @@ export function RecommendationsExplorer({ initialItems, initialCursor }: { initi
         </div>
       </form>
 
+      {lastChange && lastChange.changes.length ? (
+        <p role="status" className="rounded-md bg-emerald-50 p-3 text-sm text-emerald-950 ring-1 ring-emerald-200">
+          Classement recalculé{lastChange.latency_ms != null ? ` en ${Math.round(lastChange.latency_ms)} ms` : ""} :{" "}
+          {lastChange.changes.length} avis ont changé de score.
+        </p>
+      ) : null}
+
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm text-slate-600">
         <p role="status" aria-live="polite">
           {visible.length} affichée{visible.length > 1 ? "s" : ""} sur {items.length} chargée{items.length > 1 ? "s" : ""}
@@ -118,7 +142,14 @@ export function RecommendationsExplorer({ initialItems, initialCursor }: { initi
       ) : (
         <ol className="space-y-3">
           {visible.map((item) => (
-            <RecommendationRow key={item.id} item={item} />
+            <RecommendationRow
+              key={item.id}
+              item={item}
+              onFeedback={(f) => {
+                setLastChange(f);
+                void refresh();
+              }}
+            />
           ))}
         </ol>
       )}
@@ -137,10 +168,12 @@ export function RecommendationsExplorer({ initialItems, initialCursor }: { initi
   );
 }
 
-function RecommendationRow({ item }: { item: RecommendationItem }) {
+function RecommendationRow({ item, onFeedback }: { item: RecommendationItem; onFeedback: (f: Feedback) => void }) {
   const t = item.tender;
   return (
-    <li className="grid gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-[3rem_1fr_15rem]">
+    <li
+      className={`grid gap-4 rounded-lg border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-[3rem_1fr_15rem] ${item.user_judgment === "not_relevant" ? "opacity-70" : ""}`}
+    >
       <div className="text-lg font-semibold tabular-nums text-slate-500" aria-label={`Rang ${item.rank}`}>
         #{item.rank}
       </div>
@@ -166,6 +199,9 @@ function RecommendationRow({ item }: { item: RecommendationItem }) {
           </div>
         </dl>
         <div className="flex flex-wrap items-center gap-2 pt-1 text-sm">
+          {item.user_judgment === "not_relevant" ? <Badge tone="warning">Écarté par vous</Badge> : null}
+          {item.user_judgment === "relevant" ? <Badge tone="success">Jugé pertinent par vous</Badge> : null}
+          {item.user_desired_score != null ? <Badge>Votre note : {item.user_desired_score}/100</Badge> : null}
           <Badge tone={item.passage_count > 0 ? "info" : "neutral"}>
             {item.passage_count} passage{item.passage_count > 1 ? "s" : ""} cité{item.passage_count > 1 ? "s" : ""}
           </Badge>
@@ -178,6 +214,12 @@ function RecommendationRow({ item }: { item: RecommendationItem }) {
       </div>
       <div className="flex flex-col gap-3">
         <ScoreInline score={item.score} />
+        {item.personalized_version != null && item.initial_overall != null && Math.abs(item.initial_overall - item.score.overall) > 0.005 ? (
+          <p className="text-xs text-slate-600">
+            Avant vos retours : {Math.round(item.initial_overall * 100)} % (rang {item.initial_rank})
+          </p>
+        ) : null}
+        <QuickFeedback recommendationId={item.id} onFinal={onFeedback} />
         {item.saved ? null : <SaveButton tenderId={t.id} initiallySaved={false} compact />}
       </div>
     </li>

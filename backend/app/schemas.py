@@ -151,11 +151,22 @@ class Explanation(ApiModel):
 
 class RecommendationItem(ApiModel):
     id: uuid.UUID
-    rank: int
+    rank: int = Field(description="Rang courant (personnalisé par les retours, le cas échéant)")
     score: MatchScore
     tender: TenderSummary
     passage_count: int
     saved: bool
+    initial_rank: int | None = Field(description="Rang donné par le modèle global au matching")
+    initial_overall: float | None = Field(description="Score global initial (modèle global)")
+    personalized_version: int | None = Field(
+        description="Version du modèle personnalisé qui a calculé le score courant, sinon null"
+    )
+    user_judgment: Literal["relevant", "not_relevant"] | None = Field(
+        default=None,
+        description="Jugement explicite courant de l'entreprise sur cet avis (affiché à part du "
+        "score prédit) ; « not_relevant » place l'avis après les autres",
+    )
+    user_desired_score: int | None = Field(default=None, description="Dernière note donnée /100")
 
 
 class RecommendationDetail(RecommendationItem):
@@ -250,17 +261,69 @@ class OpportunityPage(ApiModel):
     next_cursor: str | None
 
 
+ReasonCode = Literal["services", "skills", "sector", "location", "budget", "availability", "other"]
+FeedbackStatus = Literal["received", "applied", "ignored", "failed", "undone"]
+
+
 class FeedbackRequest(BaseModel):
+    """Retour sur une recommandation : un avis (pertinent / non pertinent), une note
+    souhaitée sur 100, ou les deux. La note est conservée telle quelle ; elle ne
+    devient une étiquette d'apprentissage que hors de la zone incertaine (41-59)."""
+
+    model_config = ConfigDict(extra="forbid")
+
     recommendation_id: uuid.UUID
-    value: FeedbackValue
+    label: FeedbackValue | None = None
+    desired_score: int | None = Field(default=None, ge=0, le=100)
+    reason_codes: list[ReasonCode] = Field(default_factory=list, max_length=7)
     comment: str | None = Field(default=None, max_length=2000)
+    idempotency_key: str = Field(min_length=8, max_length=100, pattern=r"^[A-Za-z0-9_-]+$")
+
+
+class ScoreChange(ApiModel):
+    recommendation_id: uuid.UUID
+    tender_title: str
+    old_overall: float
+    new_overall: float
+    old_rank: int
+    new_rank: int
 
 
 class FeedbackOut(ApiModel):
     id: uuid.UUID
-    recommendation_id: uuid.UUID
-    value: FeedbackValue
+    recommendation_id: uuid.UUID | None
+    tender_id: uuid.UUID
+    label: FeedbackValue | None
+    desired_score: int | None
+    training_label: int | None = Field(description="1 pertinent, 0 non pertinent, null : incertain")
+    reason_codes: list[str]
+    comment: str | None
+    status: FeedbackStatus
+    detail: str | None
+    initial_score: float
+    global_model_version: str | None
+    personalized_version_before: int | None
+    personalized_version_after: int | None
+    latency_ms: float | None = Field(description="Validation du retour -> nouveau classement")
+    changes: list[ScoreChange] = Field(description="Recommandations dont le score a changé")
     created_at: datetime
+    applied_at: datetime | None
+    undone_at: datetime | None
+
+
+class FeedbackPage(ApiModel):
+    items: list[FeedbackOut]
+
+
+class ExplanationOut(ApiModel):
+    """Contributions du modèle qui a calculé le score courant, et ses versions."""
+
+    recommendation_id: uuid.UUID
+    global_model_version: str | None
+    personalized_version: int | None
+    relevance: float | None
+    initial_relevance: float | None
+    contributions: list[FeatureContribution]
 
 
 # --- tableau de bord et santé -----------------------------------------------------------

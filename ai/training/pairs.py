@@ -46,7 +46,7 @@ MAX_ANCHORS = 30
 NEG_RANDOM = 20
 NEG_HARD = 20
 SEED = 20261129
-LIMITS = {"train": 600, "val": 150, "test": 250}
+LIMITS = {"train": 600, "val": 150, "test": 250, "val_full": 150}
 
 
 def split_of(key: str) -> str:
@@ -141,7 +141,9 @@ def sampled_rows(
     return positives, chosen_hard + chosen_random
 
 
-def build(out_dir: Path, limits: dict[str, int] | None = None) -> dict:
+def build(
+    out_dir: Path, limits: dict[str, int] | None = None, only: set[str] | None = None
+) -> dict:
     limits = limits or LIMITS
     rng = random.Random(SEED)  # noqa: S311 — échantillonnage reproductible, pas de cryptographie
     started = time.monotonic()
@@ -152,7 +154,12 @@ def build(out_dir: Path, limits: dict[str, int] | None = None) -> dict:
         "train": (T1, Window(T1, T2)),
         "val": (T1, Window(T1, T2)),
         "test": (T2, Window(T2, None)),
+        # Mêmes entreprises que `val`, classées sur toute la période (comme le test) :
+        # sert à régler la personnalisation sans regarder le test
+        "val_full": (T1, Window(T1, T2)),
     }
+    if only:
+        plans = {k: v for k, v in plans.items() if k in only}
     stats: dict = {
         "label": "l'entreprise figure parmi les titulaires de l'avis d'attribution",
         "source": "BOAMP, avis d'attribution (nature=ATTRIBUTION)",
@@ -165,8 +172,9 @@ def build(out_dir: Path, limits: dict[str, int] | None = None) -> dict:
         "splits": {},
     }
     for split, (cutoff, window) in plans.items():
+        partition = "val" if split == "val_full" else split
         companies = {
-            k: h for k, h in eligible(awards, cutoff, window).items() if split_of(k) == split
+            k: h for k, h in eligible(awards, cutoff, window).items() if split_of(k) == partition
         }
         keys = sorted(companies)
         rng.shuffle(keys)
@@ -178,7 +186,7 @@ def build(out_dir: Path, limits: dict[str, int] | None = None) -> dict:
         xs, ys, groups = [], [], []
         for key in keys:
             profile = profile_view(companies[key], cache)
-            if split == "test":
+            if split in ("test", "val_full"):
                 rows = list(range(len(pool)))  # classement sur toute la période
                 labels = [1 if key in a.awardees else 0 for a in pool]
             else:
@@ -200,14 +208,19 @@ def build(out_dir: Path, limits: dict[str, int] | None = None) -> dict:
             "rows": int(sum(len(y) for y in ys)),
             "positives": int(sum(int(y.sum()) for y in ys)),
             "candidates_per_company": "tous les avis de la période"
-            if split == "test"
+            if split in ("test", "val_full")
             else f"positifs + {NEG_HARD} difficiles + {NEG_RANDOM} aléatoires",
             "pool": len(pool),
         }
         cache.save()
     stats["feature_names"] = list(FEATURE_NAMES)
     stats["seconds"] = round(time.monotonic() - started, 1)
-    (out_dir / "dataset.json").write_text(json.dumps(stats, ensure_ascii=False, indent=2))
+    target = out_dir / "dataset.json"
+    if only and target.exists():  # complète la description existante
+        previous = json.loads(target.read_text())
+        previous["splits"].update(stats["splits"])
+        stats = previous
+    target.write_text(json.dumps(stats, ensure_ascii=False, indent=2))
     return stats
 
 
@@ -216,9 +229,10 @@ def main(argv: list[str] | None = None) -> int:
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=lake_root().parent / "training")
+    parser.add_argument("--only", nargs="*", help="ne construire que ces parties")
     args = parser.parse_args(argv)
     args.out.mkdir(parents=True, exist_ok=True)
-    print(json.dumps(build(args.out), ensure_ascii=False, indent=2))
+    print(json.dumps(build(args.out, only=set(args.only or [])), ensure_ascii=False, indent=2))
     return 0
 
 

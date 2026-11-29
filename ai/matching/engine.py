@@ -53,7 +53,7 @@ from ai.rag.explanations import (
     to_verify,
     verified_passages,
 )
-from ai.ranking import registry
+from ai.ranking import personal_store
 from ai.ranking.features import CandidateView, ProfileView, compute
 from ai.ranking.model import RankingModel
 from storage.database.models import (
@@ -292,16 +292,21 @@ def load_profile(
     )
 
 
-def _resolve_ranker(session: Session, ranker) -> RankingModel | None:
+def _resolve_ranker(
+    session: Session, ranker, organization_id: uuid.UUID, company_id: uuid.UUID
+) -> tuple[RankingModel | None, int | None]:
+    """(modèle, version personnalisée) : le modèle personnalisé de l'entreprise s'il
+    existe, sinon le modèle global actif, sinon aucun (fusion RRF)."""
     if isinstance(ranker, RankingModel):
-        return ranker
+        return ranker, None
     if not ranker:
-        return None
+        return None, None
     try:
-        return registry.active_model(session)
+        model, row = personal_store.load(session, organization_id, company_id)
+        return model, (row.version if row else None)
     except Exception:  # fichier absent ou altéré : on le dit, et on classe sans le modèle
         log.exception("Modèle de classement actif inutilisable : fusion RRF à la place")
-        return None
+        return None, None
 
 
 def _profile_view(profile: Profile) -> ProfileView:
@@ -338,7 +343,7 @@ def run_matching(
     company_id: uuid.UUID,
     *,
     now: datetime | None = None,
-    top_n: int = 50,
+    top_n: int = 100,
     run: MatchRun | None = None,
     embedder: Embedder | None = None,
     ranker: RankingModel | bool | None = True,
@@ -388,7 +393,7 @@ def run_matching(
             excluded[reason] = excluded.get(reason, 0) + 1
     candidates = kept
 
-    model = _resolve_ranker(session, ranker)
+    model, personal_version = _resolve_ranker(session, ranker, organization_id, company_id)
     method = f"ranker({model.meta.version})+deadline+constraints" if model else METHOD
     if run is None:
         run = MatchRun(organization_id=organization_id, company_id=company_id)
@@ -439,6 +444,9 @@ def run_matching(
         scored.append((score, i))
     scored.sort(key=lambda s: (-s[0].overall, -s[0].skills))
     top = scored[:top_n]
+    # Avis écartés explicitement par l'entreprise : gardés, mais après les autres
+    judged = personal_store.user_judgments(session, organization_id, company_id)
+    top.sort(key=lambda s: judged.get(str(candidates[s[1]].id)) == 0)
 
     chunks = _load_chunks(session, [candidates[i].id for _, i in top])
     # Termes discriminants des références : rares parmi les candidats (idf >= seuil)
@@ -499,6 +507,11 @@ def run_matching(
             score_administrative=score.administrative,
             score_overall=score.overall,
             explanation=explanation,
+            initial_rank=rank,
+            initial_score_overall=score.overall,
+            initial_score_skills=score.skills,
+            features=[float(v) for v in features[i]] if features is not None else None,
+            personalized_version=personal_version,
         )
         session.add(rec)
         results.append({"rank": rank, "tender_id": str(cand.id), "score": score.model_dump()})

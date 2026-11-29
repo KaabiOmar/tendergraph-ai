@@ -38,6 +38,21 @@ Source : `backend/app/routes.py` ; types du frontend générés depuis l'OpenAPI
 | PATCH | `/opportunities/{id}` | `Opportunity` (statut du pipeline, notes) |
 | GET | `/tenders/{id}` | `TenderDetail` |
 
+### Boucle de retour (implémentée, ADR-0016)
+
+| Méthode | Route | Réponse |
+|---|---|---|
+| POST | `/feedback` | `202` + `FeedbackOut` (`received`) : `recommendation_id`, `label` et/ou `desired_score` (0-100), `reason_codes`, `comment`, `idempotency_key` ; même clé = même retour ; `429` au-delà de 30 retours/min/entreprise |
+| GET | `/feedback/{id}` | État final : `applied` / `ignored` (motif) / `failed`, versions avant/après, `latency_ms`, changements (ancien et nouveau score, ancien et nouveau rang) |
+| GET | `/feedback?recommendation_id=` | Historique (le plus récent d'abord) |
+| POST | `/feedback/{id}/undo` | Annulation par rejeu des retours actifs ; idempotent |
+| POST | `/feedback/{id}/retry` | Relance d'un retour en échec ; jamais appliqué deux fois |
+| GET | `/recommendations/events` | Flux SSE `event: feedback` des retours traités de l'organisation |
+| GET | `/recommendations/{id}/explanation` | Contributions du modèle courant (personnalisé ou global), versions, pertinence initiale et courante |
+
+Les recommandations portent aussi `initial_rank`, `initial_overall`,
+`personalized_version`, `user_judgment` et `user_desired_score`.
+
 ### Comptes et onboarding (implémentés)
 
 | Méthode | Route | Réponse |

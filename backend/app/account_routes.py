@@ -341,6 +341,20 @@ def complete_onboarding(
         run = DiscoveryRepository(repo.session, ctx.organization_id).create_run(company.id)
         run.profile_version = company.profile_version
         job_id = run.id
+    if new_version:
+        from backend.app.feedback_service import outbox
+
+        outbox(
+            repo.session,
+            "company.profile.updated",
+            ctx.organization_id,
+            company.id,
+            {
+                "profile_version": company.profile_version,
+                "matching_inputs_changed": job_id is not None,
+                "match_job_id": str(job_id) if job_id else None,
+            },
+        )
     auth.audit(
         repo.session,
         "profile.complete",

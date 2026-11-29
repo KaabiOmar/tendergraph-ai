@@ -65,14 +65,25 @@ def score_of(rec: Recommendation) -> MatchScore:
     )
 
 
-def to_item(rec: Recommendation, tender: Tender, saved: set[uuid.UUID]) -> s.RecommendationItem:
+def to_item(
+    rec: Recommendation,
+    tender: Tender,
+    saved: set[uuid.UUID],
+    judgments: dict[uuid.UUID, tuple[str | None, int | None]] | None = None,
+) -> s.RecommendationItem:
+    judgment, desired = (judgments or {}).get(tender.id, (None, None))
     return s.RecommendationItem(
+        user_judgment=judgment,  # type: ignore[arg-type]
+        user_desired_score=desired,
         id=rec.id,
         rank=rec.rank,
         score=score_of(rec),
         tender=s.TenderSummary.model_validate(tender),
         passage_count=len(rec.explanation.get("passages", [])),
         saved=tender.id in saved,
+        initial_rank=rec.initial_rank,
+        initial_overall=rec.initial_score_overall,
+        personalized_version=rec.personalized_version,
     )
 
 
@@ -146,7 +157,8 @@ def list_recommendations(
         raise HTTPException(status_code=400, detail="curseur invalide") from exc
     rows = repo.recommendations(run.id, after_rank=after, limit=limit + 1)
     saved = repo.saved_tender_ids()
-    items = [to_item(r, t, saved) for r, t in rows[:limit]]
+    judgments = repo.judgments()
+    items = [to_item(r, t, saved, judgments) for r, t in rows[:limit]]
     next_cursor = encode_cursor(f"rank:{items[-1].rank}") if len(rows) > limit else None
     return s.RecommendationPage(items=items, next_cursor=next_cursor, run=run_info(run))
 
@@ -160,7 +172,10 @@ def get_recommendation(
         raise HTTPException(status_code=404, detail="recommandation introuvable")
     rec, tender = found
     feedback = repo.feedback_for(rec.id)
+    judgment, desired = repo.judgments().get(tender.id, (None, None))
     return s.RecommendationDetail(
+        user_judgment=judgment,  # type: ignore[arg-type]
+        user_desired_score=desired,
         id=rec.id,
         rank=rec.rank,
         score=score_of(rec),
@@ -169,7 +184,10 @@ def get_recommendation(
         saved=tender.id in repo.saved_tender_ids(),
         explanation=s.Explanation.model_validate(rec.explanation),
         match_run_id=rec.match_run_id,
-        feedback=feedback.value if feedback else None,  # type: ignore[arg-type]
+        feedback=feedback.label if feedback else None,  # type: ignore[arg-type]
+        initial_rank=rec.initial_rank,
+        initial_overall=rec.initial_score_overall,
+        personalized_version=rec.personalized_version,
     )
 
 
@@ -186,6 +204,15 @@ def _execute_match(organization_id: uuid.UUID, company_id: uuid.UUID, run_id: uu
             run = session.get(MatchRun, run_id)
             if run is not None:
                 run.status, run.finished_at = "failed", datetime.now(UTC)
+        return
+    # Retours appliqués pendant le matching : rattrapés sur le nouveau classement.
+    # Un échec ici ne rend pas le matching (déjà réussi et enregistré) en échec.
+    try:
+        from backend.app.feedback_service import refresh_after_run
+
+        refresh_after_run(organization_id, company_id, run_id)
+    except Exception:
+        log.exception("Rattrapage des retours après le matching %s en échec", run_id)
 
 
 @router.post("/matches/run", response_model=s.MatchJob, status_code=202, tags=["discovery"])
@@ -207,16 +234,6 @@ def match_status(
     if run is None:
         raise HTTPException(status_code=404, detail="exécution introuvable")
     return s.MatchRunInfo.model_validate(run)
-
-
-@router.post("/feedback", response_model=s.FeedbackOut, status_code=201, tags=["discovery"])
-def post_feedback(
-    body: s.FeedbackRequest, repo: DiscoveryRepository = Depends(get_repository)
-) -> s.FeedbackOut:
-    found = repo.recommendation(body.recommendation_id)
-    if found is None:
-        raise HTTPException(status_code=404, detail="recommandation introuvable")
-    return s.FeedbackOut.model_validate(repo.add_feedback(found[0], body.value, body.comment))
 
 
 # --- pipeline -----------------------------------------------------------------------------
@@ -317,10 +334,16 @@ def dashboard(repo: DiscoveryRepository = Depends(get_repository)) -> s.Dashboar
     run = repo.latest_run()
     rows = repo.recommendations(run.id, after_rank=0, limit=MAX_LIMIT) if run else []
     saved = repo.saved_tender_ids()
-    items = [to_item(r, t, saved) for r, t in rows]
+    items = [to_item(r, t, saved, repo.judgments()) for r, t in rows]
     soon = now + timedelta(days=14)
     upcoming = sorted(
-        (i for i in items if i.tender.deadline_at and now < i.tender.deadline_at <= soon),
+        (
+            i
+            for i in items
+            if i.tender.deadline_at
+            and now < i.tender.deadline_at <= soon
+            and i.user_judgment != "not_relevant"  # écarté par l'entreprise
+        ),
         key=lambda i: i.tender.deadline_at,  # type: ignore[arg-type,return-value]
     )
     top = items[:10]

@@ -24,6 +24,11 @@ TOPICS: tuple[TopicSpec, ...] = (
     TopicSpec("tenders.normalized", 3, 30 * DAY_MS, "Avis au schéma canonique"),
     TopicSpec("tenders.enriched", 3, 30 * DAY_MS, "Avis enrichis (besoins extraits)"),
     TopicSpec("tenders.dead-letter", 1, 90 * DAY_MS, "Messages en échec (DeadLetterEvent v1)"),
+    # Personnalisation (§7.2.1) : clé = organization_id:company_id (ordre par profil)
+    TopicSpec("feedback.received", 3, 90 * DAY_MS, "Retours utilisateurs (FeedbackReceived v1)"),
+    TopicSpec("company.profile.updated", 3, 90 * DAY_MS, "Nouvelle version de profil (v1)"),
+    TopicSpec("ranking.updated", 3, 30 * DAY_MS, "Classement recalculé (RankingUpdated v1)"),
+    TopicSpec("feedback.dead-letter", 1, 90 * DAY_MS, "Événements de l'outbox non publiés"),
 )
 
 TOPIC_NAMES = frozenset(t.name for t in TOPICS)

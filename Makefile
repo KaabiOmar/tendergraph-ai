@@ -6,7 +6,7 @@ TF_DIR := infrastructure/terraform
 .PHONY: help check-env setup up down reset ps logs db-check kafka-check \
         lint fmt test smoke tf-fmt tf-validate schemas \
         kafka-topics collect-backfill collect-incremental spark-batch spark-stream \
-        db-migrate db-load demo-profile index awards-collect train-dataset train models mlflow-ui \
+        db-migrate db-load demo-profile index awards-collect train-dataset train models mlflow-ui outbox-relay \
         match api api-schema test-integration \
         refresh test-e2e front-check front-dev
 
@@ -100,6 +100,9 @@ models:  ## Liste les versions du modèle de classement
 
 mlflow-ui:  ## Interface MLflow des expériences (http://127.0.0.1:5000)
 	MLFLOW_DISABLE_AGENT_HINT=1 uv run --group ml mlflow ui --backend-store-uri sqlite:///data/training/mlflow/mlflow.db
+
+outbox-relay:  ## Publie l'outbox (retours, classements, profils) dans Kafka, en continu
+	uv run --env-file .env python -m streaming.kafka.outbox_relay
 
 match:  ## Lance le matching du profil de démonstration (hors API)
 	uv run --env-file .env python -m ai.matching.cli

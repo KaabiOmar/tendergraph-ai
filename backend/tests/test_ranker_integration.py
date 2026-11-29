@@ -107,7 +107,8 @@ def test_api_exposes_the_model_explanation():
         assert client.get(f"/api/v1/matches/{job}").json()["status"] == "succeeded"
         item = client.get("/api/v1/recommendations?limit=1").json()["items"][0]
         detail = client.get(f"/api/v1/recommendations/{item['id']}").json()
-        assert detail["explanation"]["model"]["version"] == active.version
+        # Version globale, suivie d'un éventuel « +org-vN » (modèle personnalisé)
+        assert detail["explanation"]["model"]["version"].startswith(active.version)
         assert detail["score"]["skills"] == pytest.approx(
             detail["explanation"]["model"]["relevance"] / 100, abs=1e-3
         )

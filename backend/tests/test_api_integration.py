@@ -84,7 +84,12 @@ def test_another_org_cannot_see_the_demo_org_recommendations(demo_org, other_org
     assert intruder.get(f"/api/v1/recommendations/{rec_id}").status_code == 404
     assert intruder.get("/api/v1/recommendations").json()["items"] == []
     feedback = intruder.post(
-        "/api/v1/feedback", json={"recommendation_id": rec_id, "value": "relevant"}
+        "/api/v1/feedback",
+        json={
+            "recommendation_id": rec_id,
+            "label": "relevant",
+            "idempotency_key": uuid.uuid4().hex,
+        },
     )
     assert feedback.status_code == 404
     assert intruder.get("/api/v1/companies/me").json()["name"] == "Intrus"

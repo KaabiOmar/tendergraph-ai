@@ -63,6 +63,7 @@ def test_personalization_changes_only_the_copy():
 
     org_a = global_model.personalized_copy("org-a")
     org_b = global_model.personalized_copy("org-b")
+    # (la mise à jour ciblée de la boucle de retour est testée dans test_personalization)
     candidate = x[:1]
     target = 0 if org_a.predict_proba(candidate)[0] > 0.5 else 1
     for _ in range(30):  # retours répétés de l'organisation A sur un même avis
@@ -140,3 +141,9 @@ def test_features_mark_unknown_values_instead_of_inventing_them():
     for name in ("cpv_missing", "descriptor_missing", "geography_missing", "amount_missing"):
         assert a[col[name]] == 0 and b[col[name]] == 1
     assert b[col["geography"]] == 0 and b[col["text_missing"]] == 1
+
+
+def test_partial_fit_accepts_float64_on_a_model_trained_on_float32():
+    x, y = synthetic()
+    model = RankingModel.new("sgd", version="f32").fit(x.astype(np.float32), y)
+    model.partial_fit(x[:1].astype(np.float64), y[:1])  # ne lève pas

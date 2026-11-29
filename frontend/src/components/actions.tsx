@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { api, settle, type FeedbackValue, type Problem } from "@/lib/api/client";
+import { api, settle, type Problem } from "@/lib/api/client";
 import { ProblemPanel } from "./ui";
 
 const btn =
@@ -38,49 +38,6 @@ export function SaveButton({ tenderId, initiallySaved, compact = false }: { tend
         {pending ? "Ajout…" : "Ajouter au pipeline"}
       </button>
       {problem ? <ProblemPanel problem={problem} context="Ajout au pipeline impossible" /> : null}
-    </div>
-  );
-}
-
-/** POST /feedback — retour « Pertinent / Pas pertinent » sur une recommandation. */
-export function FeedbackButtons({ recommendationId, initial }: { recommendationId: string; initial: FeedbackValue | null }) {
-  const [value, setValue] = useState<FeedbackValue | null>(initial);
-  const [pending, setPending] = useState<FeedbackValue | null>(null);
-  const [problem, setProblem] = useState<Problem | null>(null);
-
-  async function send(v: FeedbackValue) {
-    setPending(v);
-    setProblem(null);
-    const res = await settle(api.POST("/api/v1/feedback", { body: { recommendation_id: recommendationId, value: v } }));
-    setPending(null);
-    if (res.ok) setValue(res.data.value);
-    else setProblem(res.problem);
-  }
-
-  const choice = (v: FeedbackValue, label: string) => (
-    <button
-      type="button"
-      onClick={() => send(v)}
-      disabled={pending !== null}
-      aria-pressed={value === v}
-      className={`${value === v ? BTN_PRIMARY : BTN_SECONDARY}`}
-    >
-      {pending === v ? "Envoi…" : label}
-    </button>
-  );
-
-  return (
-    <div className="flex flex-col gap-2">
-      <div role="group" aria-label="Votre avis sur cette recommandation" className="flex flex-wrap gap-2">
-        {choice("relevant", "Pertinent")}
-        {choice("not_relevant", "Pas pertinent")}
-      </div>
-      {value ? (
-        <p className="text-xs text-slate-600" role="status">
-          Avis enregistré : {value === "relevant" ? "pertinent" : "pas pertinent"}.
-        </p>
-      ) : null}
-      {problem ? <ProblemPanel problem={problem} context="Avis non enregistré" /> : null}
     </div>
   );
 }

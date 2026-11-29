@@ -29,7 +29,9 @@ par la migration.
 | `match_runs` | Une exécution du matching : méthode, modèle, paramètres, statut |
 | `recommendations` | Résultat classé : `MatchScore` décomposé + explication (JSON) |
 | `saved_opportunities` | Pipeline commercial (statut, notes) |
-| `feedback` | Retour utilisateur sur une recommandation |
+| `feedback_events` | Retour (FeedbackEvents) : avis, note, motifs, score initial, caractéristiques, caractéristiques apprises, versions avant/après, statut, changements, latence ; unique `(organization_id, idempotency_key)` |
+| `personalized_models` | Poids du modèle personnalisé d'une entreprise (PersonalizedWeights) : coefficients, ordonnée à l'origine, version (verrou optimiste), modèle global de référence |
+| `outbox_events` | Transactional outbox vers Kafka : sujet, clé, charge utile versionnée, publication, tentatives, dead-letter |
 | `company_services` | Prestations déclarées (livrables, technologies, mots-clés) + embedding en mode requête : ancres du matching |
 | `company_locations` | Siège, agences, zones d'intervention (département, rayon) ; `source` `declared` ou `sirene` |
 | `company_certifications` | Certifications, dates d'obtention et d'expiration, document justificatif |
@@ -50,6 +52,10 @@ relie chaque exécution à la version du profil utilisée.
 | Table | Rôle |
 |---|---|
 | `ranking_model_versions` | Version entraînée : type, chemin dans `MODEL_STORE_URI`, empreinte SHA-256, version des caractéristiques, métriques, données, run MLflow ; une seule ligne `active` (index unique partiel), `activated_at` pour le retour arrière |
+
+`recommendations` garde les valeurs initiales du modèle global (`initial_rank`,
+`initial_score_*`), le vecteur de caractéristiques (RankingFeatures) et la version
+personnalisée qui a calculé le score courant.
 
 `company_references` garde aussi le montant estimé et le type de marché de
 l'avis (caractéristiques du modèle).

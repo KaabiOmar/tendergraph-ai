@@ -19,7 +19,7 @@ from storage.database.models import (
     Company,
     CompanyReference,
     CompanySkill,
-    Feedback,
+    FeedbackEvent,
     MatchRun,
     Recommendation,
     SavedOpportunity,
@@ -205,25 +205,36 @@ class DiscoveryRepository:
             )
         )
 
-    def add_feedback(self, rec: Recommendation, value: str, comment: str | None) -> Feedback:
-        feedback = Feedback(
-            organization_id=self.organization_id,
-            recommendation_id=rec.id,
-            value=value,
-            comment=comment,
-        )
-        self.session.add(feedback)
-        self.session.flush()
-        return feedback
-
-    def feedback_for(self, rec_id: uuid.UUID) -> Feedback | None:
-        return self.session.scalar(
-            select(Feedback)
-            .where(
-                Feedback.organization_id == self.organization_id,
-                Feedback.recommendation_id == rec_id,
+    def judgments(self) -> dict[uuid.UUID, tuple[str | None, int | None]]:
+        """Jugement courant par avis : (« relevant » / « not_relevant » / None, note)."""
+        rows = self.session.execute(
+            select(
+                FeedbackEvent.tender_id, FeedbackEvent.training_label, FeedbackEvent.desired_score
             )
-            .order_by(Feedback.created_at.desc())
+            .where(
+                FeedbackEvent.organization_id == self.organization_id,
+                FeedbackEvent.undone_at.is_(None),
+                FeedbackEvent.status.in_(("applied", "ignored")),
+            )
+            .order_by(FeedbackEvent.received_at, FeedbackEvent.id)
+        ).all()
+        out: dict[uuid.UUID, tuple[str | None, int | None]] = {}
+        for tender_id, label, desired in rows:
+            previous = out.get(tender_id, (None, None))
+            judgment = {1: "relevant", 0: "not_relevant"}.get(label, previous[0])
+            out[tender_id] = (judgment, desired if desired is not None else previous[1])
+        return out
+
+    def feedback_for(self, rec_id: uuid.UUID) -> FeedbackEvent | None:
+        """Dernier retour non annulé sur une recommandation."""
+        return self.session.scalar(
+            select(FeedbackEvent)
+            .where(
+                FeedbackEvent.organization_id == self.organization_id,
+                FeedbackEvent.recommendation_id == rec_id,
+                FeedbackEvent.undone_at.is_(None),
+            )
+            .order_by(FeedbackEvent.created_at.desc())
         )
 
     # --- données publiques -------------------------------------------------------------

@@ -34,6 +34,13 @@ make setup && make up && make ps
 | 11 | `make train` | Entraînement, comparaison MLflow, enregistrement, activation, rapport | 2 min |
 | 12 | `make match` | Recommandations classées par le modèle actif | 3 927 candidats, 0,55 s |
 
+Boucle de retour : 👍 / 👎 ou « Contester le score » sur une recommandation ; le
+classement est recalculé et poussé au navigateur (SSE). `make outbox-relay` publie
+les événements dans Kafka (`make kafka-topics` crée les 4 nouveaux topics).
+Mesures : `uv run --env-file .env python -m scripts.bench_feedback` (latence, API
+lancée) et `uv run --env-file .env python -m ai.evaluation.feedback_effect` (effet
+sur le classement).
+
 `make models` liste les versions ; `uv run --env-file .env python -m ai.ranking.cli
 rollback` réactive la précédente ; `make mlflow-ui` ouvre les expériences. Sans
 modèle actif, le moteur classe par fusion RRF (ADR-0013).
@@ -78,9 +85,9 @@ make front-check                 # lint + types + build du frontend
   réinitialisation de mot de passe ni de vérification d'adresse e-mail.
 - Le profil de démonstration est déduit de marchés publics remportés (ADR-0014) ;
   un nouveau compte remplit le sien dans le wizard d'onboarding.
-- Modèle de classement entraîné sur les attributions BOAMP (ADR-0015) ; pas
-  encore d'annotation humaine indépendante, ni de personnalisation par les
-  retours (étape suivante).
+- Modèle de classement entraîné sur les attributions BOAMP (ADR-0015) et
+  personnalisé par les retours (ADR-0016) ; effet des retours mesuré avec un
+  utilisateur simulé, pas encore avec de vrais utilisateurs.
 - Critères administratifs non extraits : toujours « À vérifier ».
 - BOAMP seulement (TED : accès vérifié, collecte non implémentée).
 - Volume réduit : 30 jours d'avis au lieu de 12 mois (la collecte de 12 mois

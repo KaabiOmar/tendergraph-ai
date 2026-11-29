@@ -111,8 +111,12 @@ class RankingModel:
         if self.meta.kind != "sgd":
             raise TypeError("partial_fit n'existe que pour le modèle SGD")
         self._check(x)
+        clf = self.pipeline.named_steps["clf"]
         scaled = self.pipeline.named_steps["scaler"].transform(x)
-        self.pipeline.named_steps["clf"].partial_fit(scaled, y, classes=np.array([0, 1]))
+        # Même type que les coefficients appris (float32 si entraîné sur du float32)
+        if hasattr(clf, "coef_"):
+            scaled = scaled.astype(clf.coef_.dtype, copy=False)
+        clf.partial_fit(scaled, y, classes=np.array([0, 1]))
         return self
 
     def personalized_copy(self, version: str) -> RankingModel:
