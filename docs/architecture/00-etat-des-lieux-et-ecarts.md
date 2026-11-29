@@ -18,7 +18,8 @@ Implémenté et testé sur données réelles (détails : `docs/setup/prototype.m
 | §11 Frontend | Next.js : tableau de bord, opportunités, analyse, profil, pipeline | `make front-check` |
 | §16.4 E2E (Discovery) | Avis réel -> Kafka -> Spark -> PostgreSQL -> matching -> API | `make test-e2e` |
 
-Toujours manquant : TED, authentification, Bid Assistant (§9), Terraform
+Fait depuis : authentification et onboarding détaillé versionné (29/11/2026).
+Toujours manquant : TED, Bid Assistant (§9), Terraform
 au-delà du bootstrap, entraînement et évaluation DECP + MLflow, monitoring.
 
 Le reste de ce document décrit l'état au 22/10/2026.

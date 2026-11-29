@@ -18,11 +18,13 @@ ai = [
 ]
 backend = [
     "alembic>=1.14",
+    "argon2-cffi>=23.1",
     "fastapi>=0.115",
     "numpy>=2.0",
     "pgvector>=0.3.6",
     "psycopg[binary]>=3.2",
     "pyarrow>=17",
+    "python-multipart>=0.0.20",
     "sqlalchemy>=2.0.36",
     "uvicorn[standard]>=0.32",
 ]
@@ -64,11 +66,17 @@ ignore = ["N812"]
 
 [tool.ruff.lint.flake8-bugbear]
 # Idiome FastAPI : dépendances déclarées en valeur par défaut
-extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.params.Depends"]
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.Query",
+    "fastapi.params.Depends",
+    "fastapi.File",
+    "fastapi.Form",
+]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
-"**/tests/**" = ["S101"]
+"tests/**" = ["S101", "S105", "S106"]
+"**/tests/**" = ["S101", "S105", "S106"]
 # Migrations générées par Alembic (autogenerate) : lignes longues acceptées
 "storage/database/migrations/versions/*" = ["E501"]
 

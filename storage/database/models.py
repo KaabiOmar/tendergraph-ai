@@ -68,6 +68,13 @@ class Organization(Timestamped, Base):
 
 
 class Company(Timestamped, Base):
+    """Entreprise suivie par une organisation.
+
+    Les champs d'identité peuvent venir de SIRENE (`provenance[champ].source ==
+    "sirene"`) ou être déclarés. Un champ inconnu reste NULL, jamais 0 ni "".
+    `provenance` : champ -> {source, validated, updated_at}.
+    """
+
     __tablename__ = "companies"
     id: Mapped[uuid.UUID] = _uuid_pk()
     organization_id: Mapped[uuid.UUID] = _org_fk()
@@ -77,6 +84,26 @@ class Company(Timestamped, Base):
     # D'où vient le profil (ex. « marchés publics remportés, avis BOAMP ») : affiché tel quel
     profile_source: Mapped[str] = mapped_column(Text)
     departments: Mapped[list[str]] = mapped_column(ARRAY(String(3)), default=list)
+    # --- identité (onboarding) ---
+    siret: Mapped[str | None] = mapped_column(String(14))
+    legal_form: Mapped[str | None] = mapped_column(String(10))  # code nature juridique INSEE
+    naf_code: Mapped[str | None] = mapped_column(String(10))  # jamais une preuve de compétence
+    size_band: Mapped[str | None] = mapped_column(String(20))  # micro | pme | eti | ge
+    website: Mapped[str | None] = mapped_column(String(300))
+    languages: Mapped[list[str]] = mapped_column(ARRAY(String(5)), default=list)
+    # --- domaines ---
+    sectors: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)  # descripteurs BOAMP
+    sub_sectors: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    # --- capacité ---
+    headcount: Mapped[int | None] = mapped_column(Integer)
+    bid_capacity_per_month: Mapped[int | None] = mapped_column(Integer)
+    available_from: Mapped[date | None] = mapped_column(Date)
+    technical_means: Mapped[str | None] = mapped_column(Text)
+    # --- onboarding et versions ---
+    provenance: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    onboarding_step: Mapped[str] = mapped_column(String(30), default="identity")
+    onboarding_completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    profile_version: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class CompanySkill(Timestamped, Base):
@@ -92,6 +119,7 @@ class CompanySkill(Timestamped, Base):
     source: Mapped[str] = mapped_column(Text)  # provenance vérifiable
     occurrences: Mapped[int] = mapped_column(Integer, default=1)
     validated: Mapped[bool] = mapped_column(Boolean, default=False)
+    level: Mapped[str | None] = mapped_column(String(20))  # notions | confirmed | expert
 
 
 class CompanyReference(Timestamped, Base):
@@ -114,6 +142,9 @@ class CompanyReference(Timestamped, Base):
     source_notice_uid: Mapped[str] = mapped_column(String(100))
     source_url: Mapped[str | None] = mapped_column(Text)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
+    # boamp_award : avis d'attribution officiel ; declared : saisie de l'entreprise
+    origin: Mapped[str] = mapped_column(String(20), default="boamp_award")
+    validated: Mapped[bool] = mapped_column(Boolean, default=True)
 
 
 class CompanyPreference(Timestamped, Base):
@@ -127,6 +158,15 @@ class CompanyPreference(Timestamped, Base):
     min_amount_eur: Mapped[float | None] = mapped_column(Float)
     max_amount_eur: Mapped[float | None] = mapped_column(Float)
     min_days_before_deadline: Mapped[int] = mapped_column(Integer, default=7)
+    contract_types: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    excluded_sectors: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    excluded_departments: Mapped[list[str]] = mapped_column(ARRAY(String(3)), default=list)
+    remote_ok: Mapped[bool | None] = mapped_column(Boolean)
+    travel_ok: Mapped[bool | None] = mapped_column(Boolean)
+    nationwide: Mapped[bool | None] = mapped_column(Boolean)  # « partout en France » déclaré
+    constraints: Mapped[str | None] = mapped_column(Text)
+    # Critères stricts (excluent un avis) ; les autres sont des préférences souples
+    strict_criteria: Mapped[list[str]] = mapped_column(ARRAY(String(30)), default=list)
 
 
 # --- Marchés (public) ----------------------------------------------------------------
@@ -229,6 +269,7 @@ class MatchRun(Base):
     params: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     status: Mapped[str] = mapped_column(String(20), default="running")
     candidate_count: Mapped[int] = mapped_column(Integer, default=0)
+    profile_version: Mapped[int | None] = mapped_column(Integer)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
@@ -278,4 +319,171 @@ class Feedback(Base):
     )
     value: Mapped[str] = mapped_column(String(20))  # relevant | not_relevant
     comment: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --- Comptes et sessions -------------------------------------------------------------
+
+
+class User(Timestamped, Base):
+    __tablename__ = "users"
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    email: Mapped[str] = mapped_column(String(320), unique=True)  # minuscules
+    password_hash: Mapped[str] = mapped_column(Text)  # Argon2id
+    display_name: Mapped[str | None] = mapped_column(String(200))
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class OrganizationMember(Timestamped, Base):
+    __tablename__ = "organization_members"
+    __table_args__ = (UniqueConstraint("organization_id", "user_id"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    role: Mapped[str] = mapped_column(String(20), default="owner")  # owner | admin | member
+
+
+class UserSession(Base):
+    """Session de connexion. Seul le hash SHA-256 du jeton est stocké."""
+
+    __tablename__ = "user_sessions"
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class LoginAttempt(Base):
+    """Tentatives de connexion échouées (limitation par adresse e-mail)."""
+
+    __tablename__ = "login_attempts"
+    __table_args__ = (Index("ix_login_attempts_email_at", "email", "attempted_at"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    email: Mapped[str] = mapped_column(String(320))
+    attempted_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_logs"
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    action: Mapped[str] = mapped_column(String(60))
+    target: Mapped[str | None] = mapped_column(String(200))
+    details: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --- Profil détaillé (onboarding) -----------------------------------------------------
+
+
+def _company_fk() -> Mapped[uuid.UUID]:
+    return mapped_column(
+        UUID(as_uuid=True), ForeignKey("companies.id", ondelete="CASCADE"), index=True
+    )
+
+
+class CompanyService(Timestamped, Base):
+    """Prestation proposée. Sert de « requête » au matching comme une référence."""
+
+    __tablename__ = "company_services"
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    company_id: Mapped[uuid.UUID] = _company_fk()
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    name: Mapped[str] = mapped_column(String(300))
+    description: Mapped[str | None] = mapped_column(Text)
+    deliverables: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    technologies: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    keywords: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    source: Mapped[str] = mapped_column(String(30), default="declared")
+    validated: Mapped[bool] = mapped_column(Boolean, default=True)
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM))
+    embedding_model: Mapped[str | None] = mapped_column(String(100))
+
+
+class CompanyLocation(Timestamped, Base):
+    __tablename__ = "company_locations"
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    company_id: Mapped[uuid.UUID] = _company_fk()
+    kind: Mapped[str] = mapped_column(String(20))  # headquarters | agency | intervention_zone
+    label: Mapped[str | None] = mapped_column(String(300))
+    department: Mapped[str | None] = mapped_column(String(3))
+    postal_code: Mapped[str | None] = mapped_column(String(5))
+    city: Mapped[str | None] = mapped_column(String(200))
+    radius_km: Mapped[int | None] = mapped_column(Integer)
+    source: Mapped[str] = mapped_column(String(30), default="declared")
+    validated: Mapped[bool] = mapped_column(Boolean, default=True)
+
+
+class CompanyCertification(Timestamped, Base):
+    __tablename__ = "company_certifications"
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    company_id: Mapped[uuid.UUID] = _company_fk()
+    name: Mapped[str] = mapped_column(String(300))
+    issuer: Mapped[str | None] = mapped_column(String(300))
+    obtained_on: Mapped[date | None] = mapped_column(Date)
+    expires_on: Mapped[date | None] = mapped_column(Date)
+    document_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("company_documents.id", ondelete="SET NULL")
+    )
+    source: Mapped[str] = mapped_column(String(30), default="declared")
+    validated: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class CompanyDocument(Timestamped, Base):
+    """Document privé de l'entreprise. Le fichier est stocké hors base, sous un
+    chemin propre à l'organisation ; jamais exposé publiquement."""
+
+    __tablename__ = "company_documents"
+    __table_args__ = (UniqueConstraint("company_id", "sha256"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    company_id: Mapped[uuid.UUID] = _company_fk()
+    kind: Mapped[str] = mapped_column(String(30))
+    title: Mapped[str | None] = mapped_column(String(300))
+    filename: Mapped[str] = mapped_column(String(255))
+    content_type: Mapped[str] = mapped_column(String(100))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    sha256: Mapped[str] = mapped_column(String(64))
+    storage_key: Mapped[str] = mapped_column(Text)
+    expires_on: Mapped[date | None] = mapped_column(Date)
+    confidentiality: Mapped[str] = mapped_column(String(20), default="restricted")
+    uploaded_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    validated: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class ProfileVersion(Base):
+    """Instantané du profil à chaque validation (traçabilité des recommandations)."""
+
+    __tablename__ = "profile_versions"
+    __table_args__ = (UniqueConstraint("company_id", "version"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    company_id: Mapped[uuid.UUID] = _company_fk()
+    version: Mapped[int] = mapped_column(Integer)
+    snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    snapshot_hash: Mapped[str] = mapped_column(String(64))
+    matching_relevant_hash: Mapped[str] = mapped_column(String(64))
+    reason: Mapped[str] = mapped_column(String(60))
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

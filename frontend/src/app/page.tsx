@@ -4,7 +4,8 @@ import { Suspense, type ReactNode } from "react";
 import { RunMatchingButton } from "@/components/actions";
 import { ScoreInline, ScoreNotice } from "@/components/score";
 import { Badge, Card, CardTitle, ExternalLink, Missing, PageHeader, ProblemPanel, Skeleton } from "@/components/ui";
-import { api, settle, type RecommendationItem, type Schemas } from "@/lib/api/client";
+import { settle, type RecommendationItem, type Schemas } from "@/lib/api/client";
+import { requireUser, serverApi } from "@/lib/api/server";
 import { formatDateTime, formatDay, formatEur, formatInt, formatPct } from "@/lib/format";
 import { RUN_STATUS_LABELS } from "@/lib/labels";
 
@@ -64,7 +65,7 @@ function CompactItem({ item, showDeadline = false }: { item: RecommendationItem;
 const BANNER_SKILLS = 3;
 const BANNER_BUYERS = 3;
 
-/** Domaine d'activité de l'entreprise suivie, tiré de son profil (marchés remportés). */
+/** Domaine d'activité de l'entreprise suivie : marchés remportés, sinon profil déclaré. */
 function ProfileBanner({ profile }: { profile: Schemas["CompanyProfile"] }) {
   const domain = profile.skills
     .filter((s) => s.kind === "descriptor")
@@ -74,6 +75,7 @@ function ProfileBanner({ profile }: { profile: Schemas["CompanyProfile"] }) {
     0,
     BANNER_BUYERS,
   );
+  const hasAwards = domain.length > 0;
   return (
     <section
       aria-label="Entreprise suivie"
@@ -81,21 +83,34 @@ function ProfileBanner({ profile }: { profile: Schemas["CompanyProfile"] }) {
     >
       <p className="text-xs font-medium uppercase tracking-wide text-indigo-700">Entreprise suivie</p>
       <p className="mt-1 text-lg font-semibold">{profile.name}</p>
-      <p className="mt-2">
-        Domaine d&apos;activité observé sur ses {profile.references.length} marchés publics remportés :
-      </p>
-      <div className="mt-1 flex flex-wrap gap-1">
-        {domain.length ? (
-          domain.map((s) => (
-            <Badge key={s.label}>
-              {s.label} · {s.occurrences} marchés
-            </Badge>
-          ))
-        ) : (
-          <Missing>Aucune compétence dans le profil</Missing>
-        )}
-      </div>
-      {buyers.length ? <p className="mt-2 text-indigo-900">Clients publics, par exemple : {buyers.join(", ")}.</p> : null}
+      {hasAwards ? (
+        <>
+          <p className="mt-2">
+            Domaine d&apos;activité observé sur ses {profile.references.length} marchés publics remportés :
+          </p>
+          <div className="mt-1 flex flex-wrap gap-1">
+            {domain.map((s) => (
+              <Badge key={s.label}>
+                {s.label} · {s.occurrences} marchés
+              </Badge>
+            ))}
+          </div>
+          {buyers.length ? <p className="mt-2 text-indigo-900">Clients publics, par exemple : {buyers.join(", ")}.</p> : null}
+        </>
+      ) : (
+        <>
+          <p className="mt-2">Profil déclaré par l&apos;entreprise :</p>
+          <div className="mt-1 flex flex-wrap gap-1">
+            {[...profile.sectors, ...profile.services].slice(0, 6).map((x) => (
+              <Badge key={x}>{x}</Badge>
+            ))}
+            {!profile.sectors.length && !profile.services.length ? <Missing>Aucun domaine ni prestation déclarés</Missing> : null}
+          </div>
+        </>
+      )}
+      {profile.sectors.length && hasAwards ? (
+        <p className="mt-2">Domaines déclarés : {profile.sectors.join(", ")}.</p>
+      ) : null}
       <p className="mt-2">
         Les recommandations ci-dessous sont les appels d&apos;offres ouverts les plus proches de ce profil.{" "}
         <Link href="/profil" className="font-medium text-indigo-700 underline">Voir le profil complet</Link>
@@ -115,6 +130,8 @@ function FallbackCompany({ name }: { name: string }) {
 
 async function Dashboard() {
   await connection();
+  await requireUser();
+  const api = await serverApi();
   const [res, profile] = await Promise.all([
     settle(api.GET("/api/v1/dashboard")),
     settle(api.GET("/api/v1/companies/me")),

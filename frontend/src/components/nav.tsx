@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { LogoutButton } from "./auth-forms";
+
+const AUTH_PATHS = ["/connexion", "/inscription"];
 
 const LINKS = [
   { href: "/", label: "Vue d'ensemble" },
@@ -12,8 +15,9 @@ const LINKS = [
 
 export function MainNav() {
   const pathname = usePathname();
+  if (AUTH_PATHS.includes(pathname)) return null;
   return (
-    <nav aria-label="Navigation principale">
+    <nav aria-label="Navigation principale" className="flex flex-wrap items-center gap-2">
       <ul className="flex flex-wrap gap-1 text-sm">
         {LINKS.map((l) => {
           const active = l.href === "/" ? pathname === "/" : pathname === l.href || pathname.startsWith(`${l.href}/`);
@@ -30,6 +34,7 @@ export function MainNav() {
           );
         })}
       </ul>
+      <LogoutButton />
     </nav>
   );
 }

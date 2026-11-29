@@ -14,7 +14,9 @@ Projet de Master 2 Big Data & Intelligence Artificielle — ESGI, réalisé à t
 
 > **Statut : prototype Discovery fonctionnel en local sur données BOAMP réelles**
 > (collecte, Kafka, Spark, PostgreSQL + pgvector, matching expliqué, API,
-> frontend). Bid Assistant, TED et entraînement des modèles : étapes suivantes.
+> frontend), avec comptes, onboarding détaillé en 10 étapes et profil versionné
+> qui pilote le matching. Bid Assistant, TED et entraînement des modèles : étapes
+> suivantes.
 > Aucune ressource AWS n'est créée sans accord explicite.
 >
 > Lancer le prototype : [docs/setup/prototype.md](docs/setup/prototype.md).
@@ -47,7 +49,7 @@ Terraform ≥ 1.11, AWS CLI v2 (profil `tendergraph`). Sous Windows : WSL2.
 
 ```bash
 bash scripts/check_env.sh        # vérifie l'environnement
-cp .env.example .env             # puis changer POSTGRES_PASSWORD
+cp .env.example .env             # puis changer POSTGRES_PASSWORD et DEMO_USER_PASSWORD
 uv python install 3.12
 make setup                       # uv sync + hooks pre-commit
 make up && make ps               # PostgreSQL (pgvector) + Kafka (KRaft)

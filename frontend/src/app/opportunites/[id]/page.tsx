@@ -5,9 +5,17 @@ import { FeedbackButtons, SaveButton } from "@/components/actions";
 import { HighlightedText, type HighlightRange } from "@/components/highlighted-text";
 import { ScoreBreakdown } from "@/components/score";
 import { Badge, Card, CardTitle, ExternalLink, Missing, ProblemPanel, Skeleton } from "@/components/ui";
-import { api, settle, type RecommendationDetail } from "@/lib/api/client";
+import { settle, type RecommendationDetail } from "@/lib/api/client";
+import { requireUser, serverApi } from "@/lib/api/server";
 import { A_VERIFIER, formatDateTime, formatDay, formatDecimal, formatEur, formatInt } from "@/lib/format";
 import { skillKindLabel } from "@/lib/labels";
+
+const ANCHOR_LABELS: Record<string, string> = {
+  reference: "Rapproché d'un marché remporté (avis d'attribution BOAMP)",
+  declared_reference: "Rapproché d'une référence déclarée (non vérifiée)",
+  service: "Rapproché d'une prestation déclarée",
+  declared_profile: "Rapproché des domaines et compétences déclarés",
+};
 
 export const metadata = { title: "Analyse d'opportunité" };
 
@@ -56,6 +64,8 @@ function locate(rec: RecommendationDetail): Located {
 async function RecommendationAnalysis({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   await connection();
+  await requireUser();
+  const api = await serverApi();
   const res = await settle(api.GET("/api/v1/recommendations/{rec_id}", { params: { path: { rec_id: id } } }));
   if (!res.ok) {
     if (res.problem.status === 404 || res.problem.status === 422) notFound();
@@ -142,11 +152,13 @@ async function RecommendationAnalysis({ params }: { params: Promise<{ id: string
                       {p.text}
                     </blockquote>
                     <div className="rounded-md bg-slate-50 p-3 text-sm">
-                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">Rapproché de la référence remportée</p>
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{ANCHOR_LABELS[p.reference.kind ?? "reference"]}</p>
                       <p className="font-medium text-slate-900">{p.reference.title}</p>
-                      <p className="text-slate-600">
-                        {p.reference.buyer_name ?? <Missing>Acheteur non renseigné</Missing>} · attribué le {formatDay(p.reference.awarded_on)}
-                      </p>
+                      {(p.reference.kind ?? "reference") === "reference" || p.reference.kind === "declared_reference" ? (
+                        <p className="text-slate-600">
+                          {p.reference.buyer_name ?? <Missing>Acheteur non renseigné</Missing>} · attribué le {formatDay(p.reference.awarded_on)}
+                        </p>
+                      ) : null}
                       {p.reference.source_url ? (
                         <ExternalLink href={p.reference.source_url}>Avis d&apos;attribution (BOAMP)</ExternalLink>
                       ) : null}

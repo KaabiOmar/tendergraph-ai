@@ -23,15 +23,19 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 
+from ai.profiles.completeness import matching_inputs, stable_hash
 from storage.database.models import (
     Company,
     CompanyPreference,
     CompanyReference,
     CompanySkill,
     Organization,
+    OrganizationMember,
+    User,
 )
 from storage.database.session import session_scope
 from storage.lake import layer_path
+from storage.repositories.profile import ProfileRepository
 from streaming.normalization.boamp import as_list, normalize_boamp
 from streaming.normalization.canonical import CanonicalTender
 
@@ -129,7 +133,27 @@ def build(name: str, organization_name: str) -> dict[str, Any]:
             .values(organization_id=org.id, company_id=company.id, departments=[])
             .on_conflict_do_nothing(index_elements=["company_id"])
         )
+        session.flush()
+        account = ensure_demo_account(session, org.id)
+        repo = ProfileRepository(session, org.id)
+        snap = repo.snapshot(company)
+        latest = repo.latest_version(company.id)
+        if latest is None or latest.snapshot_hash != stable_hash(snap):
+            repo.add_version(
+                company,
+                snap,
+                stable_hash(snap),
+                stable_hash(matching_inputs(snap)),
+                "demo_from_awards",
+                None,
+            )
+        # Profil déduit de données publiques, présenté comme tel : l'onboarding est
+        # considéré comme fait pour arriver directement sur les recommandations.
+        if company.onboarding_completed_at is None:
+            company.onboarding_completed_at = datetime.now(UTC)
+            company.onboarding_step = "review"
         return {
+            "demo_account": account,
             "organization_id": str(org.id),
             "company_id": str(company.id),
             "company": name,
@@ -138,6 +162,35 @@ def build(name: str, organization_name: str) -> dict[str, Any]:
             "last_award": awards[-1].published_on.isoformat(),
             "top_departments": departments.most_common(5),
         }
+
+
+def ensure_demo_account(session, organization_id) -> str | None:
+    """Compte de connexion du profil de démonstration, si `DEMO_USER_EMAIL` et
+    `DEMO_USER_PASSWORD` sont définis (jamais de mot de passe dans le code)."""
+    import os
+
+    from backend.app.auth import hash_password, normalize_email
+
+    email, password = os.getenv("DEMO_USER_EMAIL"), os.getenv("DEMO_USER_PASSWORD")
+    if not email or not password:
+        return None
+    email = normalize_email(email)
+    user = session.scalar(select(User).where(User.email == email))
+    if user is None:
+        user = User(email=email, password_hash=hash_password(password), display_name="Démo")
+        session.add(user)
+        session.flush()
+    member = session.scalar(
+        select(OrganizationMember).where(
+            OrganizationMember.user_id == user.id,
+            OrganizationMember.organization_id == organization_id,
+        )
+    )
+    if member is None:
+        session.add(
+            OrganizationMember(organization_id=organization_id, user_id=user.id, role="owner")
+        )
+    return email
 
 
 def main(argv: list[str] | None = None) -> int:

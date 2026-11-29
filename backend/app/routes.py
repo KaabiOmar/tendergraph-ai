@@ -17,12 +17,20 @@ from backend.app.deps import get_repository, get_session
 from storage.database.models import MatchRun, Recommendation, SavedOpportunity, Tender
 from storage.database.session import session_scope
 from storage.repositories.discovery import DiscoveryRepository
+from storage.repositories.profile import ProfileRepository
 
 log = logging.getLogger("tendergraph.api")
 _PROBLEM = {"model": s.Problem, "content": {"application/problem+json": {}}}
 router = APIRouter(
     prefix="/api/v1",
-    responses={400: _PROBLEM, 404: _PROBLEM, 409: _PROBLEM, 422: _PROBLEM, 500: _PROBLEM},
+    responses={
+        400: _PROBLEM,
+        401: _PROBLEM,
+        404: _PROBLEM,
+        409: _PROBLEM,
+        422: _PROBLEM,
+        500: _PROBLEM,
+    },
 )
 
 PRIORITY_THRESHOLD = 0.6
@@ -99,6 +107,8 @@ def health(session=Depends(get_session)) -> s.Health:
 @router.get("/companies/me", response_model=s.CompanyProfile, tags=["companies"])
 def my_company(repo: DiscoveryRepository = Depends(get_repository)) -> s.CompanyProfile:
     company = require_company(repo)
+    profile = ProfileRepository(repo.session, repo.organization_id)
+    pref = profile.preferences(company.id)
     return s.CompanyProfile(
         id=company.id,
         name=company.name,
@@ -108,6 +118,12 @@ def my_company(repo: DiscoveryRepository = Depends(get_repository)) -> s.Company
         departments=company.departments or [],
         skills=[s.Skill.model_validate(k) for k in repo.skills(company.id)],
         references=[s.CompanyReferenceOut.model_validate(r) for r in repo.references(company.id)],
+        sectors=list(company.sectors or []),
+        services=[sv.name for sv in profile.services(company.id)],
+        intervention_departments=list(pref.departments or []),
+        nationwide=pref.nationwide,
+        onboarding_completed=company.onboarding_completed_at is not None,
+        profile_version=company.profile_version,
     )
 
 

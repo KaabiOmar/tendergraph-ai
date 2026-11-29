@@ -69,6 +69,11 @@ class ReferenceLink(ApiModel):
     buyer_name: str | None
     awarded_on: str | None
     source_url: str | None
+    kind: Literal["reference", "declared_reference", "service", "declared_profile"] = Field(
+        default="reference",
+        description="Ancre du profil rapprochée : marché remporté (BOAMP), référence "
+        "déclarée, prestation déclarée, ou domaines/compétences déclarés",
+    )
 
 
 class CitedPassage(ApiModel):
@@ -187,6 +192,12 @@ class CompanyProfile(ApiModel):
     departments: list[str]
     skills: list[Skill]
     references: list[CompanyReferenceOut]
+    sectors: list[str] = Field(description="Domaines déclarés")
+    services: list[str] = Field(description="Prestations déclarées")
+    intervention_departments: list[str]
+    nationwide: bool | None
+    onboarding_completed: bool
+    profile_version: int
 
 
 # --- pipeline et retours --------------------------------------------------------------

@@ -33,3 +33,16 @@ def sector_scores(
     return [
         max((profile.get(g, 0.0) for g in cpv_groups(codes)), default=0.0) for codes in tender_cpvs
     ]
+
+
+def descriptor_scores(
+    tender_descriptors: Sequence[Sequence[str]], declared_sectors: Sequence[str]
+) -> list[float]:
+    """Domaines déclarés (descripteurs BOAMP) : 1 si l'avis en porte au moins un, sinon 0."""
+    wanted = {d.casefold() for d in declared_sectors}
+    if not wanted:
+        return [0.0] * len(tender_descriptors)
+    return [
+        1.0 if wanted & {d.casefold() for d in descriptors} else 0.0
+        for descriptors in tender_descriptors
+    ]

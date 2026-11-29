@@ -52,6 +52,8 @@ class ReferenceRow:
     descriptors: list[str]
     cpv_codes: list[str]
     embedding: np.ndarray
+    # reference (marché remporté) | declared_reference | service | declared_profile
+    kind: str = "reference"
 
 
 def verified_passages(
@@ -93,6 +95,7 @@ def verified_passages(
                     "buyer_name": ref.buyer_name,
                     "awarded_on": ref.awarded_on,
                     "source_url": ref.source_url,
+                    "kind": ref.kind,
                 },
             }
         )

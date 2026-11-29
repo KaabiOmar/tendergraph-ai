@@ -9,6 +9,12 @@
    géographie et délai.
 6. Classement sur le score global ; explications sourcées pour le top N.
 
+Les « ancres » du profil, utilisées comme requêtes, sont les marchés remportés,
+les références déclarées et les prestations déclarées à l'onboarding ; à défaut,
+un texte formé des domaines et compétences déclarés. Les contraintes du profil
+(exclusions, critères stricts) écartent des avis avant le classement
+(`constraints.py`).
+
 Choix mesurés sur données réelles (`ai/evaluation/preliminary.py`) ; pas
 d'apprentissage dans le prototype.
 """
@@ -25,7 +31,9 @@ from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
 from ai.embeddings.e5 import MODEL_ID
+from ai.interfaces import Embedder
 from ai.matching.bm25 import BM25Index
+from ai.matching.constraints import Constraints, exclusion_reason
 from ai.matching.scoring import (
     deadline_score,
     geography_score,
@@ -33,7 +41,7 @@ from ai.matching.scoring import (
     relative_scores,
     rrf,
 )
-from ai.matching.sector import sector_scores
+from ai.matching.sector import descriptor_scores, sector_scores
 from ai.matching.text import tokenize
 from ai.rag.explanations import (
     ChunkRow,
@@ -47,6 +55,7 @@ from storage.database.models import (
     Company,
     CompanyPreference,
     CompanyReference,
+    CompanyService,
     CompanySkill,
     MatchRun,
     Recommendation,
@@ -54,8 +63,9 @@ from storage.database.models import (
     TenderChunk,
 )
 
-METHOD = "hybrid-rrf(bm25,e5-centroid,cpv-sector)+geo+deadline"
+METHOD = "hybrid-rrf(bm25,e5-centroid,cpv-sector)+geo+deadline+constraints"
 RRF_K = 60
+_ANCHOR_KINDS = ("reference", "declared_reference", "service", "declared_profile")
 # idf >= 3 : terme présent dans moins d'environ 5 % des appels d'offres candidats
 MIN_TERM_IDF = 3.0
 # En dessous, la rareté d'un terme n'est pas mesurable : tout terme non grammatical
@@ -67,12 +77,15 @@ DOC_CHARS = 1500
 @dataclass
 class Profile:
     company: Company
-    references: list[ReferenceRow]
+    references: list[ReferenceRow]  # ancres : références, prestations ou profil déclaré
     reference_texts: list[str]
     reference_cpvs: list[list[str]]
     skills: list[dict[str, Any]]
     departments: list[str]
     min_days: int = 7
+    sectors: list[str] = field(default_factory=list)
+    nationwide: bool | None = None
+    constraints: Constraints = field(default_factory=Constraints)
 
 
 @dataclass
@@ -82,12 +95,82 @@ class RunResult:
     recommendations: list[dict[str, Any]] = field(default_factory=list)
 
 
-def load_profile(session: Session, organization_id: uuid.UUID, company_id: uuid.UUID) -> Profile:
+def service_text(s: CompanyService) -> str:
+    parts = [s.name, s.description or ""]
+    if s.deliverables:
+        parts.append("Livrables : " + ", ".join(s.deliverables))
+    if s.technologies:
+        parts.append("Technologies : " + ", ".join(s.technologies))
+    if s.keywords:
+        parts.append("Mots-clés : " + ", ".join(s.keywords))
+    return ". ".join(p for p in parts if p)[:DOC_CHARS]
+
+
+def reference_text(r: CompanyReference) -> str:
+    return f"{r.title}. {r.description or ''}"[:DOC_CHARS]
+
+
+def declared_profile_text(company: Company, skills: list[CompanySkill]) -> str | None:
+    parts = []
+    if company.sectors:
+        parts.append("Domaines : " + ", ".join(company.sectors))
+    if company.sub_sectors:
+        parts.append("Spécialités : " + ", ".join(company.sub_sectors))
+    labels = [k.label for k in skills if k.kind == "declared" or k.validated]
+    if labels:
+        parts.append("Compétences : " + ", ".join(labels))
+    return ". ".join(parts)[:DOC_CHARS] if parts else None
+
+
+def ensure_anchor_embeddings(
+    session: Session, organization_id: uuid.UUID, company_id: uuid.UUID, embedder: Embedder | None
+) -> Embedder | None:
+    """Calcule les embeddings manquants des prestations et références (mode requête)."""
+    services = session.scalars(
+        select(CompanyService).where(
+            CompanyService.company_id == company_id,
+            CompanyService.organization_id == organization_id,
+            CompanyService.embedding.is_(None),
+        )
+    ).all()
+    refs = session.scalars(
+        select(CompanyReference).where(
+            CompanyReference.company_id == company_id,
+            CompanyReference.organization_id == organization_id,
+            CompanyReference.embedding.is_(None),
+        )
+    ).all()
+    if not services and not refs:
+        return embedder
+    embedder = embedder or _default_embedder()
+    texts = [service_text(x) for x in services] + [reference_text(x) for x in refs]
+    vectors = embedder.embed_queries(texts)
+    for row, vector in zip([*services, *refs], vectors, strict=True):
+        row.embedding = vector
+        if isinstance(row, CompanyService):
+            row.embedding_model = embedder.model_id
+    session.flush()
+    return embedder
+
+
+def _default_embedder() -> Embedder:
+    from ai.embeddings.e5 import E5Embedder
+
+    return E5Embedder()
+
+
+def load_profile(
+    session: Session,
+    organization_id: uuid.UUID,
+    company_id: uuid.UUID,
+    embedder: Embedder | None = None,
+) -> Profile:
     company = session.scalar(
         select(Company).where(Company.id == company_id, Company.organization_id == organization_id)
     )
     if company is None:
         raise LookupError("entreprise introuvable pour cette organisation")
+    embedder = ensure_anchor_embeddings(session, organization_id, company_id, embedder)
     refs = session.scalars(
         select(CompanyReference).where(
             CompanyReference.company_id == company_id,
@@ -95,8 +178,15 @@ def load_profile(session: Session, organization_id: uuid.UUID, company_id: uuid.
             CompanyReference.embedding.is_not(None),
         )
     ).all()
-    if not refs:
-        raise ValueError("aucune référence indexée : lancer `make index`")
+    services = session.scalars(
+        select(CompanyService)
+        .where(
+            CompanyService.company_id == company_id,
+            CompanyService.organization_id == organization_id,
+            CompanyService.embedding.is_not(None),
+        )
+        .order_by(CompanyService.position)
+    ).all()
     skills = session.scalars(
         select(CompanySkill).where(
             CompanySkill.company_id == company_id,
@@ -109,26 +199,78 @@ def load_profile(session: Session, organization_id: uuid.UUID, company_id: uuid.
             CompanyPreference.organization_id == organization_id,
         )
     )
+    anchors = [
+        ReferenceRow(
+            id=str(r.id),
+            title=r.title,
+            buyer_name=r.buyer_name,
+            awarded_on=r.awarded_on.isoformat() if r.awarded_on else None,
+            source_url=r.source_url,
+            descriptors=list(r.descriptors or []),
+            cpv_codes=list(r.cpv_codes or []),
+            embedding=np.asarray(r.embedding, dtype=np.float32),
+            kind="reference" if r.origin == "boamp_award" else "declared_reference",
+        )
+        for r in refs
+    ]
+    texts = [reference_text(r) for r in refs]
+    for sv in services:
+        anchors.append(
+            ReferenceRow(
+                id=str(sv.id),
+                title=sv.name,
+                buyer_name=None,
+                awarded_on=None,
+                source_url=None,
+                descriptors=[],
+                cpv_codes=[],
+                embedding=np.asarray(sv.embedding, dtype=np.float32),
+                kind="service",
+            )
+        )
+        texts.append(service_text(sv))
+    if not anchors:
+        text = declared_profile_text(company, list(skills))
+        if text is None:
+            raise ValueError("profil vide : déclarer une prestation, un domaine ou une référence")
+        embedder = embedder or _default_embedder()
+        vector = embedder.embed_queries([text])[0]
+        anchors.append(
+            ReferenceRow(
+                id="declared-profile",
+                title="Domaines et compétences déclarés",
+                buyer_name=None,
+                awarded_on=None,
+                source_url=None,
+                descriptors=[],
+                cpv_codes=[],
+                embedding=np.asarray(vector, dtype=np.float32),
+                kind="declared_profile",
+            )
+        )
+        texts.append(text)
+    zones = list(pref.departments) if pref and pref.departments else []
+    constraints = Constraints(
+        excluded_sectors=frozenset(pref.excluded_sectors or []) if pref else frozenset(),
+        excluded_departments=frozenset(pref.excluded_departments or []) if pref else frozenset(),
+        zone_departments=frozenset(zones),
+        nationwide=pref.nationwide if pref else None,
+        min_amount_eur=pref.min_amount_eur if pref else None,
+        max_amount_eur=pref.max_amount_eur if pref else None,
+        contract_types=frozenset(pref.contract_types or []) if pref else frozenset(),
+        strict=frozenset(pref.strict_criteria or []) if pref else frozenset(),
+    )
     return Profile(
         company=company,
-        references=[
-            ReferenceRow(
-                id=str(r.id),
-                title=r.title,
-                buyer_name=r.buyer_name,
-                awarded_on=r.awarded_on.isoformat() if r.awarded_on else None,
-                source_url=r.source_url,
-                descriptors=list(r.descriptors or []),
-                cpv_codes=list(r.cpv_codes or []),
-                embedding=np.asarray(r.embedding, dtype=np.float32),
-            )
-            for r in refs
-        ],
-        reference_texts=[f"{r.title}. {r.description or ''}"[:DOC_CHARS] for r in refs],
+        references=anchors,
+        reference_texts=texts,
         reference_cpvs=[list(r.cpv_codes or []) for r in refs],
         skills=[{"label": s.label, "kind": s.kind, "source": s.source} for s in skills],
-        departments=(pref.departments if pref and pref.departments else company.departments) or [],
+        departments=zones or list(company.departments or []),
         min_days=pref.min_days_before_deadline if pref else 7,
+        sectors=list(company.sectors or []),
+        nationwide=pref.nationwide if pref else None,
+        constraints=constraints,
     )
 
 
@@ -140,11 +282,12 @@ def run_matching(
     now: datetime | None = None,
     top_n: int = 50,
     run: MatchRun | None = None,
+    embedder: Embedder | None = None,
 ) -> RunResult:
     """Exécute le matching. `run` permet de compléter une exécution déjà créée
     (statut `queued`, lancée en tâche de fond par l'API)."""
     now = now or datetime.now(UTC)
-    profile = load_profile(session, organization_id, company_id)
+    profile = load_profile(session, organization_id, company_id, embedder)
     centroid = np.mean([r.embedding for r in profile.references], axis=0)
     centroid = (centroid / np.linalg.norm(centroid)).tolist()
 
@@ -158,18 +301,41 @@ def run_matching(
             Tender.descriptors,
             Tender.cpv_codes,
             Tender.estimated_amount_eur,
+            Tender.contract_types,
             (1 - Tender.embedding.cosine_distance(centroid)).label("dense"),
         )
         .where(Tender.notice_type == "APPEL_OFFRE")
         .where(Tender.embedding.is_not(None))
         .where(or_(Tender.deadline_at.is_(None), Tender.deadline_at > now))
     ).all()
+    excluded: dict[str, int] = {}
+    kept = []
+    for cand in candidates:
+        reason = exclusion_reason(
+            profile.constraints,
+            departments=cand.departments or [],
+            descriptors=cand.descriptors or [],
+            amount_eur=cand.estimated_amount_eur,
+            contract_types=cand.contract_types or [],
+        )
+        if reason is None:
+            kept.append(cand)
+        else:
+            excluded[reason] = excluded.get(reason, 0) + 1
+    candidates = kept
 
     if run is None:
         run = MatchRun(organization_id=organization_id, company_id=company_id)
         session.add(run)
     run.method, run.model_id, run.status = METHOD, MODEL_ID, "running"
-    run.params = {"rrf_k": RRF_K, "top_n": top_n, "now": now.isoformat()}
+    run.params = {
+        "rrf_k": RRF_K,
+        "top_n": top_n,
+        "now": now.isoformat(),
+        "anchors": {k: sum(a.kind == k for a in profile.references) for k in _ANCHOR_KINDS},
+        "excluded": excluded,
+    }
+    run.profile_version = profile.company.profile_version
     run.candidate_count = len(candidates)
     session.flush()
     if not candidates:
@@ -182,7 +348,9 @@ def run_matching(
     dense = [float(c.dense) for c in candidates]
     lexical_rank = [ids[i] for i in np.argsort(-np.asarray(lexical), kind="stable")]
     dense_rank = [ids[i] for i in np.argsort(-np.asarray(dense), kind="stable")]
-    sector = sector_scores([c.cpv_codes or [] for c in candidates], profile.reference_cpvs)
+    cpv_sector = sector_scores([c.cpv_codes or [] for c in candidates], profile.reference_cpvs)
+    declared_sector = descriptor_scores([c.descriptors or [] for c in candidates], profile.sectors)
+    sector = [max(a, b) for a, b in zip(cpv_sector, declared_sector, strict=True)]
     sector_rank = [ids[i] for i in np.argsort(-np.asarray(sector), kind="stable")]
     skills = relative_scores(rrf([lexical_rank, dense_rank, sector_rank], k=RRF_K))
 
@@ -190,7 +358,9 @@ def run_matching(
     for i, cand in enumerate(candidates):
         score = match_score(
             skills[ids[i]],
-            geography_score(cand.departments or [], profile.departments),
+            geography_score(
+                cand.departments or [], profile.departments, nationwide=profile.nationwide
+            ),
             deadline_score(cand.deadline_at, now, min_days=profile.min_days),
         )
         scored.append((score, i))

@@ -127,14 +127,12 @@ def kafka_message_count(topic_name: str) -> int:
 
 
 def test_real_notice_goes_from_collection_to_an_explained_recommendation(isolated_env):
-    from fastapi.testclient import TestClient
     from sqlalchemy import select
 
     from ai.embeddings.e5 import E5Embedder
     from ai.embeddings.indexer import index_chunks, index_references, index_tenders
     from ai.matching.engine import run_matching
     from ai.profiles.from_awards import build
-    from backend.app.main import create_app
     from ingestion.boamp.collector import BoampCollector
     from ingestion.common.publisher import KafkaPublisher
     from ingestion.common.state import CollectorState
@@ -191,9 +189,10 @@ def test_real_notice_goes_from_collection_to_an_explained_recommendation(isolate
         assert run.candidate_count == 1  # seul appel d'offres ouvert du scénario
 
     # 7. API : ce que le frontend affiche
-    os.environ["DEMO_ORGANIZATION_ID"] = str(org_id)
+    from backend.tests import support
+
     try:
-        client = TestClient(create_app())
+        client = support.client_for(org_id)
         page = client.get("/api/v1/recommendations").json()
         [item] = page["items"]
         assert item["tender"]["tender_uid"] == f"boamp:{call['idweb']}"
@@ -216,4 +215,4 @@ def test_real_notice_goes_from_collection_to_an_explained_recommendation(isolate
         # Aucune adresse e-mail (donnée personnelle) n'arrive jusqu'à l'API
         assert "@" not in json.dumps(detail, ensure_ascii=False)
     finally:
-        os.environ.pop("DEMO_ORGANIZATION_ID", None)
+        support.cleanup()

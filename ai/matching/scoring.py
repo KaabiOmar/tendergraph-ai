@@ -42,11 +42,18 @@ def normalize_department(code: str) -> str:
     return code.zfill(2) if code.isdigit() and len(code) == 1 else code
 
 
-def geography_score(tender_depts: Sequence[str], company_depts: Sequence[str]) -> float | None:
-    """1 même département, 0,6 même région, 0,3 ailleurs ; None si l'avis n'en indique pas."""
+def geography_score(
+    tender_depts: Sequence[str], company_depts: Sequence[str], *, nationwide: bool | None = None
+) -> float | None:
+    """1 même département, 0,6 même région, 0,3 ailleurs ; None si l'avis n'en indique pas.
+
+    `nationwide` : l'entreprise a déclaré intervenir partout en France (1 pour tout avis
+    localisé)."""
     tender = {normalize_department(d) for d in tender_depts if d}
     if not tender:
         return None
+    if nationwide:
+        return 1.0
     company = {normalize_department(d) for d in company_depts if d}
     if not company:
         return None

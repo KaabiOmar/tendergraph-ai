@@ -38,11 +38,35 @@ Source : `backend/app/routes.py` ; types du frontend générés depuis l'OpenAPI
 | PATCH | `/opportunities/{id}` | `Opportunity` (statut du pipeline, notes) |
 | GET | `/tenders/{id}` | `TenderDetail` |
 
-Simplifications du prototype : pas d'authentification ; l'organisation courante
-est `DEMO_ORGANIZATION_ID` ou l'unique organisation en base (`backend/app/deps.py`).
-Les dépôts filtrent déjà par organisation : l'isolation est testée
-(`backend/tests/test_api_integration.py`). `/dashboard`, `/companies/me` et
-`/matches/{job_id}` complètent le contrat cible ci-dessous.
+### Comptes et onboarding (implémentés)
+
+| Méthode | Route | Réponse |
+|---|---|---|
+| POST | `/auth/signup` | `201` + `Me` ; crée l'utilisateur, l'organisation (rôle `owner`), une entreprise vide et la session |
+| POST | `/auth/login` | `Me` ; `401` identifiants invalides, `429` après 5 échecs en 15 min |
+| POST | `/auth/logout` | `204` ; session révoquée en base |
+| GET | `/auth/me` | `Me` : utilisateur, organisation, rôle, état de l'onboarding |
+| GET | `/companies/{id}/onboarding` | `OnboardingState` : les 10 étapes, provenance par champ, complétude |
+| PATCH | `/companies/{id}/onboarding` | `{patch: {step, data}, current_step}` : remplace une étape (sauvegarde automatique idempotente) ; sans `patch`, ne fait que mémoriser l'étape |
+| POST | `/companies/{id}/onboarding/complete` | `CompleteResult` : nouvelle version du profil si quelque chose a changé ; matching relancé seulement si une donnée lue par le moteur a changé ; `422` si le minimum manque |
+| GET | `/companies/{id}/profile-completeness` | `Completeness` (pourcentage, minimum manquant, impact de chaque section) |
+| GET | `/companies/{id}/profile-versions` | Historique des versions |
+| GET | `/sirene/{siren}` | `SireneSuggestion` : champs publics proposés, rien n'est écrit |
+| POST | `/companies/{id}/sirene/apply` | Applique les seuls champs confirmés, relus côté serveur ; provenance `sirene` |
+| GET | `/companies/{id}/award-candidates?name=` | Avis d'attribution BOAMP qui citent ce nom parmi les titulaires |
+| POST | `/companies/{id}/award-imports` | Importe les avis choisis comme références `boamp_award` ; compétences déduites recalculées |
+| DELETE | `/companies/{id}/references/{ref_id}` | `204` |
+| POST | `/companies/{id}/documents` | `201` + `DocumentOut` (multipart, 10 Mo, type lu dans les octets) ; `409` doublon |
+| GET | `/companies/{id}/documents/{doc_id}/content` | Le fichier, `Cache-Control: private, no-store` |
+| DELETE | `/companies/{id}/documents/{doc_id}` | `204` |
+| GET | `/taxonomy/descriptors` | Descripteurs BOAMP présents dans les avis (vocabulaire des domaines) |
+
+Toutes les routes privées exigent le cookie de session `tg_session` (`401` sinon) ;
+l'organisation vient de la session, jamais de la requête. Une ressource d'une autre
+organisation répond `404`. Les écritures du profil exigent le rôle `owner` ou
+`admin` (`403` pour `member`). Une requête non sûre dont l'en-tête `Origin` n'est
+pas autorisé est refusée (`403`). Isolation, rôles, limitation et versions sont
+testés dans `backend/tests/test_onboarding_integration.py`.
 
 ## Endpoints (contrat cible)
 

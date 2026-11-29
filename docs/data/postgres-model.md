@@ -2,9 +2,8 @@
 
 Source de vérité : `storage/database/models.py` ; migrations Alembic dans
 `storage/database/migrations/` (`make db-migrate`). Ce document couvre le
-sous-ensemble implémenté pour le prototype Discovery ; les tables du Bid
-Assistant (`applications`, `generation_jobs`, ...) et l'authentification
-(`users`, `organization_members`) viendront avec leurs composants.
+sous-ensemble implémenté (Discovery, comptes, onboarding) ; les tables du Bid
+Assistant (`applications`, `generation_jobs`, ...) viendront avec leur composant.
 
 ## Tables publiques (avis officiels, partagés)
 
@@ -31,6 +30,30 @@ par la migration.
 | `recommendations` | Résultat classé : `MatchScore` décomposé + explication (JSON) |
 | `saved_opportunities` | Pipeline commercial (statut, notes) |
 | `feedback` | Retour utilisateur sur une recommandation |
+| `company_services` | Prestations déclarées (livrables, technologies, mots-clés) + embedding en mode requête : ancres du matching |
+| `company_locations` | Siège, agences, zones d'intervention (département, rayon) ; `source` `declared` ou `sirene` |
+| `company_certifications` | Certifications, dates d'obtention et d'expiration, document justificatif |
+| `company_documents` | Documents privés : métadonnées et empreinte SHA-256 ; le fichier est dans le stockage privé (ADR-0006), jamais dans le Data Lake |
+| `profile_versions` | Instantané JSON du profil à chaque validation, empreinte complète et empreinte des seules données lues par le moteur |
+
+`companies` porte aussi l'identité (SIRET, NAF, taille, site, langues), les
+domaines (descripteurs BOAMP), la capacité, `provenance` (champ -> source,
+validation, date), l'étape d'onboarding et la version courante du profil.
+`company_preferences` distingue exclusions, critères stricts (`strict_criteria`)
+et préférences souples. Un champ inconnu reste `NULL`, jamais 0.
+`company_references.origin` vaut `boamp_award` (avis officiel, validé) ou
+`declared` (saisi par l'entreprise, non vérifié). `match_runs.profile_version`
+relie chaque exécution à la version du profil utilisée.
+
+## Comptes (privé)
+
+| Table | Rôle |
+|---|---|
+| `users` | Adresse (unique, minuscules), empreinte Argon2id du mot de passe |
+| `organization_members` | Rôle de l'utilisateur dans l'organisation (`owner`, `admin`, `member`) |
+| `user_sessions` | Empreinte SHA-256 du jeton, organisation active, expiration, révocation |
+| `login_attempts` | Échecs de connexion (limitation par adresse) |
+| `audit_logs` | Journal des actions (connexion, profil, documents) |
 
 Toutes les tables ont des identifiants UUID et des dates `created_at` /
 `updated_at` (sauf les journaux immuables : versions, passages, recommandations,
@@ -38,6 +61,5 @@ retours).
 
 ## Simplifications du prototype
 
-- Une seule organisation configurée (pas d'authentification) : voir l'API.
 - Le profil de démonstration est déduit des marchés publics remportés par une
   entreprise réelle (`ai/profiles/from_awards.py`), présenté comme tel.

@@ -1,5 +1,6 @@
 """API contre la vraie base (docker compose) : isolation entre organisations, pipeline,
 retours, matching. Nécessite les données du prototype (`make db-load demo-profile index`).
+Chaque client est authentifié par une vraie session (`backend/tests/support.py`).
 
     uv run --env-file .env pytest -m integration backend/tests
 """
@@ -10,10 +11,9 @@ import os
 import uuid
 
 import pytest
-from fastapi.testclient import TestClient
 from sqlalchemy import delete, select
 
-from backend.app.main import create_app
+from backend.tests import support
 from storage.database.models import Company, Organization, SavedOpportunity, Tender
 from storage.database.session import session_scope
 
@@ -46,9 +46,14 @@ def other_org():
         session.execute(delete(Organization).where(Organization.id == org_id))
 
 
-def client_for(org_id: uuid.UUID, monkeypatch) -> TestClient:
-    monkeypatch.setenv("DEMO_ORGANIZATION_ID", str(org_id))
-    return TestClient(create_app())
+@pytest.fixture(autouse=True)
+def _cleanup_users():
+    yield
+    support.cleanup()
+
+
+def client_for(org_id: uuid.UUID, monkeypatch=None):
+    return support.client_for(org_id)
 
 
 def test_recommendations_and_detail_for_the_demo_org(demo_org, monkeypatch):

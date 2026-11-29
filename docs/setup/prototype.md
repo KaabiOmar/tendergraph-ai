@@ -8,7 +8,7 @@ Tout tourne en local. Aucune ressource AWS n'est utilisée.
 Node ≥ 20 (frontend). Puis :
 
 ```bash
-cp .env.example .env          # changer POSTGRES_PASSWORD et HTTP_USER_AGENT (contact réel)
+cp .env.example .env          # changer POSTGRES_PASSWORD, DEMO_USER_PASSWORD et HTTP_USER_AGENT
 make setup && make up && make ps
 ```
 
@@ -21,7 +21,7 @@ make setup && make up && make ps
 | 3 | `uv run --env-file .env python -m ingestion.boamp.cli query --where "nature='ATTRIBUTION' and search(titulaire, 'ADIMEO')"` | Attributions de l'entreprise de démonstration | 38 avis, 1 s |
 | 4 | `make spark-batch` | `bronze/` -> `silver/tenders` | 9 698 versions, 16 s |
 | 5 | `make db-migrate db-load` | Schéma + avis dans PostgreSQL | 9 698 avis, 5 s |
-| 6 | `make demo-profile` | Profil ADIMEO depuis ses marchés remportés | 38 références |
+| 6 | `make demo-profile` | Profil ADIMEO depuis ses marchés remportés + compte `DEMO_USER_EMAIL` | 38 références |
 | 7 | `make index` | Embeddings e5-small (avis, passages, références) | 9 698 / 36 172 / 38, 148 s |
 | 8 | `make match` | Recommandations | 5 888 candidats, 0,4 s |
 
@@ -34,6 +34,13 @@ utile après une collecte incrémentale, sans effet si le batch a déjà tout é
 make api                         # http://localhost:8000/docs
 cd frontend && npm install && npm run dev   # http://localhost:3000
 ```
+
+Se connecter avec `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` (profil ADIMEO), ou
+créer un compte sur `/inscription` : le wizard d'onboarding (10 étapes, sauvegarde
+automatique) demande au minimum une prestation ou un domaine et une zone
+d'intervention ; la validation lance le matching sur ce profil. Le navigateur
+appelle l'API sur la même origine (`/api/v1`, relayé par Next.js vers
+`API_INTERNAL_URL`, par défaut `http://localhost:8000`).
 
 ## Garder les données à jour
 
@@ -54,8 +61,10 @@ make front-check                 # lint + types + build du frontend
 
 ## Ce qui est simplifié (prototype)
 
-- Une organisation, sans authentification (`DEMO_ORGANIZATION_ID` ou unique organisation).
-- Profil déduit de marchés publics remportés, non déclaré par l'entreprise (ADR-0014).
+- Comptes gérés par l'API (ADR-0010) : pas encore d'invitation de membres, de
+  réinitialisation de mot de passe ni de vérification d'adresse e-mail.
+- Le profil de démonstration est déduit de marchés publics remportés (ADR-0014) ;
+  un nouveau compte remplit le sien dans le wizard d'onboarding.
 - Matching sans entraînement (ADR-0013) ; l'évaluation présentée est
   préliminaire (étiquette faible). L'entraînement (DECP, bi-encoder affiné,
   learning-to-rank, MLflow) est l'étape suivante.

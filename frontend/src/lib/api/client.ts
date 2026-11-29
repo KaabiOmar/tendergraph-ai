@@ -16,11 +16,19 @@ export type OpportunityStatus = Opportunity["status"];
 export type FeedbackValue = Schemas["FeedbackRequest"]["value"];
 export type TenderSummary = Schemas["TenderSummary"];
 
-export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/+$/, "") || "http://localhost:8000";
+export type Me = Schemas["Me"];
+export type OnboardingState = Schemas["OnboardingState"];
+export type Completeness = Schemas["Completeness"];
+export type SireneSuggestion = Schemas["SireneSuggestion"];
+export type AwardCandidate = Schemas["AwardCandidate"];
+export type Descriptor = Schemas["Descriptor"];
 
-/** Client typé, utilisable côté serveur (Server Components) comme côté navigateur. */
-export const api = createClient<paths>({ baseUrl: API_BASE_URL });
+/**
+ * Client du navigateur : même origine, Next.js relaie `/api/v1/*` vers FastAPI
+ * (`next.config.ts`). Les Server Components utilisent `serverApi()` (`./server`),
+ * qui transmet le cookie de session.
+ */
+export const api = createClient<paths>({ baseUrl: "", credentials: "same-origin" });
 
 /**
  * Erreur renvoyée par l'API au format `application/problem+json`
@@ -66,7 +74,7 @@ export function toProblem(error: unknown, response?: Response): Problem {
     return {
       title: "API injoignable",
       status,
-      detail: `${error.message} (${API_BASE_URL})`,
+      detail: error.message,
       request_id: requestId,
     };
   }

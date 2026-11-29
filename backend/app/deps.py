@@ -1,24 +1,21 @@
-"""Dépendances : session de base et organisation courante.
+"""Dépendances FastAPI : session de base, utilisateur connecté, organisation courante.
 
-Simplification du prototype (documentée) : pas d'authentification. L'organisation
-courante est `DEMO_ORGANIZATION_ID` si défini, sinon l'unique organisation en
-base. Avec l'authentification, elle sera déduite de la session utilisateur,
-sans changer les routes ni les dépôts.
+L'organisation est toujours celle de la session de l'utilisateur (cookie
+`tg_session`), jamais un paramètre de la requête.
 """
 
 from __future__ import annotations
 
-import os
 import uuid
 from collections.abc import Iterator
 
-from fastapi import Depends, HTTPException
-from sqlalchemy import func, select
+from fastapi import Depends, HTTPException, Request
 from sqlalchemy.orm import Session
 
-from storage.database.models import Organization
+from backend.app.auth import SESSION_COOKIE, AuthContext, resolve_session
 from storage.database.session import session_factory
 from storage.repositories.discovery import DiscoveryRepository
+from storage.repositories.profile import ProfileRepository
 
 
 def get_session() -> Iterator[Session]:
@@ -33,17 +30,21 @@ def get_session() -> Iterator[Session]:
         session.close()
 
 
-def current_organization_id(session: Session = Depends(get_session)) -> uuid.UUID:
-    configured = os.getenv("DEMO_ORGANIZATION_ID")
-    if configured:
-        return uuid.UUID(configured)
-    count = session.scalar(select(func.count()).select_from(Organization)) or 0
-    if count != 1:
-        raise HTTPException(
-            status_code=409,
-            detail=f"{count} organisations en base : définir DEMO_ORGANIZATION_ID",
-        )
-    return session.scalar(select(Organization.id))  # type: ignore[return-value]
+def current_auth(request: Request, session: Session = Depends(get_session)) -> AuthContext:
+    ctx = resolve_session(session, request.cookies.get(SESSION_COOKIE))
+    if ctx is None:
+        raise HTTPException(status_code=401, detail="authentification requise")
+    return ctx
+
+
+def writer_auth(auth: AuthContext = Depends(current_auth)) -> AuthContext:
+    if not auth.can_write:
+        raise HTTPException(status_code=403, detail="rôle insuffisant pour modifier le profil")
+    return auth
+
+
+def current_organization_id(auth: AuthContext = Depends(current_auth)) -> uuid.UUID:
+    return auth.organization_id
 
 
 def get_repository(
@@ -51,3 +52,10 @@ def get_repository(
     organization_id: uuid.UUID = Depends(current_organization_id),
 ) -> DiscoveryRepository:
     return DiscoveryRepository(session, organization_id)
+
+
+def get_profile_repository(
+    session: Session = Depends(get_session),
+    organization_id: uuid.UUID = Depends(current_organization_id),
+) -> ProfileRepository:
+    return ProfileRepository(session, organization_id)

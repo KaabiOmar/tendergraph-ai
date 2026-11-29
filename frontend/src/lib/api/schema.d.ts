@@ -4,6 +4,74 @@
  */
 
 export interface paths {
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Login */
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Logout */
+        post: operations["logout_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Me */
+        get: operations["me_api_v1_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/signup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Signup */
+        post: operations["signup_api_v1_auth_signup_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/companies/me": {
         parameters: {
             query?: never;
@@ -15,6 +83,201 @@ export interface paths {
         get: operations["my_company_api_v1_companies_me_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{company_id}/award-candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Award Candidates */
+        get: operations["award_candidates_api_v1_companies__company_id__award_candidates_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{company_id}/award-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Awards */
+        post: operations["import_awards_api_v1_companies__company_id__award_imports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{company_id}/documents": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upload Document */
+        post: operations["upload_document_api_v1_companies__company_id__documents_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{company_id}/documents/{document_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Document */
+        delete: operations["delete_document_api_v1_companies__company_id__documents__document_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{company_id}/documents/{document_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Document */
+        get: operations["download_document_api_v1_companies__company_id__documents__document_id__content_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{company_id}/onboarding": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Onboarding */
+        get: operations["get_onboarding_api_v1_companies__company_id__onboarding_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Patch Onboarding */
+        patch: operations["patch_onboarding_api_v1_companies__company_id__onboarding_patch"];
+        trace?: never;
+    };
+    "/api/v1/companies/{company_id}/onboarding/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Complete Onboarding
+         * @description Valide le profil : nouvelle version si quelque chose a changé, et relance du
+         *     matching si une donnée lue par le moteur a changé.
+         */
+        post: operations["complete_onboarding_api_v1_companies__company_id__onboarding_complete_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{company_id}/profile-completeness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Profile Completeness */
+        get: operations["profile_completeness_api_v1_companies__company_id__profile_completeness_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{company_id}/profile-versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Profile Versions */
+        get: operations["profile_versions_api_v1_companies__company_id__profile_versions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{company_id}/references/{reference_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Reference */
+        delete: operations["delete_reference_api_v1_companies__company_id__references__reference_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/companies/{company_id}/sirene/apply": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sirene Apply
+         * @description Applique les champs confirmés par l'utilisateur, relus côté serveur dans SIRENE.
+         */
+        post: operations["sirene_apply_api_v1_companies__company_id__sirene_apply_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -191,6 +454,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sirene/{siren}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sirene Lookup */
+        get: operations["sirene_lookup_api_v1_sirene__siren__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/taxonomy/descriptors": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Descriptors
+         * @description Descripteurs BOAMP réellement présents dans les avis collectés (vocabulaire des domaines).
+         */
+        get: operations["descriptors_api_v1_taxonomy_descriptors_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenders/{tender_id}": {
         parameters: {
             query?: never;
@@ -220,6 +520,76 @@ export interface components {
             with_amount: number;
             /** Without Amount */
             without_amount: number;
+        };
+        /**
+         * AwardCandidate
+         * @description Avis d'attribution BOAMP où l'entreprise apparaît comme titulaire.
+         */
+        AwardCandidate: {
+            /** Already Imported */
+            already_imported: boolean;
+            /** Awarded On */
+            awarded_on: string | null;
+            /** Awardee Mentions */
+            awardee_mentions: string[];
+            /** Buyer Name */
+            buyer_name: string | null;
+            /** Departments */
+            departments: string[];
+            /** Idweb */
+            idweb: string;
+            /** Official Url */
+            official_url: string | null;
+            /** Title */
+            title: string;
+        };
+        /** AwardImport */
+        AwardImport: {
+            /** Idweb */
+            idweb: string[];
+            /** Name */
+            name: string;
+        };
+        /** AwardImportResult */
+        AwardImportResult: {
+            /** Imported */
+            imported: number;
+            /** Skipped */
+            skipped: number;
+        };
+        /** Body_upload_document_api_v1_companies__company_id__documents_post */
+        Body_upload_document_api_v1_companies__company_id__documents_post: {
+            /** Expires On */
+            expires_on?: string | null;
+            /** File */
+            file: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "kbis" | "attestation_fiscale" | "attestation_sociale" | "assurance" | "certification" | "cv" | "presentation" | "other";
+            /** Title */
+            title?: string | null;
+        };
+        /** CapacityPatch */
+        CapacityPatch: {
+            data: components["schemas"]["CapacityStep"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            step: "capacity";
+        };
+        /** CapacityStep */
+        CapacityStep: {
+            /** Available From */
+            available_from?: string | null;
+            /** Bid Capacity Per Month */
+            bid_capacity_per_month?: number | null;
+            /** Headcount */
+            headcount?: number | null;
+            /** Technical Means */
+            technical_means?: string | null;
         };
         /** CitedPassage */
         CitedPassage: {
@@ -269,12 +639,30 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** Intervention Departments */
+            intervention_departments: string[];
             /** Name */
             name: string;
+            /** Nationwide */
+            nationwide: boolean | null;
+            /** Onboarding Completed */
+            onboarding_completed: boolean;
             /** Profile Source */
             profile_source: string;
+            /** Profile Version */
+            profile_version: number;
             /** References */
             references: components["schemas"]["CompanyReferenceOut"][];
+            /**
+             * Sectors
+             * @description Domaines déclarés
+             */
+            sectors: string[];
+            /**
+             * Services
+             * @description Prestations déclarées
+             */
+            services: string[];
             /** Siren */
             siren: string | null;
             /** Skills */
@@ -297,6 +685,29 @@ export interface components {
             source_url: string | null;
             /** Title */
             title: string;
+        };
+        /** CompleteResult */
+        CompleteResult: {
+            /**
+             * Match Job Id
+             * @description Exécution du matching lancée si une donnée utilisée par le moteur a changé
+             */
+            match_job_id: string | null;
+            /** New Version */
+            new_version: boolean;
+            /** Profile Version */
+            profile_version: number;
+        };
+        /** Completeness */
+        Completeness: {
+            /** Can Complete */
+            can_complete: boolean;
+            /** Missing For Completion */
+            missing_for_completion: string[];
+            /** Percent */
+            percent: number;
+            /** Sections */
+            sections: components["schemas"]["SectionCompleteness"][];
         };
         /** DashboardOut */
         DashboardOut: {
@@ -333,6 +744,78 @@ export interface components {
             /** Tenders */
             tenders: number;
         };
+        /** Descriptor */
+        Descriptor: {
+            /** Label */
+            label: string;
+            /** Tenders */
+            tenders: number;
+        };
+        /** DocumentOut */
+        DocumentOut: {
+            /** Confidentiality */
+            confidentiality: string;
+            /** Content Type */
+            content_type: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Expired
+             * @default false
+             */
+            expired: boolean;
+            /** Expires On */
+            expires_on: string | null;
+            /** Filename */
+            filename: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Sha256 */
+            sha256: string;
+            /** Size Bytes */
+            size_bytes: number;
+            /** Title */
+            title: string | null;
+            /** Validated */
+            validated: boolean;
+        };
+        /** DocumentsPatch */
+        DocumentsPatch: {
+            data?: components["schemas"]["EmptyStep"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            step: "documents";
+        };
+        /** DomainsPatch */
+        DomainsPatch: {
+            data: components["schemas"]["DomainsStep"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            step: "domains";
+        };
+        /** DomainsStep */
+        DomainsStep: {
+            /** Contract Types */
+            contract_types?: ("SERVICES" | "TRAVAUX" | "FOURNITURES")[];
+            /** Sectors */
+            sectors?: string[];
+            /** Sub Sectors */
+            sub_sectors?: string[];
+        };
+        /** EmptyStep */
+        EmptyStep: Record<string, never>;
         /** Explanation */
         Explanation: {
             /** Common Terms */
@@ -385,6 +868,26 @@ export interface components {
              */
             value: "relevant" | "not_relevant";
         };
+        /** FieldProvenance */
+        FieldProvenance: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "declared" | "sirene" | "boamp_award";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Validated */
+            validated: boolean;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /** Health */
         Health: {
             /** Database */
@@ -396,6 +899,105 @@ export interface components {
             status: "ok" | "degraded";
             /** Tenders */
             tenders: number | null;
+        };
+        /** IdentityPatch */
+        IdentityPatch: {
+            data: components["schemas"]["IdentityStep"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            step: "identity";
+        };
+        /** IdentityStep */
+        IdentityStep: {
+            /** Description */
+            description?: string | null;
+            /** Languages */
+            languages?: string[];
+            /** Legal Form */
+            legal_form?: string | null;
+            /** Naf Code */
+            naf_code?: string | null;
+            /** Name */
+            name: string;
+            /** Siren */
+            siren?: string | null;
+            /** Siret */
+            siret?: string | null;
+            /** Size Band */
+            size_band?: ("micro" | "pme" | "eti" | "ge") | null;
+            /** Website */
+            website?: string | null;
+        };
+        /** LocationIn */
+        LocationIn: {
+            /** City */
+            city?: string | null;
+            /** Department */
+            department?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "headquarters" | "agency" | "intervention_zone";
+            /** Label */
+            label?: string | null;
+            /** Postal Code */
+            postal_code?: string | null;
+            /** Radius Km */
+            radius_km?: number | null;
+        };
+        /** LocationOut */
+        LocationOut: {
+            /** City */
+            city: string | null;
+            /** Department */
+            department: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string | null;
+            /** Postal Code */
+            postal_code: string | null;
+            /** Radius Km */
+            radius_km: number | null;
+            /** Source */
+            source: string;
+            /** Validated */
+            validated: boolean;
+        };
+        /** LocationsPatch */
+        LocationsPatch: {
+            data: components["schemas"]["LocationsStep"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            step: "locations";
+        };
+        /** LocationsStep */
+        LocationsStep: {
+            /** Locations */
+            locations?: components["schemas"]["LocationIn"][];
+            /** Nationwide */
+            nationwide?: boolean | null;
+            /** Remote Ok */
+            remote_ok?: boolean | null;
+            /** Travel Ok */
+            travel_ok?: boolean | null;
+        };
+        /** LoginRequest */
+        LoginRequest: {
+            /** Email */
+            email: string;
+            /** Password */
+            password: string;
         };
         /** MatchJob */
         MatchJob: {
@@ -456,6 +1058,82 @@ export interface components {
             /** Skills */
             skills: number;
         };
+        /** Me */
+        Me: {
+            /** Company Id */
+            company_id: string | null;
+            /** Display Name */
+            display_name: string | null;
+            /** Email */
+            email: string;
+            /** Onboarding Completed */
+            onboarding_completed: boolean;
+            /** Onboarding Step */
+            onboarding_step: string | null;
+            /**
+             * Organization Id
+             * Format: uuid
+             */
+            organization_id: string;
+            /** Organization Name */
+            organization_name: string;
+            /** Role */
+            role: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+        };
+        /** OnboardingPatchBody */
+        OnboardingPatchBody: {
+            /** Current Step */
+            current_step?: ("identity" | "domains" | "services" | "skills" | "locations" | "capacity" | "preferences" | "references" | "documents" | "review") | null;
+            /** Patch */
+            patch?: (components["schemas"]["IdentityPatch"] | components["schemas"]["DomainsPatch"] | components["schemas"]["ServicesPatch"] | components["schemas"]["SkillsPatch"] | components["schemas"]["LocationsPatch"] | components["schemas"]["CapacityPatch"] | components["schemas"]["PreferencesPatch"] | components["schemas"]["ReferencesPatch"] | components["schemas"]["DocumentsPatch"] | components["schemas"]["ReviewPatch"]) | null;
+        };
+        /** OnboardingState */
+        OnboardingState: {
+            capacity: components["schemas"]["CapacityStep"];
+            /**
+             * Company Id
+             * Format: uuid
+             */
+            company_id: string;
+            /** Completed At */
+            completed_at: string | null;
+            completeness: components["schemas"]["Completeness"];
+            /**
+             * Current Step
+             * @enum {string}
+             */
+            current_step: "identity" | "domains" | "services" | "skills" | "locations" | "capacity" | "preferences" | "references" | "documents" | "review";
+            /** Documents */
+            documents: components["schemas"]["DocumentOut"][];
+            domains: components["schemas"]["DomainsStep"];
+            identity: components["schemas"]["IdentityStep"];
+            /** Locations */
+            locations: components["schemas"]["LocationOut"][];
+            /** Nationwide */
+            nationwide: boolean | null;
+            preferences: components["schemas"]["PreferencesOut"];
+            /** Profile Version */
+            profile_version: number;
+            /** Provenance */
+            provenance: {
+                [key: string]: components["schemas"]["FieldProvenance"];
+            };
+            /** References */
+            references: components["schemas"]["ReferenceOut"][];
+            /** Remote Ok */
+            remote_ok: boolean | null;
+            /** Services */
+            services: components["schemas"]["ServiceOut"][];
+            /** Skills */
+            skills: components["schemas"]["SkillOut"][];
+            /** Travel Ok */
+            travel_ok: boolean | null;
+        };
         /** Opportunity */
         Opportunity: {
             /**
@@ -496,6 +1174,57 @@ export interface components {
             /** Status */
             status?: ("new" | "to_analyze" | "relevant" | "preparing" | "ready" | "submitted" | "won" | "lost" | "dismissed") | null;
         };
+        /** PreferencesOut */
+        PreferencesOut: {
+            /** Constraints */
+            constraints?: string | null;
+            /** Contract Types */
+            contract_types?: string[];
+            /** Excluded Departments */
+            excluded_departments?: string[];
+            /** Excluded Sectors */
+            excluded_sectors?: string[];
+            /** Max Amount Eur */
+            max_amount_eur?: number | null;
+            /** Min Amount Eur */
+            min_amount_eur?: number | null;
+            /**
+             * Min Days Before Deadline
+             * @default 7
+             */
+            min_days_before_deadline: number;
+            /** Strict Criteria */
+            strict_criteria?: ("intervention_zone" | "max_amount" | "min_amount" | "contract_types")[];
+        };
+        /** PreferencesPatch */
+        PreferencesPatch: {
+            data: components["schemas"]["PreferencesStep"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            step: "preferences";
+        };
+        /** PreferencesStep */
+        PreferencesStep: {
+            /** Constraints */
+            constraints?: string | null;
+            /** Excluded Departments */
+            excluded_departments?: string[];
+            /** Excluded Sectors */
+            excluded_sectors?: string[];
+            /** Max Amount Eur */
+            max_amount_eur?: number | null;
+            /** Min Amount Eur */
+            min_amount_eur?: number | null;
+            /**
+             * Min Days Before Deadline
+             * @default 7
+             */
+            min_days_before_deadline: number;
+            /** Strict Criteria */
+            strict_criteria?: ("intervention_zone" | "max_amount" | "min_amount" | "contract_types")[];
+        };
         /**
          * Problem
          * @description RFC 9457 (`application/problem+json`).
@@ -514,6 +1243,18 @@ export interface components {
              * @default about:blank
              */
             type: string;
+        };
+        /** ProfileVersionOut */
+        ProfileVersionOut: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Reason */
+            reason: string;
+            /** Version */
+            version: number;
         };
         /** RecommendationDetail */
         RecommendationDetail: {
@@ -563,6 +1304,19 @@ export interface components {
             next_cursor: string | null;
             run: components["schemas"]["MatchRunInfo"] | null;
         };
+        /** ReferenceIn */
+        ReferenceIn: {
+            /** Awarded On */
+            awarded_on?: string | null;
+            /** Buyer Name */
+            buyer_name?: string | null;
+            /** Departments */
+            departments?: string[];
+            /** Description */
+            description?: string | null;
+            /** Title */
+            title: string;
+        };
         /** ReferenceLink */
         ReferenceLink: {
             /** Awarded On */
@@ -571,10 +1325,67 @@ export interface components {
             buyer_name: string | null;
             /** Id */
             id: string;
+            /**
+             * Kind
+             * @description Ancre du profil rapprochée : marché remporté (BOAMP), référence déclarée, prestation déclarée, ou domaines/compétences déclarés
+             * @default reference
+             * @enum {string}
+             */
+            kind: "reference" | "declared_reference" | "service" | "declared_profile";
             /** Source Url */
             source_url: string | null;
             /** Title */
             title: string;
+        };
+        /** ReferenceOut */
+        ReferenceOut: {
+            /** Awarded On */
+            awarded_on: string | null;
+            /** Buyer Name */
+            buyer_name: string | null;
+            /** Departments */
+            departments: string[];
+            /** Description */
+            description: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Origin */
+            origin: string;
+            /** Source Url */
+            source_url: string | null;
+            /** Title */
+            title: string;
+            /** Validated */
+            validated: boolean;
+        };
+        /** ReferencesPatch */
+        ReferencesPatch: {
+            data: components["schemas"]["ReferencesStep"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            step: "references";
+        };
+        /**
+         * ReferencesStep
+         * @description Références déclarées. Les références issues d'avis BOAMP s'importent à part.
+         */
+        ReferencesStep: {
+            /** Declared */
+            declared?: components["schemas"]["ReferenceIn"][];
+        };
+        /** ReviewPatch */
+        ReviewPatch: {
+            data?: components["schemas"]["EmptyStep"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            step: "review";
         };
         /** SaveRequest */
         SaveRequest: {
@@ -586,6 +1397,74 @@ export interface components {
              * @enum {string}
              */
             status: "new" | "to_analyze" | "relevant" | "preparing" | "ready" | "submitted" | "won" | "lost" | "dismissed";
+        };
+        /** SectionCompleteness */
+        SectionCompleteness: {
+            /** Filled */
+            filled: number;
+            /**
+             * Impact
+             * @description Effet de cette section sur les recommandations
+             */
+            impact: string;
+            /** Required Missing */
+            required_missing: string[];
+            /**
+             * Step
+             * @enum {string}
+             */
+            step: "identity" | "domains" | "services" | "skills" | "locations" | "capacity" | "preferences" | "references" | "documents" | "review";
+            /** Total */
+            total: number;
+        };
+        /** ServiceIn */
+        ServiceIn: {
+            /** Deliverables */
+            deliverables?: string[];
+            /** Description */
+            description?: string | null;
+            /** Keywords */
+            keywords?: string[];
+            /** Name */
+            name: string;
+            /** Technologies */
+            technologies?: string[];
+        };
+        /** ServiceOut */
+        ServiceOut: {
+            /** Deliverables */
+            deliverables?: string[];
+            /** Description */
+            description?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Keywords */
+            keywords?: string[];
+            /** Name */
+            name: string;
+            /** Source */
+            source: string;
+            /** Technologies */
+            technologies?: string[];
+            /** Validated */
+            validated: boolean;
+        };
+        /** ServicesPatch */
+        ServicesPatch: {
+            data: components["schemas"]["ServicesStep"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            step: "services";
+        };
+        /** ServicesStep */
+        ServicesStep: {
+            /** Services */
+            services?: components["schemas"]["ServiceIn"][];
         };
         /** SharedSkill */
         SharedSkill: {
@@ -605,6 +1484,57 @@ export interface components {
             /** Dense Cosine */
             dense_cosine: number;
         };
+        /** SignupRequest */
+        SignupRequest: {
+            /** Display Name */
+            display_name?: string | null;
+            /** Email */
+            email: string;
+            /** Organization Name */
+            organization_name: string;
+            /** Password */
+            password: string;
+        };
+        /** SireneApply */
+        SireneApply: {
+            /** Fields */
+            fields: ("name" | "siret" | "legal_form" | "naf_code" | "size_band" | "headquarters")[];
+            /** Siren */
+            siren: string;
+        };
+        /**
+         * SireneSuggestion
+         * @description Champs publics proposés au préremplissage ; jamais appliqués sans confirmation.
+         */
+        SireneSuggestion: {
+            /** Active */
+            active: boolean;
+            /** Headquarters City */
+            headquarters_city: string | null;
+            /** Headquarters Department */
+            headquarters_department: string | null;
+            /** Headquarters Postal Code */
+            headquarters_postal_code: string | null;
+            /** Legal Form */
+            legal_form: string | null;
+            /** Naf Code */
+            naf_code: string | null;
+            /**
+             * Naf Note
+             * @default Le code NAF décrit l'activité déclarée à l'INSEE ; il ne prouve aucune compétence.
+             */
+            naf_note: string;
+            /** Name */
+            name: string | null;
+            /** Siren */
+            siren: string;
+            /** Siret */
+            siret: string | null;
+            /** Size Band */
+            size_band: ("micro" | "pme" | "eti" | "ge") | null;
+            /** Source Url */
+            source_url: string;
+        };
         /** Skill */
         Skill: {
             /** Kind */
@@ -617,6 +1547,49 @@ export interface components {
             source: string;
             /** Validated */
             validated: boolean;
+        };
+        /** SkillIn */
+        SkillIn: {
+            /** Label */
+            label: string;
+            /** Level */
+            level?: ("notions" | "confirmed" | "expert") | null;
+        };
+        /** SkillOut */
+        SkillOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Label */
+            label: string;
+            /** Level */
+            level: string | null;
+            /** Occurrences */
+            occurrences: number;
+            /** Source */
+            source: string;
+            /** Validated */
+            validated: boolean;
+        };
+        /** SkillsPatch */
+        SkillsPatch: {
+            data: components["schemas"]["SkillsStep"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            step: "skills";
+        };
+        /** SkillsStep */
+        SkillsStep: {
+            /** Declared */
+            declared?: components["schemas"]["SkillIn"][];
+            /** Validated Ids */
+            validated_ids?: string[];
         };
         /** TenderDetail */
         TenderDetail: {
@@ -696,6 +1669,19 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+        };
         /** VerifyItem */
         VerifyItem: {
             /** Detail */
@@ -717,6 +1703,290 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    me_api_v1_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
+    signup_api_v1_auth_signup_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignupRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     my_company_api_v1_companies_me_get: {
         parameters: {
             query?: never;
@@ -737,6 +2007,16 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -787,6 +2067,935 @@ export interface operations {
             };
         };
     };
+    award_candidates_api_v1_companies__company_id__award_candidates_get: {
+        parameters: {
+            query: {
+                name: string;
+            };
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwardCandidate"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_awards_api_v1_companies__company_id__award_imports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AwardImport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AwardImportResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_document_api_v1_companies__company_id__documents_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_document_api_v1_companies__company_id__documents_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_document_api_v1_companies__company_id__documents__document_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_document_api_v1_companies__company_id__documents__document_id__content_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_onboarding_api_v1_companies__company_id__onboarding_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingState"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_onboarding_api_v1_companies__company_id__onboarding_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OnboardingPatchBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingState"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    complete_onboarding_api_v1_companies__company_id__onboarding_complete_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CompleteResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_completeness_api_v1_companies__company_id__profile_completeness_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Completeness"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    profile_versions_api_v1_companies__company_id__profile_versions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileVersionOut"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_reference_api_v1_companies__company_id__references__reference_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+                reference_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sirene_apply_api_v1_companies__company_id__sirene_apply_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SireneApply"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OnboardingState"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     dashboard_api_v1_dashboard_get: {
         parameters: {
             query?: never;
@@ -807,6 +3016,16 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -889,6 +3108,16 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -951,6 +3180,16 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1029,6 +3268,16 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -1093,6 +3342,16 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1174,6 +3433,16 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -1242,6 +3511,16 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1335,6 +3614,16 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -1400,6 +3689,16 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -1480,6 +3779,16 @@ export interface operations {
                     "application/problem+json": unknown;
                 };
             };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
             /** @description Not Found */
             404: {
                 headers: {
@@ -1522,6 +3831,147 @@ export interface operations {
             };
         };
     };
+    sirene_lookup_api_v1_sirene__siren__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                siren: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SireneSuggestion"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    descriptors_api_v1_taxonomy_descriptors_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Descriptor"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+        };
+    };
     get_tender_api_v1_tenders__tender_id__get: {
         parameters: {
             query?: never;
@@ -1544,6 +3994,16 @@ export interface operations {
             };
             /** @description Bad Request */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -2,7 +2,8 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { RecommendationsExplorer } from "@/components/recommendations-explorer";
 import { PageHeader, ProblemPanel, Skeleton } from "@/components/ui";
-import { api, settle } from "@/lib/api/client";
+import { settle } from "@/lib/api/client";
+import { requireUser, serverApi } from "@/lib/api/server";
 import { formatDateTime } from "@/lib/format";
 
 export const metadata = { title: "Opportunités" };
@@ -22,6 +23,8 @@ export default function OpportunitiesPage() {
 
 async function Recommendations() {
   await connection();
+  await requireUser();
+  const api = await serverApi();
   const res = await settle(api.GET("/api/v1/recommendations", { params: { query: { limit: 20 } } }));
   if (!res.ok) return <ProblemPanel problem={res.problem} context="Recommandations indisponibles" />;
   const { items, next_cursor, run } = res.data;

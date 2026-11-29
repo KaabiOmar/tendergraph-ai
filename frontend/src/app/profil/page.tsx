@@ -1,7 +1,10 @@
+import Link from "next/link";
 import { connection } from "next/server";
+import { BTN_PRIMARY } from "@/components/actions";
 import { Suspense } from "react";
 import { Badge, Card, CardTitle, ExternalLink, Missing, PageHeader, ProblemPanel, Skeleton } from "@/components/ui";
-import { api, settle, type Schemas } from "@/lib/api/client";
+import { settle, type Schemas } from "@/lib/api/client";
+import { requireUser, serverApi } from "@/lib/api/server";
 import { formatDay } from "@/lib/format";
 import { skillKindLabel } from "@/lib/labels";
 
@@ -50,6 +53,8 @@ function SkillTable({ skills }: { skills: Schemas["Skill"][] }) {
 
 async function Profile() {
   await connection();
+  await requireUser();
+  const api = await serverApi();
   const res = await settle(api.GET("/api/v1/companies/me"));
   if (!res.ok) return <ProblemPanel problem={res.problem} context="Profil indisponible" />;
   const p = res.data;
@@ -59,10 +64,37 @@ async function Profile() {
 
   return (
     <div className="space-y-6">
-      <div role="note" className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
-        <p className="font-semibold">Provenance du profil</p>
-        <p className="mt-1">{p.profile_source}</p>
+      <div role="note" className="flex flex-wrap items-start justify-between gap-3 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+        <div>
+          <p className="font-semibold">Provenance du profil (version {p.profile_version})</p>
+          <p className="mt-1">{p.profile_source}</p>
+        </div>
+        <Link href="/onboarding" className={BTN_PRIMARY}>
+          Modifier mon profil
+        </Link>
       </div>
+
+      <Card>
+        <CardTitle>Profil déclaré</CardTitle>
+        <dl className="grid gap-3 text-sm sm:grid-cols-3">
+          <div>
+            <dt className="text-xs text-slate-500">Domaines</dt>
+            <dd className="mt-1 flex flex-wrap gap-1">{p.sectors.length ? p.sectors.map((x) => <Badge key={x}>{x}</Badge>) : <Missing />}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-slate-500">Prestations</dt>
+            <dd className="mt-1">{p.services.length ? <ul className="list-disc pl-4">{p.services.map((x) => <li key={x}>{x}</li>)}</ul> : <Missing />}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-slate-500">Zones d&apos;intervention</dt>
+            <dd className="mt-1 flex flex-wrap gap-1">
+              {p.nationwide ? <Badge tone="info">Partout en France</Badge> : null}
+              {p.intervention_departments.map((d) => <Badge key={d}>{d}</Badge>)}
+              {!p.nationwide && !p.intervention_departments.length ? <Missing /> : null}
+            </dd>
+          </div>
+        </dl>
+      </Card>
 
       <Card>
         <CardTitle>{p.name}</CardTitle>
