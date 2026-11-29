@@ -22,9 +22,12 @@ backend = [
     "fastapi>=0.115",
     "joblib>=1.4",
     "numpy>=2.0",
+    "openpyxl>=3.1",
     "pgvector>=0.3.6",
     "psycopg[binary]>=3.2",
     "pyarrow>=17",
+    "pypdf>=5.1",
+    "python-docx>=1.1",
     "python-multipart>=0.0.20",
     "scikit-learn>=1.5",
     "scipy>=1.13",
@@ -85,6 +88,11 @@ extend-immutable-calls = [
 "**/tests/**" = ["S101", "S105", "S106"]
 # Migrations générées par Alembic (autogenerate) : lignes longues acceptées
 "storage/database/migrations/versions/*" = ["E501"]
+# Table de motifs (une pièce par ligne, lisible) : lignes longues acceptées
+"bid_assistant/analysis/requirement_extractor.py" = ["E501", "RUF001"]
+# Textes de test avec la typographie réelle des DCE (apostrophes courbes)
+"tests/unit/test_bid_analysis.py" = ["S101", "E501", "RUF001"]
+"backend/tests/test_bid_integration.py" = ["S101", "S105", "S106", "E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "backend/tests"]

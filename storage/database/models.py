@@ -614,3 +614,109 @@ class RankingModelVersion(Base):
     active: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     activated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+# --- Bid Assistant (privé) ---------------------------------------------------------
+
+
+class Application(Timestamped, Base):
+    """Dossier de candidature à un appel d'offres (workflow `bid_assistant.schemas`)."""
+
+    __tablename__ = "applications"
+    __table_args__ = (UniqueConstraint("organization_id", "tender_id"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    company_id: Mapped[uuid.UUID] = _company_fk()
+    tender_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("tenders.id", ondelete="CASCADE")
+    )
+    status: Mapped[str] = mapped_column(String(30), default="created")
+    created_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    analyzed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    analysis_method: Mapped[str | None] = mapped_column(String(40))
+
+
+class ApplicationFile(Base):
+    """Fichier du DCE importé (original immuable dans le stockage privé)."""
+
+    __tablename__ = "application_files"
+    __table_args__ = (UniqueConstraint("application_id", "sha256"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("applications.id", ondelete="CASCADE"), index=True
+    )
+    filename: Mapped[str] = mapped_column(String(255))
+    archive_path: Mapped[str | None] = mapped_column(Text)  # chemin dans le ZIP d'origine
+    format: Mapped[str] = mapped_column(String(10))
+    content_type: Mapped[str] = mapped_column(String(120))
+    size_bytes: Mapped[int] = mapped_column(Integer)
+    sha256: Mapped[str] = mapped_column(String(64))
+    storage_key: Mapped[str] = mapped_column(Text)
+    readable: Mapped[bool] = mapped_column(Boolean, default=True)
+    issues: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
+    doc_type: Mapped[str] = mapped_column(String(30), default="autre")
+    doc_type_confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    doc_type_method: Mapped[str] = mapped_column(String(20), default="rules")
+    blocks_count: Mapped[int] = mapped_column(Integer, default=0)
+    uploaded_by: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class DocumentBlock(Base):
+    """Passage extrait d'un fichier du DCE, avec page et section (citations)."""
+
+    __tablename__ = "document_blocks"
+    __table_args__ = (UniqueConstraint("file_id", "position"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    file_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("application_files.id", ondelete="CASCADE"), index=True
+    )
+    position: Mapped[int] = mapped_column(Integer)
+    page: Mapped[int | None] = mapped_column(Integer)
+    section: Mapped[str | None] = mapped_column(Text)
+    is_table: Mapped[bool] = mapped_column(Boolean, default=False)
+    text: Mapped[str] = mapped_column(Text)
+
+
+class TenderRequirement(Timestamped, Base):
+    """Exigence d'un dossier (TenderRequirements) : extraite (à valider) ou saisie.
+
+    `kind` : piece | constraint | plan | criterion. Une extraction n'est fiable
+    qu'après validation humaine (`validated`). Une nouvelle analyse ne remplace
+    jamais une exigence validée ou modifiée à la main (`edited`)."""
+
+    __tablename__ = "tender_requirements"
+    __table_args__ = (UniqueConstraint("application_id", "code"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    application_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("applications.id", ondelete="CASCADE"), index=True
+    )
+    code: Mapped[str] = mapped_column(String(20))  # REQ-001
+    kind: Mapped[str] = mapped_column(String(20))
+    category: Mapped[str] = mapped_column(String(20))
+    description: Mapped[str] = mapped_column(Text)
+    mandatory: Mapped[bool] = mapped_column(Boolean, default=True)
+    expected_document: Mapped[str | None] = mapped_column(String(40))
+    expected_format: Mapped[str | None] = mapped_column(String(10))
+    data: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    source_file_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("application_files.id", ondelete="SET NULL")
+    )
+    source_name: Mapped[str | None] = mapped_column(String(255))
+    source_page: Mapped[int | None] = mapped_column(Integer)
+    source_section: Mapped[str | None] = mapped_column(Text)
+    excerpt: Mapped[str | None] = mapped_column(Text)
+    confidence: Mapped[float] = mapped_column(Float, default=0.0)
+    method: Mapped[str] = mapped_column(String(20), default="rules-v1")
+    status: Mapped[str] = mapped_column(String(30), default="identified")
+    validated: Mapped[bool] = mapped_column(Boolean, default=False)
+    edited: Mapped[bool] = mapped_column(Boolean, default=False)
+    rejected: Mapped[bool] = mapped_column(Boolean, default=False)
+    notes: Mapped[str | None] = mapped_column(Text)

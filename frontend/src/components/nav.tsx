@@ -10,6 +10,7 @@ const LINKS = [
   { href: "/", label: "Vue d'ensemble" },
   { href: "/opportunites", label: "Opportunités" },
   { href: "/pipeline", label: "Pipeline" },
+  { href: "/candidatures", label: "Candidatures" },
   { href: "/profil", label: "Profil entreprise" },
 ];
 

@@ -38,6 +38,19 @@ Source : `backend/app/routes.py` ; types du frontend générés depuis l'OpenAPI
 | PATCH | `/opportunities/{id}` | `Opportunity` (statut du pipeline, notes) |
 | GET | `/tenders/{id}` | `TenderDetail` |
 
+### Bid Assistant : analyse (implémentée)
+
+| Méthode | Route | Réponse |
+|---|---|---|
+| POST | `/applications` | `201` + dossier (un seul par appel d'offres et par organisation : `200` et le dossier existant sinon) ; l'opportunité passe « candidature en préparation » |
+| GET | `/applications` · `/applications/{id}` | Dossiers, statut du workflow, nombre de documents et d'exigences |
+| POST | `/applications/{id}/documents` | Import multipart (PDF, DOCX, XLSX, TXT, ZIP ; 100 Mo par fichier) : original conservé, texte extrait avec page et section, type de pièce proposé ; archives contrôlées (chemins, bombes de décompression, imbrication) ; doublons par empreinte |
+| PATCH | `/applications/{id}/documents/{file_id}` | Correction du type de pièce (méthode `human`) |
+| GET · DELETE | `/applications/{id}/documents/{file_id}/content` · `/{file_id}` | Original à l'octet près ; suppression |
+| POST | `/applications/{id}/analyze` | Extraction des exigences par règles ; garde ce qui a été validé, modifié ou saisi |
+| GET · POST · PATCH | `/applications/{id}/requirements` | Exigences (pièce, plan imposé, contrainte, critère) avec extrait source ; validation, correction, rejet, saisie |
+| GET | `/applications/{id}/compliance` · `.xlsx` | Matrice de conformité (statut proposé + justification, décision de l'utilisateur prioritaire) ; export Excel |
+
 ### Boucle de retour (implémentée, ADR-0016)
 
 | Méthode | Route | Réponse |

@@ -47,6 +47,15 @@ et préférences souples. Un champ inconnu reste `NULL`, jamais 0.
 `declared` (saisi par l'entreprise, non vérifié). `match_runs.profile_version`
 relie chaque exécution à la version du profil utilisée.
 
+## Bid Assistant (privé)
+
+| Table | Rôle |
+|---|---|
+| `applications` | Dossier de candidature : appel d'offres (unique par organisation), statut du workflow |
+| `application_files` | Fichier du DCE : nom, chemin dans l'archive, format lu dans les octets, empreinte (unique par dossier), clé du stockage privé, lisibilité et problèmes (OCR requis, protégé…), type de pièce, confiance et méthode |
+| `document_blocks` | Texte extrait, dans l'ordre, avec page (PDF), section (DOCX) ou feuille (XLSX) : sert aux citations |
+| `tender_requirements` | Exigence (TenderRequirements) : nature, catégorie, obligatoire, pièce attendue, données (plan, pondération, limite), source et extrait exact, confiance, méthode, statut, validée / modifiée / écartée |
+
 ## Modèles de classement (global)
 
 | Table | Rôle |

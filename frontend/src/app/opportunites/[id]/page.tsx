@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { SaveButton } from "@/components/actions";
+import { StartApplicationButton } from "@/components/bid/start-button";
 import { FeedbackPanel } from "@/components/feedback";
 import { HighlightedText, type HighlightRange } from "@/components/highlighted-text";
 import { ScoreBreakdown } from "@/components/score";
@@ -237,6 +238,7 @@ async function RecommendationAnalysis({ params }: { params: Promise<{ id: string
           <Card>
             <CardTitle>Actions</CardTitle>
             <div className="space-y-4">
+              <StartApplicationButton tenderId={t.id} />
               <SaveButton tenderId={t.id} initiallySaved={rec.saved} />
               <div>
                 <p className="mb-2 text-sm text-slate-700">Cette recommandation est-elle pertinente ?</p>

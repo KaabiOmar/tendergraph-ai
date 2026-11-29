@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.app import account_routes, errors, feedback_routes
+from backend.app import account_routes, bid_routes, errors, feedback_routes
 from backend.app.auth import OriginCheckMiddleware
 from backend.app.routes import router
 
@@ -55,6 +55,7 @@ def create_app() -> FastAPI:
     app.include_router(feedback_routes.router)
     app.include_router(router)
     app.include_router(account_routes.router)
+    app.include_router(bid_routes.router)
     return app
 
 

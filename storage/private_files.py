@@ -70,16 +70,25 @@ def content_disposition(filename: str) -> str:
 
 
 def store(
-    data: bytes, organization_id: uuid.UUID, company_id: uuid.UUID, *, uri: str | None = None
+    data: bytes,
+    organization_id: uuid.UUID,
+    owner_id: uuid.UUID,
+    *,
+    uri: str | None = None,
+    namespace: str = "company-documents",
+    max_bytes: int = MAX_DOCUMENT_BYTES,
 ) -> tuple[str, str]:
-    """Écrit le fichier ; renvoie `(clé, sha256)`. Idempotent (clé = empreinte)."""
+    """Écrit le fichier ; renvoie `(clé, sha256)`. Idempotent (clé = empreinte).
+
+    `namespace` : `company-documents` (base documentaire de l'entreprise),
+    `tender-documents` (DCE importés), `generated-documents` (pièces produites)."""
     if not data:
         raise RejectedFileError("fichier vide")
-    if len(data) > MAX_DOCUMENT_BYTES:
-        limit = MAX_DOCUMENT_BYTES // 2**20
+    if len(data) > max_bytes:
+        limit = max_bytes // 2**20
         raise RejectedFileError(f"fichier trop volumineux (maximum {limit} Mo)")
     digest = hashlib.sha256(data).hexdigest()
-    key = f"company-documents/{organization_id}/{company_id}/{digest}"
+    key = f"{namespace}/{organization_id}/{owner_id}/{digest}"
     path = root(uri) / key
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
