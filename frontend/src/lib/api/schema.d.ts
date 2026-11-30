@@ -2828,7 +2828,10 @@ export interface components {
              * Format: date
              */
             published_on: string;
-            /** Source */
+            /**
+             * Source
+             * @description boamp ou ted
+             */
             source: string;
             /** Tender Uid */
             tender_uid: string;
@@ -2867,6 +2870,11 @@ export interface components {
              * Format: date
              */
             published_on: string;
+            /**
+             * Source
+             * @description boamp ou ted
+             */
+            source: string;
             /** Tender Uid */
             tender_uid: string;
             /** Title */

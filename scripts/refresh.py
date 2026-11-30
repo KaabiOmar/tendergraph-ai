@@ -1,8 +1,9 @@
 """Boucle incrémentale du prototype : nouveaux avis -> recommandations à jour.
 
-    collecte incrémentale BOAMP (bronze + tenders.raw.boamp)
+    collecte incrémentale BOAMP et TED (bronze + tenders.raw.{boamp,ted})
       -> Spark Structured Streaming (silver + tenders.normalized)
-      -> chargement PostgreSQL (seules les versions nouvelles ou modifiées)
+      -> chargement PostgreSQL (seules les versions nouvelles ou modifiées ; avis TED
+         déjà publiés au BOAMP rattachés à l'avis BOAMP)
       -> embeddings manquants
       -> matching de l'entreprise configurée
 
@@ -23,7 +24,7 @@ import os
 import subprocess
 import sys
 import time
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 log = logging.getLogger("tendergraph.refresh")
@@ -41,6 +42,9 @@ def _java_env() -> dict[str, str]:
     return env
 
 
+FIRST_RUN_DAYS = 30
+
+
 def refresh_once() -> dict[str, object]:
     from ai.embeddings.e5 import E5Embedder
     from ai.embeddings.indexer import index_chunks, index_references, index_tenders
@@ -49,6 +53,8 @@ def refresh_once() -> dict[str, object]:
     from ingestion.boamp.collector import BoampCollector
     from ingestion.common.publisher import KafkaPublisher
     from ingestion.common.state import CollectorState
+    from ingestion.ted.client import TedClient
+    from ingestion.ted.collector import TedCollector
     from storage.lake import layer_path
     from storage.loaders.silver_loader import load
 
@@ -56,21 +62,33 @@ def refresh_once() -> dict[str, object]:
     summary: dict[str, object] = {"started_at": datetime.now(UTC).isoformat()}
 
     state = CollectorState(layer_path("_state", "collector.sqlite"))
-    client = BoampClient()
+    publisher = KafkaPublisher()
+    summary["collect"] = {}
     try:
-        report = BoampCollector(client, KafkaPublisher(), state).run_incremental(date.today())
+        for name, collector_cls, client in (
+            ("boamp", BoampCollector, BoampClient()),
+            ("ted", TedCollector, TedClient()),
+        ):
+            collector = collector_cls(client, publisher, state)
+            try:
+                if state.last_day(name) is None:  # première collecte de cette source
+                    today = date.today()
+                    report = collector.run(today - timedelta(days=FIRST_RUN_DAYS - 1), today)
+                else:
+                    report = collector.run_incremental(date.today())
+            finally:
+                client.close()
+            summary["collect"][name] = {
+                "days": report.days,
+                "records": report.records,
+                "published": report.published,
+                "updated": report.updated,
+                "unchanged": report.unchanged,
+                "dead_letters": report.dead_letters,
+                "errors": report.errors,
+            }
     finally:
-        client.close()
         state.close()
-    summary["collect"] = {
-        "days": report.days,
-        "records": report.records,
-        "published": report.published,
-        "updated": report.updated,
-        "unchanged": report.unchanged,
-        "dead_letters": report.dead_letters,
-        "errors": report.errors,
-    }
 
     stream = subprocess.run(
         [sys.executable, "-m", "streaming.spark.stream_job"],

@@ -36,9 +36,24 @@ Chemins utilisés dans `donnees` (texte, CPV, montant) :
 Réutilisation : données publiques de la DILA (licence ouverte), attribution
 « BOAMP — DILA ».
 
-## TED — non collecté dans le prototype
+## TED — vérifié le 30/11/2026, collecté
 
-Accès vérifié par `make smoke` (Search API v3, `POST /v3/notices/search`).
+| Point | Constat |
+|---|---|
+| Endpoint | `POST https://api.ted.europa.eu/v3/notices/search`, anonyme, sans clé |
+| Requête | Recherche experte ; périmètre `(organisation-country-buyer=FRA OR place-of-performance=FRA) AND publication-date=AAAAMMJJ` |
+| Volume | 6 889 avis du 01 au 30/11/2026 (≈ 330 par jour ouvré ; aucune publication le week-end) ; 4 277 appels d'offres |
+| Pagination | `page` + `limit` (250) ; `totalNoticeCount` donne le total ; le collecteur s'arrête quand tout est lu |
+| Débit | Le collecteur se limite à 1 requête/s ; 30 jours collectés en 48 s |
+| Identifiant | `publication-number` (`807294-2026`) ; `notice-identifier` = UUID eForms, **identique** au `cbc:ID` des avis BOAMP au format eForms (vérifié : BOAMP 26-110512 = TED 796000-2026) |
+| Recouvrement BOAMP | 79 % des appels d'offres TED du 03 au 25/11 ont leur double au BOAMP (même UUID, 2 710 sur 3 422) : ils sont rattachés à l'avis BOAMP (ADR-0018) ; 22 % n'existent que sur TED |
+| Lieu d'exécution | NUTS (`FRF23`) et code postal par lot ; pas de code département |
+| Procédures restreintes / négociées | Pas de date limite des offres : `deadline-receipt-request-*` (demandes de participation) |
+| Données personnelles | Aucun champ de contact demandé (liste fermée dans `ingestion/ted/client.py`) |
+| Anomalie BOAMP observée | Pour quelques avis publiés aux deux, le champ `objet` du BOAMP porte un autre titre que son propre contenu eForms (ex. 26-107986) ; le texte eForms, lui, correspond à TED |
+
+Réutilisation : © Union européenne, https://ted.europa.eu (réutilisation autorisée
+avec mention de la source).
 
 ## API Recherche d'entreprises — non utilisée dans le prototype
 

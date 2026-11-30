@@ -243,8 +243,10 @@ class DiscoveryRepository:
         return self.session.get(Tender, tender_id)
 
     def corpus_stats(self, now: datetime) -> dict[str, Any]:
-        open_filter = (Tender.notice_type == "APPEL_OFFRE") & (
-            Tender.deadline_at.is_(None) | (Tender.deadline_at > now)
+        open_filter = (
+            (Tender.notice_type == "APPEL_OFFRE")
+            & (Tender.deadline_at.is_(None) | (Tender.deadline_at > now))
+            & Tender.duplicate_of_id.is_(None)  # avis TED déjà compté via son double BOAMP
         )
         return {
             "tenders": self.session.scalar(select(func.count()).select_from(Tender)) or 0,

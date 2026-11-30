@@ -374,6 +374,7 @@ def run_matching(
             (1 - Tender.embedding.cosine_distance(centroid)).label("dense"),
         )
         .where(Tender.notice_type == "APPEL_OFFRE")
+        .where(Tender.duplicate_of_id.is_(None))  # avis TED déjà publié au BOAMP
         .where(Tender.embedding.is_not(None))
         .where(or_(Tender.deadline_at.is_(None), Tender.deadline_at > now))
     ).all()

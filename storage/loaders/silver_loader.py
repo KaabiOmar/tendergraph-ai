@@ -2,7 +2,10 @@
 
 - `tenders` : upsert sur `tender_uid` ; si la version change, l'embedding et les
   passages de l'avis sont invalidés pour être recalculés ;
-- `tender_versions` : une ligne par version connue.
+- `tender_versions` : une ligne par version connue ;
+- doublons entre sources : un avis TED qui a le même identifiant eForms qu'un avis
+  BOAMP pointe vers lui (`duplicate_of_id`) et sort du matching ; le lien est
+  recalculé à chaque chargement (l'avis BOAMP peut arriver après l'avis TED).
 
     uv run --env-file .env --group backend python -m storage.loaders.silver_loader
 """
@@ -16,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import pyarrow.parquet as pq
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -43,6 +46,7 @@ TENDER_FIELDS = (
     "estimated_amount_eur",
     "linked_notices",
     "official_url",
+    "notice_identifier",
 )
 
 
@@ -64,13 +68,25 @@ def to_tender_values(row: dict[str, Any]) -> dict[str, Any]:
 
 def upsert_tenders(session: Session, rows: Iterable[dict[str, Any]]) -> dict[str, int]:
     stats = {"inserted": 0, "updated": 0, "unchanged": 0}
-    existing = dict(session.execute(select(Tender.tender_uid, Tender.current_version_hash)).all())
+    existing = {
+        uid: (version, identifier)
+        for uid, version, identifier in session.execute(
+            select(Tender.tender_uid, Tender.current_version_hash, Tender.notice_identifier)
+        ).all()
+    }
     batch = []
     changed_uids = []
+    identifiers: list[dict[str, Any]] = []
     for row in rows:
-        previous = existing.get(row["tender_uid"])
+        previous, identifier = existing.get(row["tender_uid"], (None, None))
         if previous == row["version_hash"]:
             stats["unchanged"] += 1
+            # Même version, champ ajouté depuis (schéma canonique 1.1) : rattrapé seul,
+            # sans invalider l'embedding
+            if row.get("notice_identifier") and identifier != row["notice_identifier"]:
+                identifiers.append(
+                    {"uid": row["tender_uid"], "identifier": row["notice_identifier"]}
+                )
             continue
         stats["inserted" if previous is None else "updated"] += 1
         if previous is not None:
@@ -87,6 +103,12 @@ def upsert_tenders(session: Session, rows: Iterable[dict[str, Any]]) -> dict[str
             },
         )
         session.execute(stmt)
+    if identifiers:
+        session.execute(
+            text("UPDATE tenders SET notice_identifier = :identifier WHERE tender_uid = :uid"),
+            identifiers,
+        )
+        stats["identifiers_backfilled"] = len(identifiers)
     if changed_uids:
         # Nouvelle version : embedding et passages à recalculer sur le nouveau texte
         ids = select(Tender.id).where(Tender.tender_uid.in_(changed_uids))
@@ -121,6 +143,39 @@ def upsert_versions(session: Session, rows: Iterable[dict[str, Any]]) -> int:
     return (session.scalar(count) or 0) - before
 
 
+DEDUPE_SQL = text(
+    """
+    WITH links AS (
+        SELECT t.id, (
+            -- même nature : un avis eForms rectificatif garde l'identifiant de l'avis
+            -- initial ; un appel d'offres TED ne doit jamais pointer vers lui
+            SELECT b.id FROM tenders b
+            WHERE b.source = 'boamp' AND b.notice_identifier = t.notice_identifier
+              AND b.notice_type IS NOT DISTINCT FROM t.notice_type
+            ORDER BY b.published_on, b.tender_uid LIMIT 1
+        ) AS target
+        FROM tenders t
+        WHERE t.source = 'ted'
+    )
+    UPDATE tenders t SET duplicate_of_id = links.target
+    FROM links
+    WHERE t.id = links.id AND t.duplicate_of_id IS DISTINCT FROM links.target
+    """
+)
+
+
+def link_duplicates(session: Session) -> int:
+    """Rattache chaque avis TED à l'avis BOAMP de même identifiant eForms ; renvoie le
+    nombre d'avis TED marqués doublons."""
+    session.execute(DEDUPE_SQL)
+    return (
+        session.scalar(
+            select(func.count()).select_from(Tender).where(Tender.duplicate_of_id.is_not(None))
+        )
+        or 0
+    )
+
+
 def load() -> dict[str, Any]:
     latest = read_parquet_rows(layer_path("silver", "tenders", "latest"))
     versions = read_parquet_rows(layer_path("silver", "tenders", "versions"))
@@ -129,6 +184,7 @@ def load() -> dict[str, Any]:
     with session_scope() as session:
         stats = upsert_tenders(session, latest)
         stats["versions_inserted"] = upsert_versions(session, versions)
+        stats["ted_duplicates_of_boamp"] = link_duplicates(session)
         stats["tenders_in_db"] = session.scalar(select(func.count()).select_from(Tender))
     return stats
 

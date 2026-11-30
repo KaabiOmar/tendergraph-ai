@@ -12,7 +12,7 @@ export default function OpportunitiesPage() {
   return (
     <>
       <PageHeader title="Opportunités recommandées">
-        Avis BOAMP classés par le dernier matching selon leur pertinence pour le profil de l&apos;entreprise.
+        Avis BOAMP et TED classés par le dernier matching selon leur pertinence pour le profil de l&apos;entreprise.
       </PageHeader>
       <Suspense fallback={<Skeleton lines={6} label="Chargement des recommandations…" />}>
         <Recommendations />

@@ -92,6 +92,7 @@ make front-check                 # lint + types + build du frontend
 - Bid Assistant (ADR-0017) : exigences extraites par règles et pièces rédigées par
   assemblage des données du profil, sans LLM ; LibreOffice requis pour les `.doc`,
   l'aperçu PDF et la limite de pages. Le dépôt reste fait par l'utilisateur.
-- BOAMP seulement (TED : accès vérifié, collecte non implémentée).
+- BOAMP et TED (périmètre France). Un avis TED déjà publié au BOAMP est rattaché à
+  l'avis BOAMP ; les avis TED n'ont pas de descripteurs BOAMP (ADR-0018).
 - Volume réduit : 30 jours d'avis au lieu de 12 mois (la collecte de 12 mois
   est la même commande avec `DAYS=365`).

@@ -1,4 +1,4 @@
-"""Job Spark Structured Streaming : `tenders.raw.boamp` -> `silver/` + `tenders.normalized`.
+"""Job Spark Structured Streaming : `tenders.raw.{boamp,ted}` -> `silver/` + `tenders.normalized`.
 
     uv run --group streaming python -m streaming.spark.stream_job            # availableNow
     uv run --group streaming python -m streaming.spark.stream_job --continuous
@@ -29,6 +29,7 @@ from pydantic import ValidationError
 from ingestion.common.events import DeadLetterEvent, TenderEvent
 from storage.lake import layer_path
 from streaming.kafka.topics import topic
+from streaming.normalization.canonical import CanonicalTender
 from streaming.spark.common import (
     dedupe_versions,
     latest_path,
@@ -38,24 +39,25 @@ from streaming.spark.common import (
     versions_path,
 )
 
-RAW_TOPIC = "tenders.raw.boamp"
+RAW_TOPICS = ("tenders.raw.boamp", "tenders.raw.ted")
 NORMALIZED_TOPIC = "tenders.normalized"
 DEAD_LETTER_TOPIC = "tenders.dead-letter"
 MAX_REQUEST_BYTES = "5000000"
 
 
-def parse_event(key, value, partition, offset):
-    """(True, (payload_json, collected_at)) ou (False, DeadLetterEvent JSON)."""
+def parse_event(key, value, partition, offset, origin_topic: str = "tenders.raw.boamp"):
+    """(True, (payload_json, collected_at, source)) ou (False, DeadLetterEvent JSON)."""
     text = value.decode("utf-8", errors="replace") if value is not None else ""
     try:
         event = TenderEvent.model_validate_json(text)
-        return True, (json.dumps(event.payload, ensure_ascii=False), event.collected_at)
+        payload = json.dumps(event.payload, ensure_ascii=False)
+        return True, (payload, event.collected_at, event.source)
     except (ValidationError, ValueError) as exc:
         dead = DeadLetterEvent(
             failed_at=datetime.now(UTC),
             error_type=type(exc).__name__,
             error_message=str(exc)[:2000],
-            origin_topic=topic(RAW_TOPIC),
+            origin_topic=origin_topic,
             origin_partition=partition,
             origin_offset=offset,
             original_key=key.decode("utf-8", errors="replace") if key else None,
@@ -64,13 +66,32 @@ def parse_event(key, value, partition, offset):
         return False, dead.model_dump_json()
 
 
+def read_versions(spark):
+    """Versions déjà connues. `mergeSchema` : sans lui, Spark prend le schéma d'un seul
+    fichier et peut perdre une colonne ajoutée depuis (ex. `notice_identifier`)."""
+    return spark.read.option("mergeSchema", "true").parquet(versions_path())
+
+
+def check_schema(spark) -> None:
+    """Refuse de reprendre le flux sur un `silver/` d'un schéma canonique antérieur : les
+    versions déjà connues ne seraient jamais renormalisées (empreinte du brut inchangée)."""
+    if not Path(versions_path()).exists():
+        return
+    missing = set(CanonicalTender.model_fields) - set(read_versions(spark).columns)
+    if missing:
+        raise SystemExit(
+            f"silver/tenders date d'un schéma antérieur (colonnes absentes : {sorted(missing)}) : "
+            "lancer d'abord `make spark-batch` pour le reconstruire."
+        )
+
+
 def make_batch_handler(bootstrap: str):
     def handle(batch_df, batch_id: int) -> None:
         from pyspark.sql import functions as F
 
         spark = batch_df.sparkSession
-        parsed = batch_df.select("key", "value", "partition", "offset").rdd.map(
-            lambda r: parse_event(r.key, r.value, r.partition, r.offset)
+        parsed = batch_df.select("key", "value", "partition", "offset", "topic").rdd.map(
+            lambda r: parse_event(r.key, r.value, r.partition, r.offset, r.topic)
         )
         parsed.cache()
         dead = parsed.filter(lambda r: not r[0]).map(lambda r: (r[1],))
@@ -84,7 +105,7 @@ def make_batch_handler(bootstrap: str):
             rejects.write.mode("append").json(str(layer_path("silver", "tenders", "_rejected")))
         incoming = dedupe_versions(ok)
         if Path(versions_path()).exists():
-            existing = spark.read.parquet(versions_path()).select("tender_uid", "version_hash")
+            existing = read_versions(spark).select("tender_uid", "version_hash")
             incoming = incoming.join(existing, ["tender_uid", "version_hash"], "left_anti")
         # Matérialisation obligatoire : sans elle, `incoming` serait recalculé après
         # l'ajout au Parquet ci-dessous, et l'anti-jointure ne renverrait plus rien
@@ -99,7 +120,7 @@ def make_batch_handler(bootstrap: str):
             ).write.format("kafka").option("kafka.bootstrap.servers", bootstrap).option(
                 "kafka.max.request.size", MAX_REQUEST_BYTES
             ).option("topic", topic(NORMALIZED_TOPIC)).save()
-            versions = spark.read.parquet(versions_path())
+            versions = read_versions(spark)
             latest_versions(versions).write.mode("overwrite").parquet(latest_path())
         print(
             json.dumps(
@@ -117,18 +138,22 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     bootstrap = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
-    spark = spark_session("tendergraph-boamp-stream", kafka=True)
+    spark = spark_session("tendergraph-tenders-stream", kafka=True)
+    check_schema(spark)
     source = (
         spark.readStream.format("kafka")
         .option("kafka.bootstrap.servers", bootstrap)
-        .option("subscribe", topic(RAW_TOPIC))
+        .option("subscribe", ",".join(topic(t) for t in RAW_TOPICS))
         .option("startingOffsets", "earliest")
         .option("maxOffsetsPerTrigger", 5000)
         .option("failOnDataLoss", "false")
         .load()
     )
     writer = source.writeStream.foreachBatch(make_batch_handler(bootstrap)).option(
-        "checkpointLocation", str(layer_path("_state", "checkpoints", "boamp-normalize"))
+        # Nom historique gardé : il porte les offsets déjà lus de tenders.raw.boamp ;
+        # les partitions de tenders.raw.ted, nouvelles, sont lues depuis le début.
+        "checkpointLocation",
+        str(layer_path("_state", "checkpoints", "boamp-normalize")),
     )
     writer = (
         writer.trigger(processingTime="30 seconds")

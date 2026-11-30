@@ -12,7 +12,7 @@ B2B qui aide les entreprises à :
 
 Projet de Master 2 Big Data & Intelligence Artificielle — ESGI, réalisé à trois.
 
-> **Statut : prototype Discovery fonctionnel en local sur données BOAMP réelles**
+> **Statut : prototype Discovery fonctionnel en local sur données BOAMP et TED réelles**
 > (collecte, Kafka, Spark, PostgreSQL + pgvector, matching expliqué, API,
 > frontend), avec comptes, onboarding détaillé en 10 étapes, profil versionné, et un
 > modèle de classement entraîné à partir de zéro sur ~50 000 attributions BOAMP
@@ -20,7 +20,8 @@ Projet de Master 2 Big Data & Intelligence Artificielle — ESGI, réalisé à t
 > Boucle de retour personnalisée : classement recalculé et poussé en SSE, p95 472 ms
 > sous 10 utilisateurs simultanés. Bid Assistant : import du DCE, exigences et
 > matrice de conformité, pièces produites en trois modes (modèle imposé, plan
-> imposé, trame) avec sources, versions, contrôles et export ZIP. TED : étape suivante.
+> imposé, trame) avec sources, versions, contrôles et export ZIP. TED (périmètre
+> France) collecté et dédoublonné avec le BOAMP par identifiant eForms (ADR-0018).
 > Aucune ressource AWS n'est créée sans accord explicite.
 >
 > Lancer le prototype : [docs/setup/prototype.md](docs/setup/prototype.md).

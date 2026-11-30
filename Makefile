@@ -5,7 +5,8 @@ TF_DIR := infrastructure/terraform
 
 .PHONY: help check-env setup up down reset ps logs db-check kafka-check \
         lint fmt test smoke tf-fmt tf-validate schemas \
-        kafka-topics collect-backfill collect-incremental spark-batch spark-stream \
+        kafka-topics collect-backfill collect-incremental ted-backfill ted-incremental nuts-table \
+        spark-batch spark-stream \
         db-migrate db-load demo-profile index awards-collect train-dataset train models mlflow-ui outbox-relay \
         match api api-schema test-integration \
         refresh test-e2e front-check front-dev
@@ -67,10 +68,19 @@ collect-backfill:  ## Collecte BOAMP des DAYS derniers jours (défaut 30) -> bro
 collect-incremental:  ## Collecte BOAMP depuis la dernière date collectée -> bronze + Kafka
 	uv run --env-file .env python -m ingestion.boamp.cli incremental
 
-spark-batch:  ## Spark batch : bronze/boamp -> silver/tenders (reconstruction complète)
+ted-backfill:  ## Collecte TED (périmètre France) des DAYS derniers jours (défaut 30)
+	uv run --env-file .env python -m ingestion.ted.cli backfill --days $${DAYS:-30}
+
+ted-incremental:  ## Collecte TED depuis la dernière date collectée
+	uv run --env-file .env python -m ingestion.ted.cli incremental
+
+nuts-table:  ## Réapprend la table NUTS 3 -> département depuis bronze/ (ADR-0018)
+	uv run python -m scripts.build_nuts_departments
+
+spark-batch:  ## Spark batch : bronze/{boamp,ted} -> silver/tenders (reconstruction complète)
 	uv run --env-file .env --group streaming python -m streaming.spark.batch_job
 
-spark-stream:  ## Spark Streaming : tenders.raw.boamp -> silver + tenders.normalized (availableNow)
+spark-stream:  ## Spark Streaming : tenders.raw.{boamp,ted} -> silver + tenders.normalized (availableNow)
 	uv run --env-file .env --group streaming python -m streaming.spark.stream_job
 
 db-migrate:  ## Applique les migrations Alembic

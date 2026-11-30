@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { api, settle, type Opportunity, type OpportunityStatus, type Problem } from "@/lib/api/client";
 import { formatDateTime, formatEur } from "@/lib/format";
-import { PIPELINE_STATUSES } from "@/lib/labels";
+import { PIPELINE_STATUSES, sourceLabel } from "@/lib/labels";
 import { BTN_PRIMARY, BTN_SECONDARY } from "./actions";
 import { ExternalLink, Missing, ProblemPanel } from "./ui";
 
@@ -124,7 +124,7 @@ function OpportunityCard({ opportunity: o, onUpdated }: { opportunity: Opportuni
         <p className="text-xs text-slate-500">
           Ajouté le {formatDateTime(o.created_at)} · modifié le {formatDateTime(o.updated_at)}
         </p>
-        {t.official_url ? <ExternalLink href={t.official_url} className="text-sm">Voir l&apos;avis officiel (BOAMP)</ExternalLink> : null}
+        {t.official_url ? <ExternalLink href={t.official_url} className="text-sm">Voir l&apos;avis officiel ({sourceLabel(t.source)})</ExternalLink> : null}
       </div>
       <div className="flex flex-col gap-1">
         <label htmlFor={`${ids}-status`} className="text-xs font-medium text-slate-700">Statut</label>

@@ -7,6 +7,7 @@ import os
 import random
 import time
 from collections.abc import Callable
+from typing import Any
 
 import httpx
 
@@ -73,11 +74,24 @@ class PoliteClient:
         self._sleep = sleep
 
     def get(self, url: str, params: dict[str, str | int] | None = None) -> httpx.Response:
+        return self.request("GET", url, params=params)
+
+    def post(self, url: str, json: Any) -> httpx.Response:
+        return self.request("POST", url, json=json)
+
+    def request(
+        self,
+        method: str,
+        url: str,
+        *,
+        params: dict[str, str | int] | None = None,
+        json: Any = None,
+    ) -> httpx.Response:
         attempt = 0
         while True:
             self._limiter.wait()
             try:
-                response = self._client.get(url, params=params)
+                response = self._client.request(method, url, params=params, json=json)
             except httpx.TransportError as exc:
                 if attempt >= self._max_retries:
                     raise

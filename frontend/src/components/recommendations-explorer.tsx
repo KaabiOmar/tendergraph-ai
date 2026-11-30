@@ -8,6 +8,7 @@ import { SaveButton, BTN_SECONDARY } from "./actions";
 import { QuickFeedback, useFeedbackEvents, type Feedback } from "./feedback";
 import { ScoreInline, ScoreNotice } from "./score";
 import { Badge, ExternalLink, Missing, ProblemPanel } from "./ui";
+import { sourceLabel } from "@/lib/labels";
 
 type Sort = "overall" | "deadline";
 const PAGE_SIZE = 20;
@@ -206,7 +207,7 @@ function RecommendationRow({ item, onFeedback }: { item: RecommendationItem; onF
             {item.passage_count} passage{item.passage_count > 1 ? "s" : ""} cité{item.passage_count > 1 ? "s" : ""}
           </Badge>
           {item.saved ? <Badge tone="success">Dans le pipeline</Badge> : null}
-          {t.official_url ? <ExternalLink href={t.official_url}>Avis officiel BOAMP</ExternalLink> : <Missing>Lien officiel non renseigné</Missing>}
+          {t.official_url ? <ExternalLink href={t.official_url}>Avis officiel {sourceLabel(t.source)}</ExternalLink> : <Missing>Lien officiel non renseigné</Missing>}
           <Link href={`/opportunites/${item.id}`} className="font-medium text-slate-700 underline underline-offset-2 hover:text-slate-900">
             Analyser
           </Link>

@@ -10,7 +10,7 @@ import { Badge, Card, CardTitle, ExternalLink, Missing, ProblemPanel, Skeleton }
 import { settle, type RecommendationDetail } from "@/lib/api/client";
 import { requireUser, serverApi } from "@/lib/api/server";
 import { A_VERIFIER, formatDateTime, formatDay, formatDecimal, formatEur, formatInt } from "@/lib/format";
-import { skillKindLabel } from "@/lib/labels";
+import { skillKindLabel, sourceLabel } from "@/lib/labels";
 
 const FEATURE_LABELS: Record<string, string> = {
   bm25_log: "Mots en commun avec vos références et prestations",
@@ -145,7 +145,7 @@ async function RecommendationAnalysis({ params }: { params: Promise<{ id: string
         </dl>
         <div className="flex flex-wrap items-start gap-4">
           {t.official_url ? (
-            <ExternalLink href={t.official_url}>Voir l&apos;avis officiel (BOAMP)</ExternalLink>
+            <ExternalLink href={t.official_url}>Voir l&apos;avis officiel ({sourceLabel(t.source)})</ExternalLink>
           ) : (
             <Missing>Lien vers l&apos;avis officiel non renseigné</Missing>
           )}

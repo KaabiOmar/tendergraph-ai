@@ -7,7 +7,6 @@ import contextlib
 import json
 import os
 from collections.abc import Iterable, Iterator
-from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +15,7 @@ from pydantic import ValidationError
 from storage.lake import layer_path
 from streaming.normalization.boamp import normalize_boamp
 from streaming.normalization.canonical import SPARK_DDL
+from streaming.normalization.ted import normalize_ted
 
 SPARK_VERSION = "4.0.5"
 KAFKA_PACKAGE = f"org.apache.spark:spark-sql-kafka-0-10_2.13:{SPARK_VERSION}"
@@ -25,6 +25,9 @@ IVY_SETTINGS = Path(__file__).resolve().parents[2] / "infrastructure/spark/ivyse
 IVY_DIR = Path(__file__).resolve().parents[2] / "data/ivy"
 
 REJECT_DDL = "source_id STRING, error_type STRING, error_message STRING, raw STRING"
+SOURCES = ("boamp", "ted")
+NORMALIZERS = {"boamp": normalize_boamp, "ted": normalize_ted}
+SOURCE_ID_FIELD = {"boamp": "idweb", "ted": "publication-number"}
 
 
 def versions_path() -> str:
@@ -59,21 +62,26 @@ def spark_session(app: str, *, kafka: bool = False):
 
 
 def normalize_partition(
-    rows: Iterable[tuple[str, datetime]],
+    rows: Iterable[tuple],
 ) -> Iterator[tuple[bool, dict[str, Any]]]:
-    """(json brut, horodatage de collecte) -> (True, ligne canonique) | (False, rejet).
+    """(json brut, horodatage de collecte[, source]) -> (True, ligne canonique) | (False, rejet).
 
-    Même fonction pour le batch (lignes de `bronze/`) et le streaming (payload
-    des `TenderEvent`).
+    Même fonction pour le batch (lignes de `bronze/<source>/`) et le streaming (payload
+    des `TenderEvent`) ; la source vaut `boamp` si elle n'est pas donnée.
     """
-    for raw, collected_at in rows:
+    for row in rows:
+        raw, collected_at = row[0], row[1]
+        source = row[2] if len(row) > 2 else "boamp"
         try:
+            normalize = NORMALIZERS.get(source)
+            if normalize is None:
+                raise ValueError(f"source inconnue : {source}")
             record = json.loads(raw)
-            yield True, normalize_boamp(record, collected_at).model_dump()
+            yield True, normalize(record, collected_at).model_dump()
         except (ValueError, ValidationError, TypeError) as exc:
             source_id = None
             with contextlib.suppress(ValueError, AttributeError):
-                source_id = json.loads(raw).get("idweb")
+                source_id = json.loads(raw).get(SOURCE_ID_FIELD.get(source, "idweb"))
             yield (
                 False,
                 {

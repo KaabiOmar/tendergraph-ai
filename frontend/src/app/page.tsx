@@ -205,7 +205,8 @@ async function Dashboard() {
             <div>
               <dt className="text-xs text-slate-500">Source</dt>
               <dd>
-                <ExternalLink href="https://www.boamp.fr/">BOAMP</ExternalLink>
+                <ExternalLink href="https://www.boamp.fr/">BOAMP</ExternalLink> ·{" "}
+                <ExternalLink href="https://ted.europa.eu/">TED</ExternalLink>
               </dd>
             </div>
           </dl>

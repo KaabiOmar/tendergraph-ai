@@ -195,7 +195,7 @@ def facts(session: Session, app: Application) -> tuple[Facts, dict[str, tuple[An
         "company.address": (address, "Siège déclaré ou SIRENE"),
         "tender.title": (tender.title, f"Avis officiel {tender.source_id}"),
         "tender.buyer": (tender.buyer_name, f"Avis officiel {tender.source_id}"),
-        "tender.reference": (tender.source_id, "Avis officiel (BOAMP)"),
+        "tender.reference": (tender.source_id, f"Avis officiel ({tender.source.upper()})"),
     }
     return f, form
 

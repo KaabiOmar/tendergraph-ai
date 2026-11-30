@@ -209,6 +209,12 @@ class Tender(Timestamped, Base):
     estimated_amount_eur: Mapped[float | None] = mapped_column(Float)
     linked_notices: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
     official_url: Mapped[str | None] = mapped_column(Text)
+    # Identifiant eForms, commun à BOAMP et TED pour un avis publié aux deux
+    notice_identifier: Mapped[str | None] = mapped_column(String(64), index=True)
+    # Avis TED déjà publié au BOAMP : écarté du matching au profit de l'avis BOAMP
+    duplicate_of_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("tenders.id", ondelete="SET NULL")
+    )
     search_tsv: Mapped[Any] = mapped_column(
         TSVECTOR,
         Computed(

@@ -51,13 +51,13 @@ class TenderSummary(ApiModel):
     notice_type_label: str | None
     procedure: str | None
     official_url: str | None
+    source: str = Field(description="boamp ou ted")
 
 
 class TenderDetail(TenderSummary):
     description: str | None
     contract_types: list[str]
     version_count: int
-    source: str
 
 
 # --- explications --------------------------------------------------------------------

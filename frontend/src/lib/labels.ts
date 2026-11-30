@@ -16,6 +16,11 @@ export function statusLabel(status: OpportunityStatus): string {
   return PIPELINE_STATUSES.find((s) => s.value === status)?.label ?? status;
 }
 
+/** Publication officielle d'un avis : BOAMP (France) ou TED (Journal officiel de l'UE). */
+export function sourceLabel(source: string | null | undefined): string {
+  return source === "ted" ? "TED (JOUE)" : "BOAMP";
+}
+
 export function skillKindLabel(kind: string): string {
   if (kind === "descriptor") return "Descripteur BOAMP";
   if (kind === "cpv") return "Code CPV";

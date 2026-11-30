@@ -1,9 +1,9 @@
-"""Job batch : tout `bronze/boamp/` -> `silver/tenders/{versions,latest}` (reconstruction complète).
+"""Job batch : tout `bronze/{boamp,ted}/` -> `silver/tenders/{versions,latest}` (reconstruction).
 
     uv run --group streaming python -m streaming.spark.batch_job
 
 L'horodatage de collecte d'un fichier bronze est le `started_at` du rapport
-d'exécution du même `run_id` (`_reports/boamp/<run_id>.json`).
+d'exécution du même `run_id` (`_reports/<source>/<run_id>.json`).
 """
 
 from __future__ import annotations
@@ -15,6 +15,7 @@ from pathlib import Path
 
 from storage.lake import layer_path
 from streaming.spark.common import (
+    SOURCES,
     dedupe_versions,
     latest_path,
     latest_versions,
@@ -25,8 +26,8 @@ from streaming.spark.common import (
 )
 
 
-def run_timestamps() -> dict[str, datetime]:
-    reports = layer_path("_reports", "boamp")
+def run_timestamps(source: str = "boamp") -> dict[str, datetime]:
+    reports = layer_path("_reports", source)
     out = {}
     for path in reports.glob("*.json"):
         report = json.loads(path.read_text(encoding="utf-8"))
@@ -35,27 +36,40 @@ def run_timestamps() -> dict[str, datetime]:
 
 
 def main() -> int:
-    bronze = layer_path("bronze", "boamp")
-    files = sorted(bronze.glob("date=*/*.jsonl"))
+    files: dict[str, list[Path]] = {}
+    stamps: dict[str, datetime] = {}
+    for source in SOURCES:
+        found = sorted(layer_path("bronze", source).glob("date=*/*.jsonl"))
+        if not found:
+            continue
+        source_stamps = run_timestamps(source)
+        missing = {f.stem for f in found} - source_stamps.keys()
+        if missing:
+            print(f"{source} : rapport manquant pour {len(missing)} run(s) : {sorted(missing)[:3]}")
+            return 1
+        files[source] = found
+        stamps.update(source_stamps)
     if not files:
-        print(f"Aucun fichier dans {bronze}")
-        return 1
-    stamps = run_timestamps()
-    missing = {f.stem for f in files} - stamps.keys()
-    if missing:
-        print(f"Rapport d'exécution manquant pour {len(missing)} run(s) : {sorted(missing)[:3]}")
+        print(f"Aucun fichier dans {layer_path('bronze')}")
         return 1
 
-    spark = spark_session("tendergraph-boamp-batch")
+    spark = spark_session("tendergraph-tenders-batch")
     sc = spark.sparkContext
     stamps_b = sc.broadcast(stamps)
-    # wholeTextFiles garde le chemin : le run_id est le nom du fichier.
-    # split("\n") et non splitlines() : les avis sont écrits avec ensure_ascii=False
-    # et un texte peut contenir U+2028 / U+2029, que splitlines() couperait.
-    lines = sc.wholeTextFiles(",".join(str(f) for f in files)).flatMap(
-        lambda kv: (
-            (line, stamps_b.value[Path(kv[0]).stem]) for line in kv[1].split("\n") if line.strip()
-        )
+    # wholeTextFiles garde le chemin : le run_id est le nom du fichier, la source le
+    # dossier `bronze/<source>/`. split("\n") et non splitlines() : les avis sont écrits
+    # avec ensure_ascii=False et un texte peut contenir U+2028 / U+2029.
+    lines = sc.union(
+        [
+            sc.wholeTextFiles(",".join(str(f) for f in paths)).flatMap(
+                lambda kv, source=source: (
+                    (line, stamps_b.value[Path(kv[0]).stem], source)
+                    for line in kv[1].split("\n")
+                    if line.strip()
+                )
+            )
+            for source, paths in files.items()
+        ]
     )
     ok, ko = split_normalized(spark, lines)
     versions = dedupe_versions(ok).cache()
@@ -64,7 +78,7 @@ def main() -> int:
     ko.write.mode("overwrite").json(rejects_path())
 
     stats = {
-        "bronze_files": len(files),
+        "bronze_files": {source: len(paths) for source, paths in files.items()},
         "bronze_lines": lines.count(),
         "versions": versions.count(),
         "tenders_latest": spark.read.parquet(latest_path()).count(),

@@ -9,7 +9,7 @@ Assistant (`applications`, `generation_jobs`, ...) viendront avec leur composant
 
 | Table | Rôle | Clés et index |
 |---|---|---|
-| `tenders` | Dernière version de chaque avis (schéma canonique) | `tender_uid` unique ; `search_tsv` (GIN, config `fr_unaccent`) ; `embedding vector(384)` (HNSW, cosinus) |
+| `tenders` | Dernière version de chaque avis (schéma canonique), BOAMP ou TED | `tender_uid` unique ; `search_tsv` (GIN, config `fr_unaccent`) ; `embedding vector(384)` (HNSW, cosinus) ; `notice_identifier` (index) et `duplicate_of_id` : un avis TED déjà publié au BOAMP pointe vers l'avis BOAMP et sort du matching (ADR-0018) |
 | `tender_versions` | Historique `(tender_id, version_hash, collected_at)` | unique `(tender_id, version_hash)` |
 | `tender_chunks` | Passages citables du titre et de la description, avec positions exactes | unique `(tender_id, chunk_index)` ; `embedding` HNSW |
 

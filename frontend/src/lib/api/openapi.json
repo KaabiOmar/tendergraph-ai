@@ -5510,6 +5510,7 @@
             "type": "string"
           },
           "source": {
+            "description": "boamp ou ted",
             "title": "Source",
             "type": "string"
           },
@@ -5540,10 +5541,10 @@
           "notice_type_label",
           "procedure",
           "official_url",
+          "source",
           "description",
           "contract_types",
-          "version_count",
-          "source"
+          "version_count"
         ],
         "title": "TenderDetail",
         "type": "object"
@@ -5648,6 +5649,11 @@
             "title": "Published On",
             "type": "string"
           },
+          "source": {
+            "description": "boamp ou ted",
+            "title": "Source",
+            "type": "string"
+          },
           "tender_uid": {
             "title": "Tender Uid",
             "type": "string"
@@ -5670,7 +5676,8 @@
           "estimated_amount_eur",
           "notice_type_label",
           "procedure",
-          "official_url"
+          "official_url",
+          "source"
         ],
         "title": "TenderSummary",
         "type": "object"

@@ -100,6 +100,10 @@ extend-immutable-calls = [
 "backend/tests/test_bid_integration.py" = ["S101", "S105", "S106", "E501"]
 "backend/tests/test_bid_generation_integration.py" = ["S101", "S105", "S106", "E501"]
 "tests/unit/test_bid_generation.py" = ["S101", "E501", "RUF001"]
+"tests/unit/test_ted.py" = ["S101", "E501"]
+"backend/tests/test_ted_dedupe_integration.py" = ["S101"]
+"streaming/normalization/ted.py" = ["E501"]
+"scripts/build_nuts_departments.py" = ["E501"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests", "backend/tests"]

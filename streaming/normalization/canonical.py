@@ -14,13 +14,13 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-CANONICAL_VERSION = "1.0"
+CANONICAL_VERSION = "1.1"  # 1.1 : notice_identifier (dédoublonnage BOAMP / TED)
 
 
 class CanonicalTender(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    schema_version: Literal["1.0"] = CANONICAL_VERSION
+    schema_version: Literal["1.1"] = CANONICAL_VERSION
     tender_uid: str
     source: Literal["boamp", "ted"]
     source_id: str
@@ -42,6 +42,8 @@ class CanonicalTender(BaseModel):
     estimated_amount_eur: float | None = None
     linked_notices: list[str] = Field(default_factory=list)
     official_url: str | None = None
+    # Identifiant eForms (UUID) : le même sur BOAMP et TED pour un avis publié aux deux
+    notice_identifier: str | None = None
 
 
 # Schéma Spark équivalent (DDL), gardé à côté du modèle pour éviter toute dérive ;
@@ -53,5 +55,5 @@ notice_type_label STRING, payload_format STRING, title STRING, description STRIN
 buyer_name STRING, published_on DATE, deadline_at TIMESTAMP,
 departments ARRAY<STRING>, cpv_codes ARRAY<STRING>, descriptors ARRAY<STRING>,
 contract_types ARRAY<STRING>, procedure STRING, estimated_amount_eur DOUBLE,
-linked_notices ARRAY<STRING>, official_url STRING
+linked_notices ARRAY<STRING>, official_url STRING, notice_identifier STRING
 """

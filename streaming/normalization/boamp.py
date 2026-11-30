@@ -185,6 +185,27 @@ def parse_donnees(raw: Any) -> tuple[str | None, list[str], list[str], float | N
     return fmt, texts, cpvs, amount
 
 
+_UUID = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+def eforms_notice_id(raw: Any) -> str | None:
+    """`cbc:ID` (schemeName `notice-id`) d'un avis eForms : identifiant partagé avec TED."""
+    try:
+        data = json.loads(raw) if isinstance(raw, str) else raw
+    except json.JSONDecodeError:
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("EFORMS"), dict):
+        return None
+    for notice in data["EFORMS"].values():
+        for ident in as_list(notice.get("cbc:ID") if isinstance(notice, dict) else None):
+            if isinstance(ident, dict) and ident.get("@schemeName") != "notice-id":
+                continue
+            value = (text_of(ident) or "").strip().lower()
+            if _UUID.match(value):
+                return value
+    return None
+
+
 def _dedupe(items: list[str]) -> list[str]:
     seen: set[str] = set()
     out = []
@@ -234,4 +255,5 @@ def normalize_boamp(record: dict[str, Any], collected_at: datetime) -> Canonical
         estimated_amount_eur=amount,
         linked_notices=sorted({str(a) for a in as_list(record.get("annonce_lie")) if a}),
         official_url=record.get("url_avis"),
+        notice_identifier=eforms_notice_id(record.get("donnees")) if fmt == "EFORMS" else None,
     )

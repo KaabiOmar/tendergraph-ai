@@ -7,7 +7,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: { default: "TenderGraph AI", template: "%s · TenderGraph AI" },
-  description: "Découverte d'appels d'offres publics (BOAMP) pertinents pour les compétences d'une PME.",
+  description: "Découverte d'appels d'offres publics (BOAMP, TED) pertinents pour les compétences d'une PME.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -33,7 +33,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <footer className="border-t border-slate-200 bg-white">
           <div className="mx-auto max-w-7xl space-y-1 px-4 py-4 text-xs text-slate-600">
             <p>
-              Avis issus du BOAMP (Bulletin officiel des annonces des marchés publics, données publiques de la DILA). Seul l&apos;avis
+              Avis issus du BOAMP (Bulletin officiel des annonces des marchés publics, données publiques de la DILA) et de TED
+              (Tenders Electronic Daily, © Union européenne). Un avis publié aux deux n&apos;apparaît qu&apos;une fois. Seul l&apos;avis
               officiel fait foi : vérifiez toujours le dossier de consultation avant de candidater.
             </p>
             <p>{SCORE_NOTICE} Une information absente de l&apos;avis est indiquée « Non renseigné » ou « À vérifier ».</p>
