@@ -112,6 +112,7 @@ extend-immutable-calls = [
 "tests/unit/test_annotation_metrics.py" = ["S101", "E501"]
 "scripts/aws_cost.py" = ["E501", "RUF001"]
 "scripts/aws_prices.py" = ["E501"]
+"tests/unit/test_official_forms.py" = ["S101", "E501", "RUF001"]
 "ai/evaluation/annotation_pool.py" = ["E501"]
 "tests/unit/test_sirene_compare.py" = ["S101", "E501"]
 "streaming/normalization/ted.py" = ["E501"]

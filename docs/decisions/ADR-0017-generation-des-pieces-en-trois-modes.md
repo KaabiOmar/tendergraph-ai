@@ -68,9 +68,15 @@
   - LibreOffice devient une dépendance du serveur (conversion `.doc`, PDF, nombre
     de pages) ; sans lui, la limite de pages est « non vérifiable », jamais
     supposée respectée.
-  - Les formulaires officiels réels (DC1, DC2, DC4) servent de jeux de test
-    (`tests/fixtures/recorded/forms/`) : à télécharger à la main depuis
-    economie.gouv.fr, qui refuse les téléchargements scriptés.
+  - Les formulaires officiels réels (DC1 2019, DC2 2023, DC4 2023) servent de jeux de
+    test (`tests/fixtures/recorded/forms/`, téléchargés à la main le 01/12/2026). Ils
+    ont imposé trois règles absentes des formulaires synthétiques : les mots
+    génériques (« acheteur », « adresse », « lieu ») ne suffisent pas à reconnaître
+    une donnée (« Adresse internet » = lien vers les justificatifs) ; le chiffre
+    d'affaires est saisi par l'entreprise comme un prix ; les rubriques d'une autre
+    entreprise (sous-traitant d'un DC4, mandataire d'un DC1) ne reçoivent jamais le
+    profil. Les rubriques « A - Identification de l'acheteur » et « B - Objet de la
+    consultation » sont reconnues à leur titre. Fidélité vérifiée sur les trois.
 - Alternatives écartées : recréer les formulaires officiels depuis un gabarit
   maison (risque de version périmée et de faux document) ; générer avec un LLM
   distant (données privées hors de l'infrastructure, ADR-0008) ; convertir en PDF

@@ -31,14 +31,22 @@ LEADER = re.compile(r"(\.{4,}|…{2,}|_{4,}|(?:\.\s){4,}\.?)")
 # Pas de « … » : ce sont souvent des citations du texte juridique (« l'acheteur »)
 PLACEHOLDER = re.compile(r"(\{\{[^}]{1,80}\}\}|\[[^\]]{2,80}\])")
 MARKER = "[À COMPLÉTER : {}]"
+# Rubriques qui décrivent une AUTRE entreprise : ses zones ne reçoivent jamais le
+# profil de l'utilisateur (sous-traitant d'un DC4, membres et mandataire d'un DC1)
+OTHER_PARTY = re.compile(r"sous-traitant|membres du groupement|mandataire")
+SECTION = re.compile(r"^[A-Z]\s*[-\u2013]\s*(?P<title>\S.{2,120})$")  # tiret ou demi-cadratin
 
 # Donnée -> motifs du libellé (formes repliées : minuscules, sans accents)
 SYNONYMS: tuple[tuple[str, str], ...] = (
-    ("never", r"signature|signataire|date|fait a|\blieu\b|cachet"),
-    # Prix : jamais remplis par l'outil, à saisir par l'entreprise (comptent comme restants)
-    ("price", r"prix|montant|tarif|\bht\b|\bttc\b"),
+    # Réglé sur les formulaires officiels DC1 (2019), DC2 (2023) et DC4 (2023) :
+    # un mot générique (« acheteur », « adresse », « lieu ») vise souvent autre chose
+    ("never", r"signature|signataire|^date\b|\bdate et\b|fait a|\blieu et date|cachet|"
+              r"representant (de l'acheteur|du pouvoir adjudicateur)"),
+    # Montants et chiffres d'affaires : jamais remplis par l'outil, à saisir par
+    # l'entreprise (comptent comme restants)
+    ("price", r"prix|montant|tarif|\bht\b|\bttc\b|chiffre d'affaires"),
     ("tender.title", r"objet (du marche|de la consultation|de l'accord.cadre|du contrat|de la procedure)"),
-    ("tender.buyer", r"acheteur|pouvoir adjudicateur|entite adjudicatrice|identification de l'acheteur"),
+    ("tender.buyer", r"(identification|designation|nom) de l'acheteur|^(l')?acheteur\s*:?$|^pouvoir adjudicateur|^entite adjudicatrice"),
     ("tender.reference", r"reference (de la consultation|du marche|de l'avis|de la procedure)|numero de (la consultation|reference|l'avis)"),
     ("company.siret", r"siret"),
     ("company.siren", r"\bsiren\b"),
@@ -48,8 +56,9 @@ SYNONYMS: tuple[tuple[str, str], ...] = (
     ("company.headcount", r"effectif"),
     ("company.email", r"courriel|adresse electronique|e-?mail"),
     ("company.phone", r"telephone|\btel\b|telecopie|fax"),
-    ("company.address", r"adresse (postale|du siege|de l'etablissement)?|siege social"),
-    ("company.name", r"denomination|raison sociale|nom commercial|nom du candidat|nom de l'entreprise|candidat individuel"),
+    # « Adresse internet » d'un formulaire DC : lien vers les justificatifs, pas une adresse
+    ("company.address", r"adresses? (postales?|du siege|de l'etablissement)|siege social"),
+    ("company.name", r"denomination|raison sociale|nom commercial|nom du candidat|nom de l'entreprise"),
 )  # fmt: skip
 LABELS = {
     "tender.title": "objet du marché",
@@ -78,6 +87,7 @@ class Field:
     source: str | None = None
     status: str = "unmapped"  # filled | missing | manual | never | unmapped
     original: str = ""
+    section: str | None = None  # rubrique du formulaire (« E - Identification du sous-traitant »)
 
 
 @dataclass
@@ -192,6 +202,34 @@ def extract_fields(data: bytes) -> list[Field]:
                 used.add(nid)
                 fields.append(Field(nid, "next_paragraph", _clean(text).rstrip(" :")))
 
+    # 2 bis. Formulaires DC : titre de rubrique (« A - Identification de l'acheteur »),
+    # consigne entre parenthèses, puis lignes vides. Retenu seulement si le titre
+    # désigne une donnée connue : les autres rubriques ont leurs propres zones.
+    for i, (_pid, paragraph) in enumerate(paragraphs):
+        heading = _clean(paragraph.text)
+        match = SECTION.match(heading)
+        if not match or i + 2 >= len(paragraphs):
+            continue
+        key = map_key(match.group("title"))
+        if key in (None, "never", "price"):
+            continue
+        _, consigne = paragraphs[i + 1]
+        nid, empty = paragraphs[i + 2]
+        if _clean(consigne.text).startswith("(") and not _clean(empty.text) and nid not in used:
+            used.add(nid)
+            fields.append(Field(nid, "next_paragraph", match.group("title")))
+
+    # Rubrique de chaque zone : dernier titre « X - … » rencontré dans l'ordre du document
+    current: str | None = None
+    section_of: dict[str, str | None] = {}
+    for pid, paragraph in paragraphs:
+        heading = SECTION.match(_clean(paragraph.text))
+        if heading:
+            current = _clean(paragraph.text)
+        section_of[pid] = current
+    for f in fields:
+        f.section = section_of.get(f.id)
+
     # 3. Contrôles de contenu (w:sdt) avec un titre ou une balise
     for n, sdt in enumerate(doc.element.body.iter(qn("w:sdt"))):
         pr = sdt.find(qn("w:sdtPr"))
@@ -219,6 +257,10 @@ def map_fields(
         f.key = map_key(f.label)
         if f.key is None:
             f.status = "unmapped"
+            continue
+        if f.key.startswith("company.") and f.section and OTHER_PARTY.search(fold(f.section)):
+            # Zone d'une autre entreprise : laissée à saisir, jamais remplie avec ce profil
+            f.status, f.value, f.source = "unmapped", None, "Autre entreprise : à saisir"
             continue
         if f.key == "never":
             f.status, f.value = "never", None
