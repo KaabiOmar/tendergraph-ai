@@ -102,6 +102,8 @@ extend-immutable-calls = [
 "tests/unit/test_bid_generation.py" = ["S101", "E501", "RUF001"]
 "tests/unit/test_ted.py" = ["S101", "E501"]
 "backend/tests/test_ted_dedupe_integration.py" = ["S101"]
+"scripts/sirene_recheck.py" = ["E501"]
+"tests/unit/test_sirene_compare.py" = ["S101", "E501"]
 "streaming/normalization/ted.py" = ["E501"]
 "scripts/build_nuts_departments.py" = ["E501"]
 

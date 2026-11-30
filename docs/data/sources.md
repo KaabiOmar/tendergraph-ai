@@ -55,9 +55,17 @@ Réutilisation : données publiques de la DILA (licence ouverte), attribution
 Réutilisation : © Union européenne, https://ted.europa.eu (réutilisation autorisée
 avec mention de la source).
 
-## API Recherche d'entreprises — non utilisée dans le prototype
+## API Recherche d'entreprises (SIRENE)
 
-7 requêtes/s maximum par IP. Le code NAF n'est pas une preuve de compétence.
+7 requêtes/s maximum par IP (le client se limite à 5). Le code NAF n'est pas une
+preuve de compétence. Utilisée pour :
+- le préremplissage de l'identité à l'onboarding (champs appliqués seulement s'ils
+  sont cochés, relus côté serveur) ;
+- le contrôle du profil : statut administratif (entreprise cessée signalée) et
+  écarts entre le profil et SIRENE, proposés sur la page Profil, jamais appliqués
+  d'office ; relecture hebdomadaire par `make sirene-recheck`.
+
+La liste des dirigeants (données personnelles), présente dans la réponse, n'est jamais extraite ni conservée.
 
 ## DECP — étape d'entraînement ultérieure
 

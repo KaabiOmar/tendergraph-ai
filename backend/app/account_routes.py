@@ -34,6 +34,8 @@ from backend.app import profile_schemas as ps
 from backend.app.deps import current_auth, get_profile_repository, get_session, writer_auth
 from backend.app.routes import _execute_match
 from ingestion.boamp.client import BoampClient
+from ingestion.sirene import compare as sirene_compare
+from ingestion.sirene.client import SOURCE_URL as SIRENE_URL
 from ingestion.sirene.client import SireneClient, SireneError
 from storage import private_files
 from storage.database.models import (
@@ -402,6 +404,82 @@ def _lookup(client: SireneClient, siren: str):
     return found
 
 
+def _remember_sirene(company: Company, found) -> None:
+    """Garde le statut administratif et les valeurs publiques vues dans SIRENE."""
+    company.sirene_active = found.active
+    company.sirene_checked_at = datetime.now(UTC)
+    company.sirene_snapshot = sirene_compare.snapshot(found)
+
+
+def _sirene_check(repo: ProfileRepository, company: Company) -> ps.SireneCheck:
+    hq = (
+        repo.session.query(CompanyLocation)
+        .filter(
+            CompanyLocation.company_id == company.id,
+            CompanyLocation.organization_id == repo.organization_id,
+            CompanyLocation.kind == "headquarters",
+        )
+        .first()
+    )
+    snapshot = company.sirene_snapshot or {}
+    # Le contrôle porte sur le SIREN vu lors de la vérification : un SIREN changé depuis
+    # rend l'ancien contrôle caduc
+    stale = not snapshot or snapshot.get("siren") != company.siren
+    found = (
+        []
+        if stale
+        else sirene_compare.differences(
+            {
+                f: getattr(company, f)
+                for f in ("name", "siret", "legal_form", "naf_code", "size_band")
+            },
+            (hq.postal_code, hq.city, hq.department) if hq else None,
+            snapshot,
+        )
+    )
+    return ps.SireneCheck(
+        siren=company.siren,
+        checked_at=None if stale else company.sirene_checked_at,
+        active=None if stale else company.sirene_active,
+        differences=[ps.SireneDifference(**d.__dict__) for d in found],
+        source_url=SIRENE_URL.format(siren=company.siren) if company.siren else None,
+    )
+
+
+@router.get(
+    "/companies/{company_id}/sirene/check",
+    response_model=ps.SireneCheck,
+    tags=["onboarding"],
+)
+def sirene_check_status(
+    company_id: uuid.UUID,
+    _: auth.AuthContext = Depends(current_auth),
+    repo: ProfileRepository = Depends(get_profile_repository),
+) -> ps.SireneCheck:
+    """Dernier contrôle connu, sans appel à SIRENE."""
+    return _sirene_check(repo, _company(repo, company_id))
+
+
+@router.post(
+    "/companies/{company_id}/sirene/check",
+    response_model=ps.SireneCheck,
+    tags=["onboarding"],
+)
+def sirene_check(
+    company_id: uuid.UUID,
+    _: auth.AuthContext = Depends(writer_auth),
+    repo: ProfileRepository = Depends(get_profile_repository),
+    client: SireneClient = Depends(sirene_client),
+) -> ps.SireneCheck:
+    """Relit SIRENE pour le SIREN du profil ; ne modifie aucun champ du profil."""
+    company = _company(repo, company_id)
+    if not company.siren:
+        raise HTTPException(status_code=422, detail="Renseigner d'abord le SIREN de l'entreprise")
+    _remember_sirene(company, _lookup(client, company.siren))
+    repo.session.flush()
+    return _sirene_check(repo, company)
+
+
 @router.get("/sirene/{siren}", response_model=ps.SireneSuggestion, tags=["onboarding"])
 def sirene_lookup(
     siren: str,
@@ -443,6 +521,7 @@ def sirene_apply(
     c = _lookup(client, body.siren)
     applied: list[str] = ["siren"]
     company.siren = c.siren
+    _remember_sirene(company, c)
     if company.siret and not company.siret.startswith(c.siren):
         # SIRET d'une autre entreprise : il devient inconnu plutôt qu'incohérent
         company.siret = None

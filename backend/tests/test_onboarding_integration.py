@@ -481,3 +481,70 @@ def test_sirene_for_another_company_clears_an_inconsistent_siret():
     identity = applied.json()["identity"]
     assert identity["siren"] == "480980358" and identity["siret"] is None
     assert client.get(f"/api/v1/companies/{cid}/onboarding").status_code == 200
+
+
+class ChangedSirene(FakeSirene):
+    """SIRENE après coup : activité changée, siège déménagé, entreprise cessée."""
+
+    def lookup(self, siren):
+        from dataclasses import replace
+
+        found = super().lookup(siren)
+        return found and replace(
+            found, naf_code="62.01Z", headquarters_postal_code="69003",
+            headquarters_city="LYON", headquarters_department="69", active=False,
+        )  # fmt: skip
+
+
+def test_sirene_recheck_reports_changes_and_closure_without_touching_the_profile():
+    client, me = signup()
+    cid = me["company_id"]
+    base = f"/api/v1/companies/{cid}/sirene"
+    assert client.post(f"{base}/check").status_code == 422  # pas encore de SIREN
+    assert client.get(f"{base}/check").json()["checked_at"] is None
+
+    client.app.dependency_overrides[account_routes.sirene_client] = FakeSirene
+    client.post(
+        f"{base}/apply", json={"siren": "480980358", "fields": ["name", "naf_code", "headquarters"]}
+    )
+    first = client.get(f"{base}/check").json()
+    assert first["active"] is True and first["checked_at"]
+    # Champs non appliqués à l'onboarding : proposés, jamais imposés
+    assert {d["field"] for d in first["differences"]} == {"siret", "legal_form", "size_band"}
+
+    client.app.dependency_overrides[account_routes.sirene_client] = ChangedSirene
+    checked = client.post(f"{base}/check").json()
+    assert checked["active"] is False
+    found = {d["field"]: d for d in checked["differences"]}
+    assert (found["naf_code"]["profile"], found["naf_code"]["sirene"]) == ("63.12Z", "62.01Z")
+    assert found["headquarters"]["sirene"] == "69003 LYON"
+    state = client.get(f"/api/v1/companies/{cid}/onboarding").json()
+    assert state["identity"]["naf_code"] == "63.12Z"  # rien n'est écrit sans confirmation
+
+    client.post(
+        f"{base}/apply", json={"siren": "480980358", "fields": ["naf_code", "headquarters"]}
+    )
+    after = {d["field"] for d in client.get(f"{base}/check").json()["differences"]}
+    assert after == {"siret", "legal_form", "size_band"}
+
+    intruder, _ = signup()
+    assert intruder.get(f"{base}/check").status_code == 404
+    assert intruder.post(f"{base}/check").status_code in (403, 404)
+
+
+def test_periodic_sirene_recheck_stores_status_without_changing_the_profile():
+    from scripts.sirene_recheck import recheck
+
+    client, me = signup()
+    cid = me["company_id"]
+    client.app.dependency_overrides[account_routes.sirene_client] = FakeSirene
+    client.post(
+        f"/api/v1/companies/{cid}/sirene/apply", json={"siren": "480980358", "fields": ["naf_code"]}
+    )
+
+    stats = recheck(ChangedSirene())
+    assert stats["checked"] >= 1 and stats["ceased"] >= 1 and stats["errors"] == 0
+    check = client.get(f"/api/v1/companies/{cid}/sirene/check").json()
+    assert check["active"] is False and "naf_code" in {d["field"] for d in check["differences"]}
+    state = client.get(f"/api/v1/companies/{cid}/onboarding").json()
+    assert state["identity"]["naf_code"] == "63.12Z"

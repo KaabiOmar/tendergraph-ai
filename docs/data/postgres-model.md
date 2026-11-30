@@ -38,6 +38,10 @@ par la migration.
 | `company_documents` | Documents privés : métadonnées et empreinte SHA-256 ; le fichier est dans le stockage privé (ADR-0006), jamais dans le Data Lake |
 | `profile_versions` | Instantané JSON du profil à chaque validation, empreinte complète et empreinte des seules données lues par le moteur |
 
+`companies` garde aussi le dernier contrôle SIRENE (`sirene_active`,
+`sirene_checked_at`, `sirene_snapshot` : valeurs publiques vues, comparées au profil
+sans appel réseau ; mis à jour par l'application des champs SIRENE, le bouton
+« Revérifier » et `make sirene-recheck`).
 `companies` porte aussi l'identité (SIRET, NAF, taille, site, langues), les
 domaines (descripteurs BOAMP), la capacité, `provenance` (champ -> source,
 validation, date), l'étape d'onboarding et la version courante du profil.

@@ -102,6 +102,10 @@ class Company(Timestamped, Base):
     technical_means: Mapped[str | None] = mapped_column(Text)
     # --- onboarding et versions ---
     provenance: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    # --- dernier contrôle SIRENE (statut administratif, valeurs publiques vues) ---
+    sirene_active: Mapped[bool | None] = mapped_column(Boolean)
+    sirene_checked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    sirene_snapshot: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
     onboarding_step: Mapped[str] = mapped_column(String(30), default="identity")
     onboarding_completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     profile_version: Mapped[int] = mapped_column(Integer, default=0)

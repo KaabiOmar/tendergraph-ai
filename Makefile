@@ -5,7 +5,7 @@ TF_DIR := infrastructure/terraform
 
 .PHONY: help check-env setup up down reset ps logs db-check kafka-check \
         lint fmt test smoke tf-fmt tf-validate schemas \
-        kafka-topics collect-backfill collect-incremental ted-backfill ted-incremental nuts-table \
+        kafka-topics collect-backfill collect-incremental ted-backfill ted-incremental nuts-table sirene-recheck \
         spark-batch spark-stream \
         db-migrate db-load demo-profile index awards-collect train-dataset train models mlflow-ui outbox-relay \
         match api api-schema test-integration \
@@ -76,6 +76,9 @@ ted-incremental:  ## Collecte TED depuis la dernière date collectée
 
 nuts-table:  ## Réapprend la table NUTS 3 -> département depuis bronze/ (ADR-0018)
 	uv run python -m scripts.build_nuts_departments
+
+sirene-recheck:  ## Relit SIRENE pour chaque entreprise (statut, écarts proposés ; hebdomadaire)
+	uv run --env-file .env python -m scripts.sirene_recheck
 
 spark-batch:  ## Spark batch : bronze/{boamp,ted} -> silver/tenders (reconstruction complète)
 	uv run --env-file .env --group streaming python -m streaming.spark.batch_job

@@ -458,6 +458,24 @@ class SireneApply(Strict):
     fields: list[SireneField] = Field(min_length=1)
 
 
+class SireneDifference(BaseModel):
+    field: SireneField
+    label: str
+    profile: str | None = Field(description="Valeur actuelle du profil (None : non renseignée)")
+    sirene: str
+
+
+class SireneCheck(BaseModel):
+    """Dernier contrôle du profil contre SIRENE ; les écarts sont proposés, jamais
+    appliqués sans confirmation (`POST /companies/{id}/sirene/apply`)."""
+
+    siren: str | None
+    checked_at: datetime | None = Field(description="None : jamais contrôlé")
+    active: bool | None = Field(description="False : entreprise cessée selon SIRENE")
+    differences: list[SireneDifference]
+    source_url: str | None
+
+
 class AwardCandidate(BaseModel):
     """Avis d'attribution BOAMP où l'entreprise apparaît comme titulaire."""
 

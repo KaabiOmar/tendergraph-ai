@@ -695,6 +695,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/companies/{company_id}/sirene/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sirene Check Status
+         * @description Dernier contrôle connu, sans appel à SIRENE.
+         */
+        get: operations["sirene_check_status_api_v1_companies__company_id__sirene_check_get"];
+        put?: never;
+        /**
+         * Sirene Check
+         * @description Relit SIRENE pour le SIREN du profil ; ne modifie aucun champ du profil.
+         */
+        post: operations["sirene_check_api_v1_companies__company_id__sirene_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboard": {
         parameters: {
             query?: never;
@@ -2681,6 +2705,46 @@ export interface components {
             fields: ("name" | "siret" | "legal_form" | "naf_code" | "size_band" | "headquarters")[];
             /** Siren */
             siren: string;
+        };
+        /**
+         * SireneCheck
+         * @description Dernier contrôle du profil contre SIRENE ; les écarts sont proposés, jamais
+         *     appliqués sans confirmation (`POST /companies/{id}/sirene/apply`).
+         */
+        SireneCheck: {
+            /**
+             * Active
+             * @description False : entreprise cessée selon SIRENE
+             */
+            active: boolean | null;
+            /**
+             * Checked At
+             * @description None : jamais contrôlé
+             */
+            checked_at: string | null;
+            /** Differences */
+            differences: components["schemas"]["SireneDifference"][];
+            /** Siren */
+            siren: string | null;
+            /** Source Url */
+            source_url: string | null;
+        };
+        /** SireneDifference */
+        SireneDifference: {
+            /**
+             * Field
+             * @enum {string}
+             */
+            field: "name" | "siret" | "legal_form" | "naf_code" | "size_band" | "headquarters";
+            /** Label */
+            label: string;
+            /**
+             * Profile
+             * @description Valeur actuelle du profil (None : non renseignée)
+             */
+            profile: string | null;
+            /** Sirene */
+            sirene: string;
         };
         /**
          * SireneSuggestion
@@ -5889,6 +5953,158 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OnboardingState"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sirene_check_status_api_v1_companies__company_id__sirene_check_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SireneCheck"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sirene_check_api_v1_companies__company_id__sirene_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                company_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SireneCheck"];
                 };
             };
             /** @description Bad Request */

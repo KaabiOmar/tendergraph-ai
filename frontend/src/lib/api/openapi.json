@@ -5041,6 +5041,118 @@
         "title": "SireneApply",
         "type": "object"
       },
+      "SireneCheck": {
+        "description": "Dernier contrôle du profil contre SIRENE ; les écarts sont proposés, jamais\nappliqués sans confirmation (`POST /companies/{id}/sirene/apply`).",
+        "properties": {
+          "active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "False : entreprise cessée selon SIRENE",
+            "title": "Active"
+          },
+          "checked_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None : jamais contrôlé",
+            "title": "Checked At"
+          },
+          "differences": {
+            "items": {
+              "$ref": "#/components/schemas/SireneDifference"
+            },
+            "title": "Differences",
+            "type": "array"
+          },
+          "siren": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Siren"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "required": [
+          "siren",
+          "checked_at",
+          "active",
+          "differences",
+          "source_url"
+        ],
+        "title": "SireneCheck",
+        "type": "object"
+      },
+      "SireneDifference": {
+        "properties": {
+          "field": {
+            "enum": [
+              "name",
+              "siret",
+              "legal_form",
+              "naf_code",
+              "size_band",
+              "headquarters"
+            ],
+            "title": "Field",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Valeur actuelle du profil (None : non renseignée)",
+            "title": "Profile"
+          },
+          "sirene": {
+            "title": "Sirene",
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "label",
+          "profile",
+          "sirene"
+        ],
+        "title": "SireneDifference",
+        "type": "object"
+      },
       "SireneSuggestion": {
         "description": "Champs publics proposés au préremplissage ; jamais appliqués sans confirmation.",
         "properties": {
@@ -8850,6 +8962,152 @@
           }
         },
         "summary": "Sirene Apply",
+        "tags": [
+          "onboarding"
+        ]
+      }
+    },
+    "/api/v1/companies/{company_id}/sirene/check": {
+      "get": {
+        "description": "Dernier contrôle connu, sans appel à SIRENE.",
+        "operationId": "sirene_check_status_api_v1_companies__company_id__sirene_check_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Company Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SireneCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sirene Check Status",
+        "tags": [
+          "onboarding"
+        ]
+      },
+      "post": {
+        "description": "Relit SIRENE pour le SIREN du profil ; ne modifie aucun champ du profil.",
+        "operationId": "sirene_check_api_v1_companies__company_id__sirene_check_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "company_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Company Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SireneCheck"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/problem+json": {}
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sirene Check",
         "tags": [
           "onboarding"
         ]

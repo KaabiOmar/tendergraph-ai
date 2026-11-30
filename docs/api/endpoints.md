@@ -94,7 +94,9 @@ Les recommandations portent aussi `initial_rank`, `initial_overall`,
 | GET | `/companies/{id}/profile-completeness` | `Completeness` (pourcentage, minimum manquant, impact de chaque section) |
 | GET | `/companies/{id}/profile-versions` | Historique des versions |
 | GET | `/sirene/{siren}` | `SireneSuggestion` : champs publics proposés, rien n'est écrit |
-| POST | `/companies/{id}/sirene/apply` | Applique les seuls champs confirmés, relus côté serveur ; provenance `sirene` |
+| POST | `/companies/{id}/sirene/apply` | Applique les seuls champs confirmés, relus côté serveur ; provenance `sirene` ; garde le statut et les valeurs vues |
+| GET | `/companies/{id}/sirene/check` | `SireneCheck` : dernier contrôle connu (sans appel à SIRENE) — statut administratif (`active: false` = cessée), écarts profil / SIRENE proposés |
+| POST | `/companies/{id}/sirene/check` | Relit SIRENE pour le SIREN du profil ; ne modifie aucun champ ; `422` sans SIREN |
 | GET | `/companies/{id}/award-candidates?name=` | Avis d'attribution BOAMP qui citent ce nom parmi les titulaires |
 | POST | `/companies/{id}/award-imports` | Importe les avis choisis comme références `boamp_award` ; compétences déduites recalculées |
 | DELETE | `/companies/{id}/references/{ref_id}` | `204` |

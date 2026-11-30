@@ -7,6 +7,7 @@ import { settle, type Schemas } from "@/lib/api/client";
 import { requireUser, serverApi } from "@/lib/api/server";
 import { formatDay } from "@/lib/format";
 import { skillKindLabel } from "@/lib/labels";
+import { SireneStatus } from "@/components/sirene-status";
 
 export const metadata = { title: "Profil entreprise" };
 
@@ -58,6 +59,7 @@ async function Profile() {
   const res = await settle(api.GET("/api/v1/companies/me"));
   if (!res.ok) return <ProblemPanel problem={res.problem} context="Profil indisponible" />;
   const p = res.data;
+  const sirene = await settle(api.GET("/api/v1/companies/{company_id}/sirene/check", { params: { path: { company_id: p.id } } }));
   const kinds = [...new Set(p.skills.map((s) => s.kind))].sort(
     (a, b) => (KIND_ORDER.indexOf(a) + 1 || 99) - (KIND_ORDER.indexOf(b) + 1 || 99),
   );
@@ -73,6 +75,8 @@ async function Profile() {
           Modifier mon profil
         </Link>
       </div>
+
+      {sirene.ok ? <SireneStatus companyId={p.id} initial={sirene.data} /> : null}
 
       <Card>
         <CardTitle>Profil déclaré</CardTitle>
