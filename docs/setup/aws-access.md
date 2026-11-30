@@ -8,6 +8,12 @@
 - **Ne pas rejoindre ni créer d'AWS Organization** : sur un compte Free Plan,
   cela bascule le compte en Paid Plan et met fin aux crédits Free Tier.
 - Aucun `terraform apply` sans accord explicite de l'équipe sur le plan.
+- Infrastructure prévue et chiffrage : ADR-0020 et `docs/architecture/04-cout-aws.md`
+  (prix relus par `uv run --with ijson python -m scripts.aws_prices`, rapport par
+  `uv run python -m scripts.aws_cost`). Par défaut, aucune instance n'est créée.
+- Démonstration allumée à la main : `aws ec2 start-instances --instance-ids <id>
+  --profile tendergraph` puis `stop-instances` ; la sauvegarde part à 18 h 40, ou au démarrage suivant si
+  l'instance était éteinte à cette heure (minuteur systemd `Persistent=true`).
 
 ## Profil CLI nommé
 

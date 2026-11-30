@@ -1,5 +1,7 @@
-# Module `lambda`
+# Module `lambda` — non retenu pour l'instant (ADR-0020)
 
-Collecteurs planifiés (EventBridge Scheduler → Lambda) écrivant en `bronze/`.
-Kafka restant local au MVP, la Lambda écrit dans S3 ; un connecteur local
-rejoue ces fichiers vers Kafka si nécessaire. À arbitrer lors de l'implémentation.
+Les collecteurs écrivent dans un Data Lake local (`file://`) et publient sur Kafka :
+les faire tourner en Lambda demanderait d'abord un stockage S3 natif et une
+publication sans Kafka. Au prototype, la collecte tourne sur l'instance de
+démonstration (`scripts/refresh.py`). Ce module reste vide tant que ce chantier
+n'est pas décidé.

@@ -165,6 +165,10 @@ Cognito reste une option documentée (ADR-0010).
 
 ## Architecture AWS cible
 
+> Première étape retenue pour la démonstration, à coût borné : une seule instance
+> EC2 avec la pile Docker Compose et des sauvegardes S3 (ADR-0020, chiffrage
+> `04-cout-aws.md`). Le schéma ci-dessous reste la cible.
+
 ```mermaid
 flowchart LR
   EB[EventBridge Scheduler] --> LC[Lambda collecteurs] --> S3D[(S3 Data Lake)]

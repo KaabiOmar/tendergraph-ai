@@ -1,1 +1,9 @@
 aws_profile = "tendergraph"
+
+# Instance de démonstration : seulement après accord de l'équipe sur le coût
+# (docs/architecture/04-cout-aws.md)
+enable_demo_instance = false
+# Allumage automatique 8 h - 19 h les jours ouvrés (sinon : aws ec2 start-instances)
+enable_work_hours_schedule = false
+# alert_email        = "equipe@example.org"
+# github_repository  = "proprietaire/tendergraph-ai"

@@ -1,0 +1,43 @@
+#!/bin/bash
+# Préparation de l'instance de démonstration (exécuté une fois au premier démarrage).
+# Le code est déployé ensuite par GitHub Actions (SSM) ou à la main par Session
+# Manager ; les secrets (.env) ne passent jamais par ce script.
+set -euo pipefail
+dnf install -y docker git
+systemctl enable --now docker
+mkdir -p /usr/local/lib/docker/cli-plugins
+curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64" \
+  -o /usr/local/lib/docker/cli-plugins/docker-compose
+chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+mkdir -p /opt/tendergraph
+
+# Sauvegarde nocturne chiffrée vers S3 (versionnée, anciennes versions expirées)
+cat > /usr/local/bin/tendergraph-backup <<'SCRIPT'
+#!/bin/bash
+set -euo pipefail
+cd /opt/tendergraph/app
+docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > /opt/tendergraph/postgres.dump
+aws s3 cp /opt/tendergraph/postgres.dump "s3://${backup_bucket}/postgres/postgres.dump" --region "${region}"
+aws s3 sync data/lake "s3://${backup_bucket}/lake" --region "${region}" --exclude "_state/checkpoints/*"
+aws s3 sync data/private "s3://${backup_bucket}/private" --region "${region}"
+SCRIPT
+chmod +x /usr/local/bin/tendergraph-backup
+
+cat > /etc/systemd/system/tendergraph-backup.service <<'UNIT'
+[Unit]
+Description=Sauvegarde TenderGraph vers S3
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/tendergraph-backup
+UNIT
+cat > /etc/systemd/system/tendergraph-backup.timer <<'UNIT'
+[Unit]
+Description=Sauvegarde TenderGraph (avant l'arrêt du soir)
+[Timer]
+OnCalendar=Mon..Fri 18:40 Europe/Paris
+Persistent=true
+[Install]
+WantedBy=timers.target
+UNIT
+systemctl daemon-reload
+systemctl enable --now tendergraph-backup.timer

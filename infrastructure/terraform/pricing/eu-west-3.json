@@ -1,0 +1,132 @@
+{
+ "region": "eu-west-3",
+ "fetched": "2026-11-30T23:15:33+00:00",
+ "prices": [
+  {
+   "name": "ec2:t3.xlarge",
+   "sku": "F7CBG2583W59W7F3",
+   "unit": "Hrs",
+   "usd": 0.1888,
+   "begin_range": "0",
+   "description": "$0.1888 per On Demand Linux t3.xlarge Instance Hour",
+   "effective": "2026-11-01T00:00:00Z"
+  },
+  {
+   "name": "ebs:gp3-gb-month",
+   "sku": "XCKADFE99D2BK5V6",
+   "unit": "GB-Mo",
+   "usd": 0.0928,
+   "begin_range": "0",
+   "description": "$0.0928 per GB-month of General Purpose (gp3) provisioned storage - EU (Paris)",
+   "effective": "2026-11-01T00:00:00Z"
+  },
+  {
+   "name": "ec2:t3.medium",
+   "sku": "89YAB55PARJAUR5B",
+   "unit": "Hrs",
+   "usd": 0.0472,
+   "begin_range": "0",
+   "description": "$0.0472 per On Demand Linux t3.medium Instance Hour",
+   "effective": "2026-11-01T00:00:00Z"
+  },
+  {
+   "name": "ebs:snapshot-gb-month",
+   "sku": "DR59YGEVAG4VV4RA",
+   "unit": "GB-Mo",
+   "usd": 0.053,
+   "begin_range": "0",
+   "description": "$0.053 per GB-Month of snapshot data stored",
+   "effective": "2026-11-01T00:00:00Z"
+  },
+  {
+   "name": "ec2:t3.large",
+   "sku": "C6JVMHC6VEXQF3QH",
+   "unit": "Hrs",
+   "usd": 0.0944,
+   "begin_range": "0",
+   "description": "$0.0944 per On Demand Linux t3.large Instance Hour",
+   "effective": "2026-11-01T00:00:00Z"
+  },
+  {
+   "name": "vpc:public-ipv4-hour",
+   "sku": "T7GTF6TYY473HUA4",
+   "unit": "Hrs",
+   "usd": 0.005,
+   "begin_range": "0",
+   "description": "$0.005 per In-use public IPv4 address per hour",
+   "effective": "2026-11-17T00:00:00Z"
+  },
+  {
+   "name": "s3:standard-gb-month",
+   "sku": "4PMVMK58J94ER67S",
+   "unit": "GB-Mo",
+   "usd": 0.024,
+   "begin_range": "0",
+   "description": "$0.024 per GB - first 50 TB / month of storage used",
+   "effective": "2026-11-01T00:00:00Z"
+  },
+  {
+   "name": "s3:standard-gb-month",
+   "sku": "4PMVMK58J94ER67S",
+   "unit": "GB-Mo",
+   "usd": 0.023,
+   "begin_range": "51200",
+   "description": "$0.023 per GB - next 450 TB / month of storage used",
+   "effective": "2026-11-01T00:00:00Z"
+  },
+  {
+   "name": "s3:standard-gb-month",
+   "sku": "4PMVMK58J94ER67S",
+   "unit": "GB-Mo",
+   "usd": 0.022,
+   "begin_range": "512000",
+   "description": "$0.022 per GB - storage used / month over 500 TB",
+   "effective": "2026-11-01T00:00:00Z"
+  },
+  {
+   "name": "cloudwatch:alarm-month",
+   "sku": "FCH8WPMWVXA4B6VM",
+   "unit": "Alarms",
+   "usd": 0.0,
+   "begin_range": "0",
+   "description": "Global",
+   "effective": "2026-11-01T00:00:00Z"
+  },
+  {
+   "name": "cloudwatch:logs-ingest-gb",
+   "sku": "BN4XSGJA9MMZKCP7",
+   "unit": "GB",
+   "usd": 0.5985,
+   "begin_range": "0",
+   "description": "$0.5985 per GB custom log data ingested in Standard log class - EU (Paris)",
+   "effective": "2026-11-01T00:00:00Z"
+  },
+  {
+   "name": "cloudwatch:alarm-month",
+   "sku": "UXRHCNMUCGV73M7Q",
+   "unit": "Alarms",
+   "usd": 0.1,
+   "begin_range": "0",
+   "description": "$0.10 per alarm metric month (standard resolution) - EU (Paris)",
+   "effective": "2026-11-01T00:00:00Z"
+  },
+  {
+   "name": "scheduler:invocation",
+   "sku": "U6SJDT6D53EY8BQM",
+   "unit": "Invocations",
+   "usd": 0.0,
+   "begin_range": "0",
+   "description": "$0 for the first 14 million scheduled invocations",
+   "effective": "2026-11-01T00:00:00Z"
+  },
+  {
+   "name": "scheduler:invocation",
+   "sku": "U6SJDT6D53EY8BQM",
+   "unit": "Invocations",
+   "usd": 1.2e-06,
+   "begin_range": "14000000",
+   "description": "$1.20 per million scheduled invocations in EU (Paris)",
+   "effective": "2026-11-01T00:00:00Z"
+  }
+ ]
+}
