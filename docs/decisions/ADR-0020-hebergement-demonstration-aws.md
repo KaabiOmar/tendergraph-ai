@@ -15,7 +15,8 @@
     défaut, IPv4 publique attribuée au démarrage (facturée seulement quand l'instance
     tourne), ports 80/443 seulement, aucun SSH (Session Manager), disque chiffré,
     IMDSv2 imposé.
-  - **S3 pour les sauvegardes**, pas encore comme stockage applicatif : bucket
+  - **S3 pour les sauvegardes**, pas encore comme stockage applicatif (les deux
+    buckets d'ADR-0006 restent la cible, quand le code saura écrire dans S3) : bucket
     chiffré, privé, HTTPS seul, versionné, anciennes versions expirées à 14 jours ;
     synchronisation chaque soir (Data Lake, dump PostgreSQL, documents privés).
   - **Allumage maîtrisé** : par défaut à la main ; en option, EventBridge Scheduler

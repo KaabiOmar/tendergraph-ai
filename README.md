@@ -45,6 +45,8 @@ Projet de Master 2 Big Data & Intelligence Artificielle — ESGI, réalisé à t
 | [Lancer le prototype](docs/setup/prototype.md) | Données, API, frontend, boucle incrémentale, tests |
 | [Cahier des charges](docs/cahier-des-charges.md) | Exigences complètes et permanentes du projet |
 | [Évaluation préliminaire](ai/evaluation/reports/preliminary.md) | Mesures sur étiquette faible et leurs limites |
+| [Rapport (brouillon)](docs/rapport/rapport-brouillon.md) | Architecture, résultats mesurés, coûts ; parties à rédiger par l'équipe signalées |
+| [Coût AWS](docs/architecture/04-cout-aws.md) | Chiffrage de la démonstration à partir des prix publics |
 | [Accès AWS](docs/setup/aws-access.md) | Profils CLI, MFA, règles Free Plan |
 
 ## Démarrage rapide
