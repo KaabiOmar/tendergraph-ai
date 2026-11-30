@@ -94,3 +94,11 @@ retours).
 
 - Le profil de démonstration est déduit des marchés publics remportés par une
   entreprise réelle (`ai/profiles/from_awards.py`), présenté comme tel.
+
+## Annotation (privé, par organisation)
+
+| Table | Rôle |
+|---|---|
+| `annotation_campaigns` | Campagne : nom, protocole de construction (entreprises, profondeur, méthodes, version du modèle) |
+| `annotation_items` | Avis à juger pour une entreprise anonymisée (`company_ref` haché, libellé « Entreprise n° k »), profil (marchés antérieurs), avis, rang de chaque méthode et issue réelle (cachés aux annotateurs), ordre de présentation |
+| `annotation_judgments` | Note 0-3 d'un annotateur (une par avis et par personne, `CHECK` 0-3), commentaire |

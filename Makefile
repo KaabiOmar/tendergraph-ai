@@ -6,6 +6,7 @@ TF_DIR := infrastructure/terraform
 .PHONY: help check-env setup up down reset ps logs db-check kafka-check \
         lint fmt test smoke tf-fmt tf-validate schemas \
         kafka-topics collect-backfill collect-incremental ted-backfill ted-incremental nuts-table sirene-recheck \
+        annotation-campaign annotation-report \
         spark-batch spark-stream \
         db-migrate db-load demo-profile index awards-collect train-dataset train models mlflow-ui outbox-relay \
         match api api-schema test-integration \
@@ -76,6 +77,12 @@ ted-incremental:  ## Collecte TED depuis la dernière date collectée
 
 nuts-table:  ## Réapprend la table NUTS 3 -> département depuis bronze/ (ADR-0018)
 	uv run python -m scripts.build_nuts_departments
+
+annotation-campaign:  ## Crée une campagne d'annotation pour l'organisation ORG (20 entreprises, top 10)
+	uv run --env-file .env --group ml python -m ai.evaluation.annotation_campaign create --organization "$(ORG)"
+
+annotation-report:  ## Écrit ai/evaluation/reports/annotation.md pour la campagne CAMPAIGN
+	uv run --env-file .env --group ml python -m ai.evaluation.annotation_campaign report --campaign $(CAMPAIGN)
 
 sirene-recheck:  ## Relit SIRENE pour chaque entreprise (statut, écarts proposés ; hebdomadaire)
 	uv run --env-file .env python -m scripts.sirene_recheck

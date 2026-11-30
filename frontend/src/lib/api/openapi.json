@@ -1,6 +1,67 @@
 {
   "components": {
     "schemas": {
+      "Agreement": {
+        "properties": {
+          "exact": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Exact"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "relevant_agreement": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Relevant Agreement"
+          },
+          "weighted_kappa": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weighted Kappa"
+          },
+          "within_one": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Within One"
+          }
+        },
+        "required": [
+          "items",
+          "exact",
+          "within_one",
+          "relevant_agreement",
+          "weighted_kappa"
+        ],
+        "title": "Agreement",
+        "type": "object"
+      },
       "AmountSummary": {
         "properties": {
           "total_eur": {
@@ -394,6 +455,79 @@
           "files"
         ],
         "title": "Body_upload_documents_api_v1_applications__application_id__documents_post",
+        "type": "object"
+      },
+      "CampaignOut": {
+        "properties": {
+          "annotators": {
+            "title": "Annotators",
+            "type": "integer"
+          },
+          "can_view_report": {
+            "default": false,
+            "description": "Résultats réservés aux responsables : pendant la campagne, ils trahiraient l'issue des avis jugés",
+            "title": "Can View Report",
+            "type": "boolean"
+          },
+          "companies": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Companies"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "depth": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Depth"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "judgments": {
+            "title": "Judgments",
+            "type": "integer"
+          },
+          "my_judgments": {
+            "title": "My Judgments",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "items",
+          "my_judgments",
+          "judgments",
+          "annotators"
+        ],
+        "title": "CampaignOut",
         "type": "object"
       },
       "CapacityPatch": {
@@ -2374,6 +2508,77 @@
         "title": "ImportOut",
         "type": "object"
       },
+      "ItemOut": {
+        "properties": {
+          "company_label": {
+            "description": "Entreprise anonymisée (jamais son nom)",
+            "title": "Company Label",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "notice": {
+            "additionalProperties": true,
+            "description": "Avis à juger",
+            "title": "Notice",
+            "type": "object"
+          },
+          "position": {
+            "title": "Position",
+            "type": "integer"
+          },
+          "profile": {
+            "description": "Marchés remportés auparavant",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Profile",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "position",
+          "company_label",
+          "profile",
+          "notice"
+        ],
+        "title": "ItemOut",
+        "type": "object"
+      },
+      "JudgmentIn": {
+        "additionalProperties": false,
+        "properties": {
+          "comment": {
+            "anyOf": [
+              {
+                "maxLength": 2000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment"
+          },
+          "grade": {
+            "description": "0 hors sujet, 1 adjacent, 2 pertinent, 3 cœur de métier",
+            "maximum": 3.0,
+            "minimum": 0.0,
+            "title": "Grade",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "grade"
+        ],
+        "title": "JudgmentIn",
+        "type": "object"
+      },
       "LocationIn": {
         "additionalProperties": false,
         "properties": {
@@ -2926,6 +3131,44 @@
           "onboarding_step"
         ],
         "title": "Me",
+        "type": "object"
+      },
+      "MethodMetrics": {
+        "properties": {
+          "MRR": {
+            "title": "Mrr",
+            "type": "number"
+          },
+          "P@10": {
+            "title": "P@10",
+            "type": "number"
+          },
+          "P@5": {
+            "title": "P@5",
+            "type": "number"
+          },
+          "companies": {
+            "title": "Companies",
+            "type": "integer"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "nDCG@10": {
+            "title": "Ndcg@10",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "companies",
+          "P@5",
+          "P@10",
+          "MRR",
+          "nDCG@10"
+        ],
+        "title": "MethodMetrics",
         "type": "object"
       },
       "ModelExplanation": {
@@ -4374,6 +4617,60 @@
         "title": "ReferencesStep",
         "type": "object"
       },
+      "ReportOut": {
+        "properties": {
+          "agreement": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Agreement"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "annotators": {
+            "title": "Annotators",
+            "type": "integer"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "judged_items": {
+            "title": "Judged Items",
+            "type": "integer"
+          },
+          "methods": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MethodMetrics"
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "won_judged": {
+            "description": "Avis jugés que l'entreprise a réellement remportés",
+            "title": "Won Judged",
+            "type": "integer"
+          },
+          "won_judged_relevant": {
+            "description": "… dont jugés pertinents (note ≥ 2)",
+            "title": "Won Judged Relevant",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "judged_items",
+          "annotators",
+          "methods",
+          "agreement",
+          "won_judged",
+          "won_judged_relevant"
+        ],
+        "title": "ReportOut",
+        "type": "object"
+      },
       "RequirementCreate": {
         "additionalProperties": false,
         "properties": {
@@ -5643,6 +5940,54 @@
         "title": "SkillsStep",
         "type": "object"
       },
+      "TaskOut": {
+        "properties": {
+          "campaign": {
+            "$ref": "#/components/schemas/CampaignOut"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ItemOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "None : tout est jugé"
+          },
+          "my_comment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Comment"
+          },
+          "my_grade": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "My Grade"
+          }
+        },
+        "required": [
+          "campaign",
+          "item",
+          "my_grade",
+          "my_comment"
+        ],
+        "title": "TaskOut",
+        "type": "object"
+      },
       "TemplateInfo": {
         "properties": {
           "code": {
@@ -6130,6 +6475,190 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/annotation/campaigns": {
+      "get": {
+        "operationId": "list_campaigns_api_v1_annotation_campaigns_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CampaignOut"
+                  },
+                  "title": "Response List Campaigns Api V1 Annotation Campaigns Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Campaigns",
+        "tags": [
+          "annotation"
+        ]
+      }
+    },
+    "/api/v1/annotation/campaigns/{campaign_id}/report": {
+      "get": {
+        "description": "Réservé aux responsables (owner, admin) : les métriques par méthode et le compte des\nmarchés remportés, relus après chaque note, révéleraient l'issue d'un avis.",
+        "operationId": "campaign_report_api_v1_annotation_campaigns__campaign_id__report_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Campaign Report",
+        "tags": [
+          "annotation"
+        ]
+      }
+    },
+    "/api/v1/annotation/campaigns/{campaign_id}/task": {
+      "get": {
+        "description": "Prochain avis non jugé par moi (ou `item_id` pour revenir sur une note).",
+        "operationId": "next_task_api_v1_annotation_campaigns__campaign_id__task_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campaign_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Campaign Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "item_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Item Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Next Task",
+        "tags": [
+          "annotation"
+        ]
+      }
+    },
+    "/api/v1/annotation/items/{item_id}/judgment": {
+      "put": {
+        "description": "Enregistre (ou corrige) ma note, puis renvoie l'avis suivant.",
+        "operationId": "put_judgment_api_v1_annotation_items__item_id__judgment_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JudgmentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TaskOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Put Judgment",
+        "tags": [
+          "annotation"
+        ]
+      }
+    },
     "/api/v1/applications": {
       "get": {
         "operationId": "list_applications_api_v1_applications_get",

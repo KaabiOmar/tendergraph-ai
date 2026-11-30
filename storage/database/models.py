@@ -17,6 +17,7 @@ from pgvector.sqlalchemy import Vector
 from sqlalchemy import (
     ARRAY,
     Boolean,
+    CheckConstraint,
     Computed,
     Date,
     DateTime,
@@ -816,3 +817,58 @@ class ApplicationExport(Base):
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL")
     )
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+# --- Annotation (évaluation humaine du classement, protocole d'évaluation point 4) ---
+
+
+class AnnotationCampaign(Base):
+    """Campagne d'annotation : un jeu d'avis à juger, propre à une organisation."""
+
+    __tablename__ = "annotation_campaigns"
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    name: Mapped[str] = mapped_column(String(200))
+    # Paramètres de construction (méthodes, profondeur, graine, modèle) : reproductible
+    protocol: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AnnotationItem(Base):
+    """Un avis à juger pour une entreprise ; méthode et issue réelle cachées aux annotateurs."""
+
+    __tablename__ = "annotation_items"
+    __table_args__ = (UniqueConstraint("campaign_id", "company_ref", "tender_uid"),)
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    campaign_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("annotation_campaigns.id", ondelete="CASCADE"), index=True
+    )
+    position: Mapped[int] = mapped_column(Integer)  # ordre de présentation
+    company_ref: Mapped[str] = mapped_column(String(32))  # identifiant haché, jamais un nom
+    company_label: Mapped[str] = mapped_column(String(50))
+    profile: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    tender_uid: Mapped[str] = mapped_column(String(100))
+    notice: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    ranks: Mapped[dict[str, int]] = mapped_column(JSONB, default=dict)  # méthode -> rang
+    won: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
+class AnnotationJudgment(Timestamped, Base):
+    """Note d'un annotateur : 0 hors sujet, 1 adjacent, 2 pertinent, 3 cœur de métier."""
+
+    __tablename__ = "annotation_judgments"
+    __table_args__ = (
+        UniqueConstraint("item_id", "user_id"),
+        CheckConstraint("grade BETWEEN 0 AND 3", name="ck_annotation_grade"),
+    )
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    item_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("annotation_items.id", ondelete="CASCADE"), index=True
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    grade: Mapped[int] = mapped_column(Integer)
+    comment: Mapped[str | None] = mapped_column(Text)

@@ -11,6 +11,7 @@ const LINKS = [
   { href: "/opportunites", label: "Opportunités" },
   { href: "/pipeline", label: "Pipeline" },
   { href: "/candidatures", label: "Candidatures" },
+  { href: "/annotation", label: "Annotation" },
   { href: "/profil", label: "Profil entreprise" },
 ];
 

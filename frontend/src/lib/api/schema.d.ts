@@ -4,6 +4,84 @@
  */
 
 export interface paths {
+    "/api/v1/annotation/campaigns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Campaigns */
+        get: operations["list_campaigns_api_v1_annotation_campaigns_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/annotation/campaigns/{campaign_id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Campaign Report
+         * @description Réservé aux responsables (owner, admin) : les métriques par méthode et le compte des
+         *     marchés remportés, relus après chaque note, révéleraient l'issue d'un avis.
+         */
+        get: operations["campaign_report_api_v1_annotation_campaigns__campaign_id__report_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/annotation/campaigns/{campaign_id}/task": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Next Task
+         * @description Prochain avis non jugé par moi (ou `item_id` pour revenir sur une note).
+         */
+        get: operations["next_task_api_v1_annotation_campaigns__campaign_id__task_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/annotation/items/{item_id}/judgment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Judgment
+         * @description Enregistre (ou corrige) ma note, puis renvoie l'avis suivant.
+         */
+        put: operations["put_judgment_api_v1_annotation_items__item_id__judgment_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/applications": {
         parameters: {
             query?: never;
@@ -1053,6 +1131,19 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Agreement */
+        Agreement: {
+            /** Exact */
+            exact: number | null;
+            /** Items */
+            items: number;
+            /** Relevant Agreement */
+            relevant_agreement: number | null;
+            /** Weighted Kappa */
+            weighted_kappa: number | null;
+            /** Within One */
+            within_one: number | null;
+        };
         /** AmountSummary */
         AmountSummary: {
             /** Total Eur */
@@ -1186,6 +1277,39 @@ export interface components {
         Body_upload_documents_api_v1_applications__application_id__documents_post: {
             /** Files */
             files: string[];
+        };
+        /** CampaignOut */
+        CampaignOut: {
+            /** Annotators */
+            annotators: number;
+            /**
+             * Can View Report
+             * @description Résultats réservés aux responsables : pendant la campagne, ils trahiraient l'issue des avis jugés
+             * @default false
+             */
+            can_view_report: boolean;
+            /** Companies */
+            companies?: number | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Depth */
+            depth?: number | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Items */
+            items: number;
+            /** Judgments */
+            judgments: number;
+            /** My Judgments */
+            my_judgments: number;
+            /** Name */
+            name: string;
         };
         /** CapacityPatch */
         CapacityPatch: {
@@ -1868,6 +1992,45 @@ export interface components {
             /** Skipped */
             skipped: string[];
         };
+        /** ItemOut */
+        ItemOut: {
+            /**
+             * Company Label
+             * @description Entreprise anonymisée (jamais son nom)
+             */
+            company_label: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Notice
+             * @description Avis à juger
+             */
+            notice: {
+                [key: string]: unknown;
+            };
+            /** Position */
+            position: number;
+            /**
+             * Profile
+             * @description Marchés remportés auparavant
+             */
+            profile: {
+                [key: string]: unknown;
+            }[];
+        };
+        /** JudgmentIn */
+        JudgmentIn: {
+            /** Comment */
+            comment?: string | null;
+            /**
+             * Grade
+             * @description 0 hors sujet, 1 adjacent, 2 pertinent, 3 cœur de métier
+             */
+            grade: number;
+        };
         /** LocationIn */
         LocationIn: {
             /** City */
@@ -2055,6 +2218,21 @@ export interface components {
              * Format: uuid
              */
             user_id: string;
+        };
+        /** MethodMetrics */
+        MethodMetrics: {
+            /** Mrr */
+            MRR: number;
+            /** P@10 */
+            "P@10": number;
+            /** P@5 */
+            "P@5": number;
+            /** Companies */
+            companies: number;
+            /** Label */
+            label: string;
+            /** Ndcg@10 */
+            "nDCG@10": number;
         };
         /** ModelExplanation */
         ModelExplanation: {
@@ -2491,6 +2669,30 @@ export interface components {
             /** Declared */
             declared?: components["schemas"]["ReferenceIn"][];
         };
+        /** ReportOut */
+        ReportOut: {
+            agreement: components["schemas"]["Agreement"] | null;
+            /** Annotators */
+            annotators: number;
+            /** Items */
+            items: number;
+            /** Judged Items */
+            judged_items: number;
+            /** Methods */
+            methods: {
+                [key: string]: components["schemas"]["MethodMetrics"];
+            };
+            /**
+             * Won Judged
+             * @description Avis jugés que l'entreprise a réellement remportés
+             */
+            won_judged: number;
+            /**
+             * Won Judged Relevant
+             * @description … dont jugés pertinents (note ≥ 2)
+             */
+            won_judged_relevant: number;
+        };
         /** RequirementCreate */
         RequirementCreate: {
             /**
@@ -2897,6 +3099,16 @@ export interface components {
             /** Validated Ids */
             validated_ids?: string[];
         };
+        /** TaskOut */
+        TaskOut: {
+            campaign: components["schemas"]["CampaignOut"];
+            /** @description None : tout est jugé */
+            item: components["schemas"]["ItemOut"] | null;
+            /** My Comment */
+            my_comment: string | null;
+            /** My Grade */
+            my_grade: number | null;
+        };
         /** TemplateInfo */
         TemplateInfo: {
             /** Code */
@@ -3060,6 +3272,125 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_campaigns_api_v1_annotation_campaigns_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CampaignOut"][];
+                };
+            };
+        };
+    };
+    campaign_report_api_v1_annotation_campaigns__campaign_id__report_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    next_task_api_v1_annotation_campaigns__campaign_id__task_get: {
+        parameters: {
+            query?: {
+                item_id?: string | null;
+            };
+            header?: never;
+            path: {
+                campaign_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_judgment_api_v1_annotation_items__item_id__judgment_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["JudgmentIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TaskOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_applications_api_v1_applications_get: {
         parameters: {
             query?: never;

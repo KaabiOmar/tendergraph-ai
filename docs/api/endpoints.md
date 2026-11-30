@@ -180,3 +180,12 @@ testés dans `backend/tests/test_onboarding_integration.py`.
   renvoie **409** sauf si `confirm_overwrite=true`.
 - `POST /export` sur un dossier non `validated` renvoie **409**.
 - Les réponses ne contiennent jamais d'indicateur « conforme » ou « éligible ».
+
+### Annotation (évaluation humaine du classement)
+
+| Méthode | Route | Réponse |
+|---|---|---|
+| GET | `/annotation/campaigns` | Campagnes de l'organisation, avec mes notes, le total et le nombre d'annotateurs |
+| GET | `/annotation/campaigns/{id}/task?item_id=` | Prochain avis non jugé par moi (ou celui demandé) : entreprise anonymisée, marchés antérieurs, avis ; jamais la méthode ni l'issue réelle |
+| PUT | `/annotation/items/{item_id}/judgment` | Ma note 0-3 (+ commentaire), remplacée si elle existe ; renvoie l'avis suivant |
+| GET | `/annotation/campaigns/{id}/report` | P@5, P@10, MRR, nDCG@10 par méthode sur les notes moyennes ; accord entre annotateurs ; contrôle sur les marchés remportés |
