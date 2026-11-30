@@ -180,3 +180,43 @@ def test_campaigns_are_isolated_between_organizations():
             )
             is not None
         )
+
+
+def test_llm_judgments_are_reported_apart_and_compared_with_humans():
+    owner, me = signup()
+    cid = campaign_for(me["organization_id"])
+    with session_scope() as s:
+        from storage.database.models import AnnotationItem
+
+        items = {
+            i.tender_uid: i.id
+            for i in s.scalars(
+                select(AnnotationItem).where(AnnotationItem.campaign_id == uuid.UUID(cid))
+            )
+        }
+        rows = [
+            {"item_id": str(items[u]), "grade": g, "reason": "test"}
+            for u, g in (("n1", 3), ("n2", 0), ("n3", 1))
+        ]
+        assert svc.record_llm_judgments(s, uuid.UUID(cid), "modele-test", "grille-v1", rows) == 3
+        with pytest.raises(svc.AnnotationError):
+            svc.record_llm_judgments(
+                s,
+                uuid.UUID(cid),
+                "modele-test",
+                "grille-v1",
+                [{"item_id": str(uuid.uuid4()), "grade": 1}],
+            )
+
+    report = owner.get(f"/api/v1/annotation/campaigns/{cid}/report").json()
+    assert report["judged_items"] == 0 and report["annotators"] == 0  # rien d'humain
+    assert report["llm"]["model"] == "modele-test" and report["llm"]["judged_items"] == 3
+    assert (
+        report["llm"]["methods"]["bm25"]["MRR"] == 1.0
+        and report["llm"]["agreement_with_humans"] is None
+    )
+
+    first = owner.get(f"/api/v1/annotation/campaigns/{cid}/task").json()["item"]
+    owner.put(f"/api/v1/annotation/items/{first['id']}/judgment", json={"grade": 3})
+    after = owner.get(f"/api/v1/annotation/campaigns/{cid}/report").json()
+    assert after["llm"]["agreement_with_humans"]["items"] == 1 and after["judged_items"] == 1

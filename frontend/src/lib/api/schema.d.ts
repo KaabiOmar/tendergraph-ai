@@ -2031,6 +2031,25 @@ export interface components {
              */
             grade: number;
         };
+        /** LlmReport */
+        LlmReport: {
+            /** @description Sur les avis notés par des humains et par le LLM */
+            agreement_with_humans: components["schemas"]["Agreement"] | null;
+            /** Judged Items */
+            judged_items: number;
+            /** Methods */
+            methods: {
+                [key: string]: components["schemas"]["MethodMetrics"];
+            };
+            /** Model */
+            model: string;
+            /** Rubric Version */
+            rubric_version: string;
+            /** Won Judged */
+            won_judged: number;
+            /** Won Judged Relevant */
+            won_judged_relevant: number;
+        };
         /** LocationIn */
         LocationIn: {
             /** City */
@@ -2678,6 +2697,8 @@ export interface components {
             items: number;
             /** Judged Items */
             judged_items: number;
+            /** @description Notes d'un LLM juge, mesurées à part (jamais mêlées aux notes humaines) */
+            llm?: components["schemas"]["LlmReport"] | null;
             /** Methods */
             methods: {
                 [key: string]: components["schemas"]["MethodMetrics"];

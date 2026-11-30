@@ -2579,6 +2579,59 @@
         "title": "JudgmentIn",
         "type": "object"
       },
+      "LlmReport": {
+        "properties": {
+          "agreement_with_humans": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Agreement"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Sur les avis notés par des humains et par le LLM"
+          },
+          "judged_items": {
+            "title": "Judged Items",
+            "type": "integer"
+          },
+          "methods": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/MethodMetrics"
+            },
+            "title": "Methods",
+            "type": "object"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "rubric_version": {
+            "title": "Rubric Version",
+            "type": "string"
+          },
+          "won_judged": {
+            "title": "Won Judged",
+            "type": "integer"
+          },
+          "won_judged_relevant": {
+            "title": "Won Judged Relevant",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "model",
+          "rubric_version",
+          "judged_items",
+          "methods",
+          "won_judged",
+          "won_judged_relevant",
+          "agreement_with_humans"
+        ],
+        "title": "LlmReport",
+        "type": "object"
+      },
       "LocationIn": {
         "additionalProperties": false,
         "properties": {
@@ -4640,6 +4693,17 @@
           "judged_items": {
             "title": "Judged Items",
             "type": "integer"
+          },
+          "llm": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LlmReport"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Notes d'un LLM juge, mesurées à part (jamais mêlées aux notes humaines)"
           },
           "methods": {
             "additionalProperties": {

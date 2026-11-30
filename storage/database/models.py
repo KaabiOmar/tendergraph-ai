@@ -872,3 +872,24 @@ class AnnotationJudgment(Timestamped, Base):
     )
     grade: Mapped[int] = mapped_column(Integer)
     comment: Mapped[str | None] = mapped_column(Text)
+
+
+class AnnotationLlmJudgment(Base):
+    """Note donnée par un modèle de langue (« LLM juge »), gardée À PART des notes
+    humaines : les mesures humaines n'en dépendent jamais."""
+
+    __tablename__ = "annotation_llm_judgments"
+    __table_args__ = (
+        UniqueConstraint("item_id", "model", "rubric_version"),
+        CheckConstraint("grade BETWEEN 0 AND 3", name="ck_annotation_llm_grade"),
+    )
+    id: Mapped[uuid.UUID] = _uuid_pk()
+    organization_id: Mapped[uuid.UUID] = _org_fk()
+    item_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("annotation_items.id", ondelete="CASCADE"), index=True
+    )
+    model: Mapped[str] = mapped_column(String(100))
+    rubric_version: Mapped[str] = mapped_column(String(40))
+    grade: Mapped[int] = mapped_column(Integer)
+    reason: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

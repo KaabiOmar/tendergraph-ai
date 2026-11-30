@@ -161,12 +161,31 @@ quantitative sur un corpus de DCE réels annotés (précision et rappel des exig
 
 ## 8. Évaluation humaine
 
-Le protocole prévoit de faire juger les premiers résultats de chaque méthode par
-deux personnes. L'outil est prêt : une campagne de **523 avis** (20 entreprises du
-test, 10 premiers de 4 méthodes) attend dans l'application, en aveugle (ni méthode,
-ni issue réelle, entreprise anonymisée). **[À FAIRE PAR L'ÉQUIPE]** : juger les 523
-avis à deux (≈ 3 h chacun), puis `make annotation-report CAMPAIGN=<id>` et reporter
-ici P@5, nDCG@10 et le kappa.
+L'étiquette « marché remporté » est prudente : un avis remporté par un autre n'est
+pas forcément hors sujet. Pour une mesure plus juste, une campagne de **523 avis**
+(20 entreprises du test jamais vues à l'entraînement, 10 premiers avis de 4 méthodes,
+sans doublon) a été notée de 0 à 3, à l'aveugle (ni méthode, ni issue réelle,
+entreprise anonymisée).
+
+Les notes ont été données par un **LLM juge** (Claude Opus 5.5), avec la grille et
+les informations d'un annotateur humain. Ce ne sont pas des jugements humains : le
+rapport les présente comme tels (`ai/evaluation/reports/annotation.md`).
+
+| Méthode (LLM juge, 20 entreprises) | P@5 | P@10 | MRR | nDCG@10 |
+|---|---|---|---|---|
+| BM25 seul | 0,60 | 0,55 | 0,89 | 0,62 |
+| Cosinus e5 | 0,79 | 0,75 | 0,88 | 0,78 |
+| Fusion RRF (sans apprentissage) | 0,81 | 0,82 | 0,89 | 0,83 |
+| **Modèle entraîné** | **0,89** | **0,87** | **0,97** | **0,87** |
+
+Le classement des méthodes est le même qu'avec l'étiquette « remporté » (§ 5.1),
+avec des précisions bien plus hautes : beaucoup d'avis non remportés sont pourtant
+pertinents. Contrôle : 23 des 24 marchés réellement remportés présents dans la
+campagne sont jugés pertinents par le LLM, qui ne le savait pas.
+
+Limites : 20 entreprises seulement (pas d'intervalle de confiance calculé) ; un LLM
+juge n'est pas un humain. **[OPTIONNEL]** : faire noter une partie des avis par
+l'équipe dans l'application ; le rapport calcule alors l'accord humain / LLM.
 
 ## 9. Infrastructure et coûts
 
@@ -205,7 +224,8 @@ AWS (`docs/architecture/04-cout-aws.md`) :
   contrôles.
 - Data Lake et documents encore locaux : le passage à S3 natif conditionne des
   collecteurs serverless (ADR-0020).
-- Évaluations à mener : annotation humaine (§ 8), corpus de DCE réels (§ 6).
+- Évaluations à mener : vérification humaine du LLM juge (§ 8), corpus de DCE
+  réels (§ 6).
 
 ## 12. Organisation de l'équipe
 

@@ -108,6 +108,38 @@ def write_report(campaign_id: uuid.UUID) -> dict:
         f"Avis réellement remportés parmi les avis jugés : {rep['won_judged']}, dont "
         f"{rep['won_judged_relevant']} jugés pertinents (les annotateurs ne le savaient pas).",
     ]
+    llm = rep.get("llm")
+    if llm:
+        lines += [
+            "",
+            f"## LLM juge ({llm['model']}, {llm['rubric_version']}) — à part des notes humaines",
+            "",
+            f"Un modèle de langue a noté {llm['judged_items']} avis à l'aveugle, avec la même grille et les mêmes",
+            "informations qu'un annotateur humain (`ai/evaluation/annotation_llm.py`). **Ce ne sont pas des",
+            "jugements humains** : ces chiffres mesurent l'avis d'un LLM, utile tant qu'aucune annotation humaine",
+            "ne les confirme ou ne les corrige.",
+            "",
+            "| Méthode | Entreprises | P@5 | P@10 | MRR | nDCG@10 |",
+            "|---|---|---|---|---|---|",
+        ]
+        for m in llm["methods"].values():
+            lines.append(
+                f"| {m['label']} | {m['companies']} | {m['P@5']} | {m['P@10']} | {m['MRR']} | {m['nDCG@10']} |"
+            )
+        h = llm["agreement_with_humans"]
+        lines += [
+            "",
+            f"Contrôle : {llm['won_judged']} avis réellement remportés notés par le LLM, dont "
+            f"{llm['won_judged_relevant']} jugés pertinents.",
+            "",
+            "Accord avec les humains : "
+            + (
+                "aucun avis noté par les deux à ce jour."
+                if not h
+                else f"{h['items']} avis, accord exact {h['exact']}, à un point près {h['within_one']}, "
+                f"sur « pertinent » {h['relevant_agreement']}, kappa pondéré {h['weighted_kappa']}."
+            ),
+        ]
     REPORT.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return rep
 

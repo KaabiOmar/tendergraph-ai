@@ -76,6 +76,18 @@ class Agreement(BaseModel):
     weighted_kappa: float | None
 
 
+class LlmReport(BaseModel):
+    model: str
+    rubric_version: str
+    judged_items: int
+    methods: dict[str, MethodMetrics]
+    won_judged: int
+    won_judged_relevant: int
+    agreement_with_humans: Agreement | None = Field(
+        description="Sur les avis notés par des humains et par le LLM"
+    )
+
+
 class ReportOut(BaseModel):
     items: int
     judged_items: int
@@ -84,6 +96,10 @@ class ReportOut(BaseModel):
     agreement: Agreement | None
     won_judged: int = Field(description="Avis jugés que l'entreprise a réellement remportés")
     won_judged_relevant: int = Field(description="… dont jugés pertinents (note ≥ 2)")
+    llm: LlmReport | None = Field(
+        default=None,
+        description="Notes d'un LLM juge, mesurées à part (jamais mêlées aux notes humaines)",
+    )
 
 
 def _call(fn, *args, **kwargs):

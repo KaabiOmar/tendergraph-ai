@@ -48,8 +48,15 @@ make annotation-campaign ORG="Démonstration TenderGraph"   # crée la campagne 
 make annotation-report CAMPAIGN=<id>                       # écrit le rapport
 ```
 
-Reste à faire par l'équipe : juger les 523 avis à deux personnes (environ 3 h
-chacune à 20 s par avis), puis générer le rapport.
+**LLM juge (01/12/2026)** : faute d'annotateurs humains à ce stade, les 523 avis ont
+été notés par un modèle de langue (Claude Opus 5.5) avec la même grille et les mêmes
+informations qu'un humain, à l'aveugle (`ai/evaluation/annotation_llm.py`, grille
+`grille-v1`). Ces notes sont rangées à part (`annotation_llm_judgments`) et présentées
+comme telles : **ce ne sont pas des jugements humains**. Résultats et contrôle :
+`ai/evaluation/reports/annotation.md`.
+
+Reste possible : faire noter tout ou partie des avis par des personnes ; le rapport
+calcule alors l'accord humain / LLM, qui dira si les notes du LLM sont fiables.
 
 ## Bid Assistant
 
