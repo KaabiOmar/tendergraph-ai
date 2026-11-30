@@ -1,7 +1,7 @@
 {
  "_meta": {
   "source": "TED Search API v3 (POST /v3/notices/search)",
-  "collected": "2026-11-30",
+  "collected": "2026-12-01",
   "note": "Réponses RÉELLES enregistrées, non modifiées ; champs sans donnée personnelle (voir ingestion/ted/client.py).",
   "cases": {
    "cn_postcode_tender_deadline": "756664-2026",
@@ -17,78 +17,43 @@
  },
  "notices": [
   {
-   "notice-identifier": "3da83c86-146f-496a-9705-5724b825b2ab",
-   "place-of-performance": [
-    "FRK28",
-    "FRA",
-    "FRK28",
-    "FRK28",
-    "FRK28",
-    "FRA",
-    "FRA",
-    "FRA"
-   ],
    "deadline-receipt-tender-date-lot": [
     "2026-11-30+01:00",
     "2026-11-30+01:00",
     "2026-11-30+01:00"
    ],
-   "title-proc": {
-    "fra": "Réparation, dépannage, modernisation, mise en conformité et création d'installations de contrôle d'accès et d'interphonie, ainsi que le déploiement progressif de la solution VIGIK+ sur le patrimoine de Haute-Savoie HABITAT et d'IDEIS"
-   },
    "notice-type": "cn-standard",
-   "place-of-performance-subdiv-lot": [
-    "FRK28",
-    "FRK28",
-    "FRK28"
-   ],
-   "publication-number": "756664-2026",
-   "organisation-country-buyer": [
-    "FRA",
-    "FRA"
-   ],
-   "estimated-value-cur-proc": "EUR",
-   "description-lot": {
+   "award-criterion-description-lot": {
     "fra": [
-     "Annecy",
-     "Albanais, Aravis, Vallée de l'Arve, Mont-Blanc",
-     "Chablais, Genevois, Annemasse"
+     "Valeur technique",
+     "Valeur environnementale",
+     "Prix",
+     "Valeur technique",
+     "Valeur environnementale",
+     "Prix",
+     "Valeur technique",
+     "Valeur environnementale",
+     "Prix"
     ]
    },
+   "publication-number": "756664-2026",
    "place-of-performance-post-code-lot": [
     "74055",
     "74055",
     "74055"
    ],
-   "procedure-type": "open",
-   "deadline-receipt-tender-time-lot": [
-    "12:00:00+01:00",
-    "12:00:00+01:00",
-    "12:00:00+01:00"
-   ],
-   "classification-cpv": [
-    "50710000",
-    "50710000",
-    "50710000",
-    "50710000",
-    "50710000",
-    "50710000",
-    "50710000",
-    "50710000"
-   ],
-   "contract-nature": [
-    "services",
-    "services",
-    "services",
-    "services"
+   "award-criterion-number-lot": [
+    "50",
+    "10",
+    "40",
+    "50",
+    "10",
+    "40",
+    "50",
+    "10",
+    "40"
    ],
    "publication-date": "2026-11-02+01:00",
-   "buyer-name": {
-    "fra": [
-     "HAUTE-SAVOIE HABITAT",
-     "IDEIS"
-    ]
-   },
    "estimated-value-proc": "5910400",
    "links": {
     "xml": {
@@ -176,6 +141,102 @@
      "SWE": "https://ted.europa.eu/sv/notice/756664-2026/html"
     }
    },
+   "notice-identifier": "3da83c86-146f-496a-9705-5724b825b2ab",
+   "place-of-performance": [
+    "FRK28",
+    "FRA",
+    "FRK28",
+    "FRK28",
+    "FRK28",
+    "FRA",
+    "FRA",
+    "FRA"
+   ],
+   "title-proc": {
+    "fra": "Réparation, dépannage, modernisation, mise en conformité et création d'installations de contrôle d'accès et d'interphonie, ainsi que le déploiement progressif de la solution VIGIK+ sur le patrimoine de Haute-Savoie HABITAT et d'IDEIS"
+   },
+   "place-of-performance-subdiv-lot": [
+    "FRK28",
+    "FRK28",
+    "FRK28"
+   ],
+   "organisation-country-buyer": [
+    "FRA",
+    "FRA"
+   ],
+   "award-criterion-type-lot": [
+    "quality",
+    "quality",
+    "price",
+    "quality",
+    "quality",
+    "price",
+    "quality",
+    "quality",
+    "price"
+   ],
+   "duration-period-value-lot": [
+    "48",
+    "48",
+    "48"
+   ],
+   "estimated-value-cur-proc": "EUR",
+   "duration-period-unit-lot": [
+    "MONTH",
+    "MONTH",
+    "MONTH"
+   ],
+   "award-criterion-number-weight-lot": [
+    "per-exa",
+    "per-exa",
+    "per-exa",
+    "per-exa",
+    "per-exa",
+    "per-exa",
+    "per-exa",
+    "per-exa",
+    "per-exa"
+   ],
+   "description-lot": {
+    "fra": [
+     "Annecy",
+     "Albanais, Aravis, Vallée de l'Arve, Mont-Blanc",
+     "Chablais, Genevois, Annemasse"
+    ]
+   },
+   "procedure-type": "open",
+   "deadline-receipt-tender-time-lot": [
+    "12:00:00+01:00",
+    "12:00:00+01:00",
+    "12:00:00+01:00"
+   ],
+   "classification-cpv": [
+    "50710000",
+    "50710000",
+    "50710000",
+    "50710000",
+    "50710000",
+    "50710000",
+    "50710000",
+    "50710000"
+   ],
+   "contract-nature": [
+    "services",
+    "services",
+    "services",
+    "services"
+   ],
+   "reserved-procurement-lot": [
+    "none",
+    "none",
+    "none"
+   ],
+   "buyer-name": {
+    "fra": [
+     "HAUTE-SAVOIE HABITAT",
+     "IDEIS"
+    ]
+   },
    "notice-version": 1,
    "title-lot": {
     "fra": [
@@ -207,9 +268,15 @@
    "organisation-country-buyer": [
     "FRA"
    ],
+   "duration-period-value-lot": [
+    "7"
+   ],
    "estimated-value-cur-proc": "EUR",
    "deadline-receipt-request-time-lot": [
     "12:00:00+02:00"
+   ],
+   "duration-period-unit-lot": [
+    "YEAR"
    ],
    "description-lot": {
     "fra": [
@@ -226,6 +293,9 @@
    "contract-nature": [
     "services",
     "services"
+   ],
+   "reserved-procurement-lot": [
+    "none"
    ],
    "publication-date": "2026-11-02+01:00",
    "buyer-name": {
@@ -334,6 +404,150 @@
    }
   },
   {
+   "deadline-receipt-tender-date-lot": [
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00",
+    "2026-11-30+01:00"
+   ],
+   "notice-type": "cn-standard",
+   "award-criterion-description-lot": {
+    "fra": [
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC)",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC)",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué dans l'Acte d'Engagement transformé en coefficient (voir détails dans le RC)",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC)",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC).",
+     "Le critère prix de la prestation est apprécié sur la base du rabais ou de la majoration, indiqué par le candidat dans l'acte d'engagement transformé en coefficient (voir détails dans le RC).",
+     "Le critère valeur technique de l'offre est apprécié à partir des éléments renseignés sur l'offre technique du candidat (voir détails dans le RC)."
+    ]
+   },
+   "publication-number": "756447-2026",
+   "publication-date": "2026-11-02+01:00",
+   "estimated-value-proc": "2110800",
+   "links": {
+    "xml": {
+     "MUL": "https://ted.europa.eu/en/notice/756447-2026/xml"
+    },
+    "pdf": {
+     "BUL": "https://ted.europa.eu/bg/notice/756447-2026/pdf",
+     "SPA": "https://ted.europa.eu/es/notice/756447-2026/pdf",
+     "CES": "https://ted.europa.eu/cs/notice/756447-2026/pdf",
+     "DAN": "https://ted.europa.eu/da/notice/756447-2026/pdf",
+     "DEU": "https://ted.europa.eu/de/notice/756447-2026/pdf",
+     "EST": "https://ted.europa.eu/et/notice/756447-2026/pdf",
+     "ELL": "https://ted.europa.eu/el/notice/756447-2026/pdf",
+     "ENG": "https://ted.europa.eu/en/notice/756447-2026/pdf",
+     "FRA": "https://ted.europa.eu/fr/notice/756447-2026/pdf",
+     "GLE": "https://ted.europa.eu/ga/notice/756447-2026/pdf",
+     "HRV": "https://ted.europa.eu/hr/notice/756447-2026/pdf",
+     "ITA": "https://ted.europa.eu/it/notice/756447-2026/pdf",
+     "LAV": "https://ted.europa.eu/lv/notice/756447-2026/pdf",
+     "LIT": "https://ted.europa.eu/lt/notice/756447-2026/pdf",
+     "HUN": "https://ted.europa.eu/hu/notice/756447-2026/pdf",
+     "MLT": "https://ted.europa.eu/mt/notice/756447-2026/pdf",
+     "NLD": "https://ted.europa.eu/nl/notice/756447-2026/pdf",
+     "POL": "https://ted.europa.eu/pl/notice/756447-2026/pdf",
+     "POR": "https://ted.europa.eu/pt/notice/756447-2026/pdf",
+     "RON": "https://ted.europa.eu/ro/notice/756447-2026/pdf",
+     "SLK": "https://ted.europa.eu/sk/notice/756447-2026/pdf",
+     "SLV": "https://ted.europa.eu/sl/notice/756447-2026/pdf",
+     "FIN": "https://ted.europa.eu/fi/notice/756447-2026/pdf",
+     "SWE": "https://ted.europa.eu/sv/notice/756447-2026/pdf"
+    },
+    "pdfs": {
+     "FRA": "https://ted.europa.eu/fr/notice/756447-2026/pdfs"
+    },
+    "html": {
+     "BUL": "https://ted.europa.eu/bg/notice/-/detail/756447-2026",
+     "SPA": "https://ted.europa.eu/es/notice/-/detail/756447-2026",
+     "CES": "https://ted.europa.eu/cs/notice/-/detail/756447-2026",
+     "DAN": "https://ted.europa.eu/da/notice/-/detail/756447-2026",
+     "DEU": "https://ted.europa.eu/de/notice/-/detail/756447-2026",
+     "EST": "https://ted.europa.eu/et/notice/-/detail/756447-2026",
+     "ELL": "https://ted.europa.eu/el/notice/-/detail/756447-2026",
+     "ENG": "https://ted.europa.eu/en/notice/-/detail/756447-2026",
+     "FRA": "https://ted.europa.eu/fr/notice/-/detail/756447-2026",
+     "GLE": "https://ted.europa.eu/ga/notice/-/detail/756447-2026",
+     "HRV": "https://ted.europa.eu/hr/notice/-/detail/756447-2026",
+     "ITA": "https://ted.europa.eu/it/notice/-/detail/756447-2026",
+     "LAV": "https://ted.europa.eu/lv/notice/-/detail/756447-2026",
+     "LIT": "https://ted.europa.eu/lt/notice/-/detail/756447-2026",
+     "HUN": "https://ted.europa.eu/hu/notice/-/detail/756447-2026",
+     "MLT": "https://ted.europa.eu/mt/notice/-/detail/756447-2026",
+     "NLD": "https://ted.europa.eu/nl/notice/-/detail/756447-2026",
+     "POL": "https://ted.europa.eu/pl/notice/-/detail/756447-2026",
+     "POR": "https://ted.europa.eu/pt/notice/-/detail/756447-2026",
+     "RON": "https://ted.europa.eu/ro/notice/-/detail/756447-2026",
+     "SLK": "https://ted.europa.eu/sk/notice/-/detail/756447-2026",
+     "SLV": "https://ted.europa.eu/sl/notice/-/detail/756447-2026",
+     "FIN": "https://ted.europa.eu/fi/notice/-/detail/756447-2026",
+     "SWE": "https://ted.europa.eu/sv/notice/-/detail/756447-2026"
+    },
+    "htmlDirect": {
+     "BUL": "https://ted.europa.eu/bg/notice/756447-2026/html",
+     "SPA": "https://ted.europa.eu/es/notice/756447-2026/html",
+     "CES": "https://ted.europa.eu/cs/notice/756447-2026/html",
+     "DAN": "https://ted.europa.eu/da/notice/756447-2026/html",
+     "DEU": "https://ted.europa.eu/de/notice/756447-2026/html",
+     "EST": "https://ted.europa.eu/et/notice/756447-2026/html",
+     "ELL": "https://ted.europa.eu/el/notice/756447-2026/html",
+     "ENG": "https://ted.europa.eu/en/notice/756447-2026/html",
+     "FRA": "https://ted.europa.eu/fr/notice/756447-2026/html",
+     "GLE": "https://ted.europa.eu/ga/notice/756447-2026/html",
+     "HRV": "https://ted.europa.eu/hr/notice/756447-2026/html",
+     "ITA": "https://ted.europa.eu/it/notice/756447-2026/html",
+     "LAV": "https://ted.europa.eu/lv/notice/756447-2026/html",
+     "LIT": "https://ted.europa.eu/lt/notice/756447-2026/html",
+     "HUN": "https://ted.europa.eu/hu/notice/756447-2026/html",
+     "MLT": "https://ted.europa.eu/mt/notice/756447-2026/html",
+     "NLD": "https://ted.europa.eu/nl/notice/756447-2026/html",
+     "POL": "https://ted.europa.eu/pl/notice/756447-2026/html",
+     "POR": "https://ted.europa.eu/pt/notice/756447-2026/html",
+     "RON": "https://ted.europa.eu/ro/notice/756447-2026/html",
+     "SLK": "https://ted.europa.eu/sk/notice/756447-2026/html",
+     "SLV": "https://ted.europa.eu/sl/notice/756447-2026/html",
+     "FIN": "https://ted.europa.eu/fi/notice/756447-2026/html",
+     "SWE": "https://ted.europa.eu/sv/notice/756447-2026/html"
+    }
+   },
    "notice-identifier": "ee3293ce-11db-4211-a09f-7677e728467a",
    "place-of-performance": [
     "FRI21",
@@ -371,28 +585,9 @@
     "FRA",
     "FRA"
    ],
-   "deadline-receipt-tender-date-lot": [
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00",
-    "2026-11-30+01:00"
-   ],
    "title-proc": {
     "fra": "Maitrise d'oeuvre des Travaux d'Electrification, d'Eclairage Public et de réseaux de Télécommunications Années 2027 à 2030"
    },
-   "notice-type": "cn-standard",
    "place-of-performance-subdiv-lot": [
     "FRI21",
     "FRI21",
@@ -411,7 +606,6 @@
     "FRI21",
     "FRI21"
    ],
-   "publication-number": "756447-2026",
    "estimated-value-lot": [
     "110400",
     "111600",
@@ -433,10 +627,116 @@
    "organisation-country-buyer": [
     "FRA"
    ],
+   "award-criterion-type-lot": [
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality",
+    "price",
+    "quality"
+   ],
+   "duration-period-value-lot": [
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12",
+    "12"
+   ],
    "estimated-value-cur-lot": [
     "EUR"
    ],
+   "award-criterion-name-lot": {
+    "fra": [
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre",
+     "Prix de la prestation",
+     "Valeur technique de l'offre"
+    ]
+   },
    "estimated-value-cur-proc": "EUR",
+   "duration-period-unit-lot": [
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH",
+    "MONTH"
+   ],
    "description-lot": {
     "fra": [
      "La mission consiste en la maitrise d'oeuvre des travaux d'Electrification rurale, d'Eclairage Public et de réseaux de Télécommunication",
@@ -531,98 +831,28 @@
     "services",
     "services"
    ],
-   "publication-date": "2026-11-02+01:00",
+   "reserved-procurement-lot": [
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none",
+    "none"
+   ],
    "buyer-name": {
     "fra": [
      "FDEE19"
     ]
-   },
-   "estimated-value-proc": "2110800",
-   "links": {
-    "xml": {
-     "MUL": "https://ted.europa.eu/en/notice/756447-2026/xml"
-    },
-    "pdf": {
-     "BUL": "https://ted.europa.eu/bg/notice/756447-2026/pdf",
-     "SPA": "https://ted.europa.eu/es/notice/756447-2026/pdf",
-     "CES": "https://ted.europa.eu/cs/notice/756447-2026/pdf",
-     "DAN": "https://ted.europa.eu/da/notice/756447-2026/pdf",
-     "DEU": "https://ted.europa.eu/de/notice/756447-2026/pdf",
-     "EST": "https://ted.europa.eu/et/notice/756447-2026/pdf",
-     "ELL": "https://ted.europa.eu/el/notice/756447-2026/pdf",
-     "ENG": "https://ted.europa.eu/en/notice/756447-2026/pdf",
-     "FRA": "https://ted.europa.eu/fr/notice/756447-2026/pdf",
-     "GLE": "https://ted.europa.eu/ga/notice/756447-2026/pdf",
-     "HRV": "https://ted.europa.eu/hr/notice/756447-2026/pdf",
-     "ITA": "https://ted.europa.eu/it/notice/756447-2026/pdf",
-     "LAV": "https://ted.europa.eu/lv/notice/756447-2026/pdf",
-     "LIT": "https://ted.europa.eu/lt/notice/756447-2026/pdf",
-     "HUN": "https://ted.europa.eu/hu/notice/756447-2026/pdf",
-     "MLT": "https://ted.europa.eu/mt/notice/756447-2026/pdf",
-     "NLD": "https://ted.europa.eu/nl/notice/756447-2026/pdf",
-     "POL": "https://ted.europa.eu/pl/notice/756447-2026/pdf",
-     "POR": "https://ted.europa.eu/pt/notice/756447-2026/pdf",
-     "RON": "https://ted.europa.eu/ro/notice/756447-2026/pdf",
-     "SLK": "https://ted.europa.eu/sk/notice/756447-2026/pdf",
-     "SLV": "https://ted.europa.eu/sl/notice/756447-2026/pdf",
-     "FIN": "https://ted.europa.eu/fi/notice/756447-2026/pdf",
-     "SWE": "https://ted.europa.eu/sv/notice/756447-2026/pdf"
-    },
-    "pdfs": {
-     "FRA": "https://ted.europa.eu/fr/notice/756447-2026/pdfs"
-    },
-    "html": {
-     "BUL": "https://ted.europa.eu/bg/notice/-/detail/756447-2026",
-     "SPA": "https://ted.europa.eu/es/notice/-/detail/756447-2026",
-     "CES": "https://ted.europa.eu/cs/notice/-/detail/756447-2026",
-     "DAN": "https://ted.europa.eu/da/notice/-/detail/756447-2026",
-     "DEU": "https://ted.europa.eu/de/notice/-/detail/756447-2026",
-     "EST": "https://ted.europa.eu/et/notice/-/detail/756447-2026",
-     "ELL": "https://ted.europa.eu/el/notice/-/detail/756447-2026",
-     "ENG": "https://ted.europa.eu/en/notice/-/detail/756447-2026",
-     "FRA": "https://ted.europa.eu/fr/notice/-/detail/756447-2026",
-     "GLE": "https://ted.europa.eu/ga/notice/-/detail/756447-2026",
-     "HRV": "https://ted.europa.eu/hr/notice/-/detail/756447-2026",
-     "ITA": "https://ted.europa.eu/it/notice/-/detail/756447-2026",
-     "LAV": "https://ted.europa.eu/lv/notice/-/detail/756447-2026",
-     "LIT": "https://ted.europa.eu/lt/notice/-/detail/756447-2026",
-     "HUN": "https://ted.europa.eu/hu/notice/-/detail/756447-2026",
-     "MLT": "https://ted.europa.eu/mt/notice/-/detail/756447-2026",
-     "NLD": "https://ted.europa.eu/nl/notice/-/detail/756447-2026",
-     "POL": "https://ted.europa.eu/pl/notice/-/detail/756447-2026",
-     "POR": "https://ted.europa.eu/pt/notice/-/detail/756447-2026",
-     "RON": "https://ted.europa.eu/ro/notice/-/detail/756447-2026",
-     "SLK": "https://ted.europa.eu/sk/notice/-/detail/756447-2026",
-     "SLV": "https://ted.europa.eu/sl/notice/-/detail/756447-2026",
-     "FIN": "https://ted.europa.eu/fi/notice/-/detail/756447-2026",
-     "SWE": "https://ted.europa.eu/sv/notice/-/detail/756447-2026"
-    },
-    "htmlDirect": {
-     "BUL": "https://ted.europa.eu/bg/notice/756447-2026/html",
-     "SPA": "https://ted.europa.eu/es/notice/756447-2026/html",
-     "CES": "https://ted.europa.eu/cs/notice/756447-2026/html",
-     "DAN": "https://ted.europa.eu/da/notice/756447-2026/html",
-     "DEU": "https://ted.europa.eu/de/notice/756447-2026/html",
-     "EST": "https://ted.europa.eu/et/notice/756447-2026/html",
-     "ELL": "https://ted.europa.eu/el/notice/756447-2026/html",
-     "ENG": "https://ted.europa.eu/en/notice/756447-2026/html",
-     "FRA": "https://ted.europa.eu/fr/notice/756447-2026/html",
-     "GLE": "https://ted.europa.eu/ga/notice/756447-2026/html",
-     "HRV": "https://ted.europa.eu/hr/notice/756447-2026/html",
-     "ITA": "https://ted.europa.eu/it/notice/756447-2026/html",
-     "LAV": "https://ted.europa.eu/lv/notice/756447-2026/html",
-     "LIT": "https://ted.europa.eu/lt/notice/756447-2026/html",
-     "HUN": "https://ted.europa.eu/hu/notice/756447-2026/html",
-     "MLT": "https://ted.europa.eu/mt/notice/756447-2026/html",
-     "NLD": "https://ted.europa.eu/nl/notice/756447-2026/html",
-     "POL": "https://ted.europa.eu/pl/notice/756447-2026/html",
-     "POR": "https://ted.europa.eu/pt/notice/756447-2026/html",
-     "RON": "https://ted.europa.eu/ro/notice/756447-2026/html",
-     "SLK": "https://ted.europa.eu/sk/notice/756447-2026/html",
-     "SLV": "https://ted.europa.eu/sl/notice/756447-2026/html",
-     "FIN": "https://ted.europa.eu/fi/notice/756447-2026/html",
-     "SWE": "https://ted.europa.eu/sv/notice/756447-2026/html"
-    }
    },
    "notice-version": 1,
    "title-lot": {
@@ -710,6 +940,10 @@
     "supplies",
     "supplies",
     "supplies"
+   ],
+   "reserved-procurement-lot": [
+    "none",
+    "none"
    ],
    "publication-date": "2026-11-02+01:00",
    "buyer-name": {
@@ -830,9 +1064,29 @@
    "place-of-performance-subdiv-lot": [
     "FRC13"
    ],
+   "award-criterion-description-lot": {
+    "fra": [
+     "prix des prestations",
+     "valeur technique de l'offre"
+    ]
+   },
    "publication-number": "756387-2026",
    "organisation-country-buyer": [
     "FRA"
+   ],
+   "award-criterion-type-lot": [
+    "price",
+    "quality"
+   ],
+   "duration-period-value-lot": [
+    "20"
+   ],
+   "duration-period-unit-lot": [
+    "MONTH"
+   ],
+   "award-criterion-number-weight-lot": [
+    "poi-exa",
+    "poi-exa"
    ],
    "description-lot": {
     "fra": [
@@ -840,6 +1094,10 @@
     ]
    },
    "procedure-type": "oth-single",
+   "award-criterion-number-lot": [
+    "60",
+    "40"
+   ],
    "classification-cpv": [
     "45313100",
     "45313100"
@@ -968,9 +1226,40 @@
     "FRG02",
     "FRG02"
    ],
+   "award-criterion-description-lot": {
+    "fra": [
+     "Prix des prestations",
+     "Mémoire technique",
+     "Mémoire technique",
+     "Prix des prestations",
+     "Valeur technique",
+     "Protection de l'environnemental"
+    ]
+   },
    "publication-number": "757091-2026",
    "organisation-country-buyer": [
     "FRA"
+   ],
+   "award-criterion-type-lot": [
+    "price",
+    "quality",
+    "quality",
+    "price",
+    "quality",
+    "quality"
+   ],
+   "award-criterion-name-lot": {
+    "fra": [
+     "Critère environnemental"
+    ]
+   },
+   "award-criterion-number-weight-lot": [
+    "poi-exa",
+    "poi-exa",
+    "poi-exa",
+    "poi-exa",
+    "poi-exa",
+    "poi-exa"
    ],
    "description-lot": {
     "fra": [
@@ -979,6 +1268,14 @@
     ]
    },
    "procedure-type": "oth-single",
+   "award-criterion-number-lot": [
+    "50",
+    "40",
+    "10",
+    "60",
+    "30",
+    "10"
+   ],
    "classification-cpv": [
     "45110000",
     "45112700",
@@ -1094,62 +1391,15 @@
    }
   },
   {
-   "notice-identifier": "810e310e-c5c7-4b91-8782-8c07ab91a931",
-   "place-of-performance": [
-    "FRM02",
-    "FRA",
-    "FRM02",
-    "FRA"
-   ],
    "deadline-receipt-tender-date-lot": [
     "2026-11-30+01:00"
    ],
-   "title-proc": {
-    "fra": "Prestataire de service pour la gestion d'un système de télésurveillance à distance et de gardiennage pour le Siège de l'EPCI de Corse"
-   },
    "notice-type": "cn-standard",
-   "place-of-performance-subdiv-lot": [
-    "FRM02"
-   ],
    "publication-number": "757364-2026",
-   "estimated-value-lot": [
-    "480000"
-   ],
-   "organisation-country-buyer": [
-    "FRA"
-   ],
-   "estimated-value-cur-lot": [
-    "EUR"
-   ],
-   "estimated-value-cur-proc": "EUR",
-   "description-lot": {
-    "fra": [
-     "L'accord-cadre sera exécuté par l'émission de bons de commande. Les prestations sont réglées par des prix unitaires. Les montants estimatifs sont indicatifs et comprennent la totalité des périodes de reconduction"
-    ]
-   },
    "place-of-performance-post-code-lot": [
     "20293"
    ],
-   "procedure-type": "open",
-   "deadline-receipt-tender-time-lot": [
-    "16:00:00+01:00"
-   ],
-   "classification-cpv": [
-    "79711000",
-    "79711000",
-    "79711000",
-    "79711000"
-   ],
-   "contract-nature": [
-    "services",
-    "services"
-   ],
    "publication-date": "2026-11-02+01:00",
-   "buyer-name": {
-    "fra": [
-     "Etablissement Public du Commerce et de l'Industrie de Corse"
-    ]
-   },
    "estimated-value-proc": "480000",
    "links": {
     "xml": {
@@ -1237,6 +1487,62 @@
      "SWE": "https://ted.europa.eu/sv/notice/757364-2026/html"
     }
    },
+   "notice-identifier": "810e310e-c5c7-4b91-8782-8c07ab91a931",
+   "place-of-performance": [
+    "FRM02",
+    "FRA",
+    "FRM02",
+    "FRA"
+   ],
+   "title-proc": {
+    "fra": "Prestataire de service pour la gestion d'un système de télésurveillance à distance et de gardiennage pour le Siège de l'EPCI de Corse"
+   },
+   "place-of-performance-subdiv-lot": [
+    "FRM02"
+   ],
+   "estimated-value-lot": [
+    "480000"
+   ],
+   "organisation-country-buyer": [
+    "FRA"
+   ],
+   "duration-period-value-lot": [
+    "12"
+   ],
+   "estimated-value-cur-lot": [
+    "EUR"
+   ],
+   "estimated-value-cur-proc": "EUR",
+   "duration-period-unit-lot": [
+    "MONTH"
+   ],
+   "description-lot": {
+    "fra": [
+     "L'accord-cadre sera exécuté par l'émission de bons de commande. Les prestations sont réglées par des prix unitaires. Les montants estimatifs sont indicatifs et comprennent la totalité des périodes de reconduction"
+    ]
+   },
+   "procedure-type": "open",
+   "deadline-receipt-tender-time-lot": [
+    "16:00:00+01:00"
+   ],
+   "classification-cpv": [
+    "79711000",
+    "79711000",
+    "79711000",
+    "79711000"
+   ],
+   "contract-nature": [
+    "services",
+    "services"
+   ],
+   "reserved-procurement-lot": [
+    "none"
+   ],
+   "buyer-name": {
+    "fra": [
+     "Etablissement Public du Commerce et de l'Industrie de Corse"
+    ]
+   },
    "notice-version": 1,
    "title-lot": {
     "fra": [
@@ -1248,55 +1554,37 @@
    }
   },
   {
-   "notice-identifier": "2002b384-1c05-4691-acd3-a0a348fb2782",
-   "place-of-performance": [
-    "FRY30",
-    "FRA",
-    "FRY30",
-    "FRA"
-   ],
    "deadline-receipt-tender-date-lot": [
     "2026-11-30+01:00"
    ],
-   "title-proc": {
-    "fra": "Missions d'ingénierie géotechnique et géophysique - réalisation d'une passerelle de franchissement de la rivière CAMOPI en Guyane - bourg de CAMOPI"
-   },
    "notice-type": "cn-standard",
-   "place-of-performance-subdiv-lot": [
-    "FRY30"
-   ],
-   "publication-number": "756532-2026",
-   "organisation-country-buyer": [
-    "FRA"
-   ],
-   "description-lot": {
+   "award-criterion-description-lot": {
     "fra": [
-     "Missions d'ingénierie géotechnique et géophysique - réalisation d'une passerelle de franchissement de la rivière CAMOPI en Guyane - bourg de CAMOPI"
+     "Valeur technique de l'offre",
+     "Valeur environnementale",
+     "Prix"
+    ]
+   },
+   "publication-number": "756532-2026",
+   "selection-criterion-description-lot": {
+    "fra": [
+     "Déclaration indiquant l'outillage, le matériel et l'équipement technique",
+     "Déclaration indiquant les effectifs moyens annuels du candidat",
+     "Déclaration sur l'honneur pour justifier que le candidat n'entre dans aucun des cas d'interdiction de soumissionnerdes certificats de qualifications professionnelles en ingénierie géotechnique et géophysique",
+     "Déclaration concernant le chiffre d'affaires global et le chiffre d'affaires concernant les prestations objet du contrat, réalisées au cours des trois derniers exercices disponibles",
+     "Indication des titres d'études et professionnels des responsables de mission",
+     "Liste des principales prestations effectuées au cours des trois dernières années"
     ]
    },
    "place-of-performance-post-code-lot": [
     "97330"
    ],
-   "procedure-type": "open",
-   "deadline-receipt-tender-time-lot": [
-    "16:00:00+01:00"
-   ],
-   "classification-cpv": [
-    "71332000",
-    "71332000",
-    "71332000",
-    "71332000"
-   ],
-   "contract-nature": [
-    "services",
-    "services"
+   "award-criterion-number-lot": [
+    "40",
+    "10",
+    "50"
    ],
    "publication-date": "2026-11-02+01:00",
-   "buyer-name": {
-    "fra": [
-     "COLLECTIVITE TERRITORIALE DE GUYANE"
-    ]
-   },
    "links": {
     "xml": {
      "MUL": "https://ted.europa.eu/en/notice/756532-2026/xml"
@@ -1383,6 +1671,65 @@
      "SWE": "https://ted.europa.eu/sv/notice/756532-2026/html"
     }
    },
+   "notice-identifier": "2002b384-1c05-4691-acd3-a0a348fb2782",
+   "place-of-performance": [
+    "FRY30",
+    "FRA",
+    "FRY30",
+    "FRA"
+   ],
+   "title-proc": {
+    "fra": "Missions d'ingénierie géotechnique et géophysique - réalisation d'une passerelle de franchissement de la rivière CAMOPI en Guyane - bourg de CAMOPI"
+   },
+   "place-of-performance-subdiv-lot": [
+    "FRY30"
+   ],
+   "organisation-country-buyer": [
+    "FRA"
+   ],
+   "award-criterion-type-lot": [
+    "quality",
+    "quality",
+    "price"
+   ],
+   "duration-period-value-lot": [
+    "21"
+   ],
+   "duration-period-unit-lot": [
+    "MONTH"
+   ],
+   "award-criterion-number-weight-lot": [
+    "per-exa",
+    "per-exa",
+    "per-exa"
+   ],
+   "description-lot": {
+    "fra": [
+     "Missions d'ingénierie géotechnique et géophysique - réalisation d'une passerelle de franchissement de la rivière CAMOPI en Guyane - bourg de CAMOPI"
+    ]
+   },
+   "procedure-type": "open",
+   "deadline-receipt-tender-time-lot": [
+    "16:00:00+01:00"
+   ],
+   "classification-cpv": [
+    "71332000",
+    "71332000",
+    "71332000",
+    "71332000"
+   ],
+   "contract-nature": [
+    "services",
+    "services"
+   ],
+   "reserved-procurement-lot": [
+    "none"
+   ],
+   "buyer-name": {
+    "fra": [
+     "COLLECTIVITE TERRITORIALE DE GUYANE"
+    ]
+   },
    "notice-version": 1,
    "title-lot": {
     "fra": [
@@ -1402,9 +1749,26 @@
     "fra": "Prestations de services pour la préparation, l'encadrement et la participation d'un équipage à la Transat PAPREC Lorient-Saint-Barthélemy 2027"
    },
    "notice-type": "can-standard",
+   "award-criterion-description-lot": {
+    "fra": [
+     "L'offre la plus basse constitue le prix de référence (hors offre irrégulière ou inappropriée, ou inacceptable et hors offre confirmée anormalement basse). La notation du critère sera effectuée suivant la formule suivante : Formule inversement proportionnelle, soit : Note= (montant HT le moins élevé) /(montant HT proposé pour cette offre)* note maxi",
+     "Sous-critère Expérience sur de la course au largeSous-critère Programme d’accompagnement, de formation et de préparation",
+     "Apprécié au regard de l'organisation générale proposée par le candidat pour l'exécution de l'ensemble des prestations, ainsi que des modalités de communication prévues."
+    ]
+   },
    "publication-number": "756637-2026",
    "organisation-country-buyer": [
     "FRA"
+   ],
+   "award-criterion-type-lot": [
+    "price",
+    "quality",
+    "cost"
+   ],
+   "award-criterion-number-weight-lot": [
+    "poi-exa",
+    "poi-exa",
+    "poi-exa"
    ],
    "description-lot": {
     "fra": [
@@ -1412,6 +1776,11 @@
     ]
    },
    "procedure-type": "neg-w-call",
+   "award-criterion-number-lot": [
+    "40",
+    "40",
+    "20"
+   ],
    "classification-cpv": [
     "98336000",
     "98336000"

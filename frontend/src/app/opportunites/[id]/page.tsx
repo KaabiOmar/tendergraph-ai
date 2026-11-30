@@ -5,6 +5,7 @@ import { SaveButton } from "@/components/actions";
 import { StartApplicationButton } from "@/components/bid/start-button";
 import { FeedbackPanel } from "@/components/feedback";
 import { HighlightedText, type HighlightRange } from "@/components/highlighted-text";
+import { NoticeTermsCard } from "@/components/notice-terms";
 import { ScoreBreakdown } from "@/components/score";
 import { Badge, Card, CardTitle, ExternalLink, Missing, ProblemPanel, Skeleton } from "@/components/ui";
 import { settle, type RecommendationDetail } from "@/lib/api/client";
@@ -247,6 +248,8 @@ async function RecommendationAnalysis({ params }: { params: Promise<{ id: string
             </div>
           </Card>
 
+          <NoticeTermsCard terms={t.terms} />
+
           <Card>
             <CardTitle>Points à vérifier</CardTitle>
             {ex.to_verify.length ? (
@@ -255,7 +258,7 @@ async function RecommendationAnalysis({ params }: { params: Promise<{ id: string
                   <li key={v.topic}>
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-medium text-slate-900">{v.topic}</span>
-                      <Badge tone={v.status === A_VERIFIER ? "warning" : "neutral"}>{v.status}</Badge>
+                      <Badge tone={v.status === A_VERIFIER ? "warning" : v.status === "Extrait de l'avis" ? "info" : "neutral"}>{v.status}</Badge>
                     </div>
                     {v.detail ? <p className="text-slate-600">{v.detail}</p> : null}
                   </li>

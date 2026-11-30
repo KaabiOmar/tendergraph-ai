@@ -231,6 +231,56 @@
         "title": "AwardCandidate",
         "type": "object"
       },
+      "AwardCriterion": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "price",
+              "quality",
+              "cost",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "unit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "%",
+                  "points"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit"
+          },
+          "weight": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weight"
+          }
+        },
+        "required": [
+          "label",
+          "kind"
+        ],
+        "title": "AwardCriterion",
+        "type": "object"
+      },
       "AwardImport": {
         "additionalProperties": false,
         "properties": {
@@ -2912,6 +2962,133 @@
         "title": "ModelExplanation",
         "type": "object"
       },
+      "NoticeTerms": {
+        "additionalProperties": false,
+        "description": "Ce que l'avis dit des conditions de participation et du jugement des offres.",
+        "properties": {
+          "award_basis": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Award Basis"
+          },
+          "award_criteria": {
+            "items": {
+              "$ref": "#/components/schemas/AwardCriterion"
+            },
+            "title": "Award Criteria",
+            "type": "array"
+          },
+          "criteria_vary_by_lot": {
+            "default": false,
+            "title": "Criteria Vary By Lot",
+            "type": "boolean"
+          },
+          "documents": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Documents",
+            "type": "array"
+          },
+          "duration_months": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration Months"
+          },
+          "guarantees": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Guarantees"
+          },
+          "lots": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lots"
+          },
+          "method": {
+            "default": "notice-terms-v1",
+            "title": "Method",
+            "type": "string"
+          },
+          "reserved": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserved"
+          },
+          "selection": {
+            "items": {
+              "$ref": "#/components/schemas/SelectionRequirement"
+            },
+            "title": "Selection",
+            "type": "array"
+          },
+          "site_visit": {
+            "anyOf": [
+              {
+                "enum": [
+                  "mandatory",
+                  "optional"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Site Visit"
+          },
+          "source_format": {
+            "title": "Source Format",
+            "type": "string"
+          },
+          "variants_allowed": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Variants Allowed"
+          }
+        },
+        "required": [
+          "source_format"
+        ],
+        "title": "NoticeTerms",
+        "type": "object"
+      },
       "OnboardingPatchBody": {
         "additionalProperties": false,
         "properties": {
@@ -4758,6 +4935,30 @@
         "title": "SectionPatch",
         "type": "object"
       },
+      "SelectionRequirement": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "suitability",
+              "economic",
+              "technical",
+              "other"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "text"
+        ],
+        "title": "SelectionRequirement",
+        "type": "object"
+      },
       "ServiceIn": {
         "additionalProperties": false,
         "properties": {
@@ -5630,6 +5831,17 @@
             "title": "Tender Uid",
             "type": "string"
           },
+          "terms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NoticeTerms"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Conditions et critères lus dans l'avis (le règlement fait foi)"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -5843,7 +6055,8 @@
           "status": {
             "enum": [
               "À vérifier",
-              "Non renseigné"
+              "Non renseigné",
+              "Extrait de l'avis"
             ],
             "title": "Status",
             "type": "string"

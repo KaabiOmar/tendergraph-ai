@@ -14,6 +14,7 @@ from ai.matching.scoring import (
     deadline_score,
     geography_score,
     match_score,
+    normalize_department,
     relative_scores,
     rrf,
 )
@@ -189,9 +190,46 @@ def test_shared_skills_are_exact_matches_with_their_source():
     ]
 
 
-def test_to_verify_always_flags_eligibility_and_reports_missing_fields():
+def test_to_verify_without_terms_flags_criteria_and_eligibility_and_missing_fields():
     items = to_verify(deadline_known=False, amount_known=True, departments_known=True)
-    topics = [i["topic"] for i in items]
-    assert topics[0] == "Critères d'éligibilité et pièces exigées"
-    assert items[0]["status"] == "À vérifier"
-    assert "Date limite de réponse" in topics and "Montant estimé" not in topics
+    by_topic = {i["topic"]: i for i in items}
+    assert by_topic["Critères d'attribution"]["status"] == "À vérifier"
+    assert by_topic["Critères d'éligibilité et pièces exigées"]["status"] == "À vérifier"
+    assert "Date limite de réponse" in by_topic and "Montant estimé" not in by_topic
+
+
+def test_to_verify_repeats_what_the_notice_says():
+    terms = {
+        "award_criteria": [
+            {"label": "Prix", "kind": "price", "weight": 40.0, "unit": "%"},
+            {"label": "Valeur technique", "kind": "quality", "weight": 60.0, "unit": "%"},
+        ],
+        "criteria_vary_by_lot": True,
+        "documents": ["Lettre de candidature (DC1)", "Extrait Kbis"],
+        "reserved": True,
+        "site_visit": "mandatory",
+    }
+    by_topic = {i["topic"]: i for i in to_verify(True, True, True, terms)}
+    criteria = by_topic["Critères d'attribution"]
+    assert criteria["status"] == "Extrait de l'avis"
+    assert (
+        criteria["detail"].startswith("Prix 40 % · Valeur technique 60 %")
+        and "varient" in criteria["detail"]
+    )
+    assert "Extrait Kbis" in by_topic["Pièces citées dans l'avis"]["detail"]
+    assert "Critères d'éligibilité et pièces exigées" not in by_topic
+    assert by_topic["Marché réservé"]["status"] == "À vérifier"
+    assert by_topic["Visite obligatoire"]["status"] == "À vérifier"
+    basis = to_verify(True, True, True, {"award_basis": "énoncé dans le RC"})
+    assert basis[0] == {
+        "topic": "Critères d'attribution",
+        "status": "Extrait de l'avis",
+        "detail": "énoncé dans le RC",
+    }
+
+
+def test_department_codes_are_normalized_including_boamp_corsica_variants():
+    assert normalize_department("6") == "06"
+    assert normalize_department("20A") == "2A" and normalize_department(" 20b ") == "2B"
+    assert normalize_department("974") == "974"
+    assert geography_score(["20A"], ["2A"]) == 1.0

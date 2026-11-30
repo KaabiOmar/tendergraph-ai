@@ -14,13 +14,13 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-CANONICAL_VERSION = "1.1"  # 1.1 : notice_identifier (dédoublonnage BOAMP / TED)
+CANONICAL_VERSION = "1.2"  # 1.1 : notice_identifier ; 1.2 : terms_json (conditions et critères)
 
 
 class CanonicalTender(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    schema_version: Literal["1.1"] = CANONICAL_VERSION
+    schema_version: Literal["1.2"] = CANONICAL_VERSION
     tender_uid: str
     source: Literal["boamp", "ted"]
     source_id: str
@@ -44,6 +44,9 @@ class CanonicalTender(BaseModel):
     official_url: str | None = None
     # Identifiant eForms (UUID) : le même sur BOAMP et TED pour un avis publié aux deux
     notice_identifier: str | None = None
+    # Conditions de participation et critères d'attribution lus dans l'avis
+    # (`ai.extraction.notice_terms.NoticeTerms`, sérialisé en JSON)
+    terms_json: str | None = None
 
 
 # Schéma Spark équivalent (DDL), gardé à côté du modèle pour éviter toute dérive ;
@@ -55,5 +58,5 @@ notice_type_label STRING, payload_format STRING, title STRING, description STRIN
 buyer_name STRING, published_on DATE, deadline_at TIMESTAMP,
 departments ARRAY<STRING>, cpv_codes ARRAY<STRING>, descriptors ARRAY<STRING>,
 contract_types ARRAY<STRING>, procedure STRING, estimated_amount_eur DOUBLE,
-linked_notices ARRAY<STRING>, official_url STRING, notice_identifier STRING
+linked_notices ARRAY<STRING>, official_url STRING, notice_identifier STRING, terms_json STRING
 """

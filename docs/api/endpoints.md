@@ -36,7 +36,7 @@ Source : `backend/app/routes.py` ; types du frontend générés depuis l'OpenAPI
 | GET | `/opportunities` | `OpportunityPage` (pipeline, curseur par date) |
 | POST | `/opportunities/{tender_id}/save` | `201` créé, `200` si déjà présent |
 | PATCH | `/opportunities/{id}` | `Opportunity` (statut du pipeline, notes) |
-| GET | `/tenders/{id}` | `TenderDetail` |
+| GET | `/tenders/{id}` | `TenderDetail` ; `terms` : conditions et critères lus dans l'avis (ADR-0019), `null` si l'avis n'en dit rien |
 
 ### Bid Assistant : analyse (implémentée)
 

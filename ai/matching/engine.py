@@ -370,6 +370,7 @@ def run_matching(
             Tender.cpv_codes,
             Tender.estimated_amount_eur,
             Tender.contract_types,
+            Tender.terms,
             Tender.embedding,
             (1 - Tender.embedding.cosine_distance(centroid)).label("dense"),
         )
@@ -494,6 +495,7 @@ def run_matching(
                 cand.deadline_at is not None,
                 cand.estimated_amount_eur is not None,
                 bool(cand.departments),
+                cand.terms,
             ),
         }
         rec = Recommendation(

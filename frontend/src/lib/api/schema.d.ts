@@ -1140,6 +1140,20 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** AwardCriterion */
+        AwardCriterion: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "price" | "quality" | "cost" | "other";
+            /** Label */
+            label: string;
+            /** Unit */
+            unit?: ("%" | "points") | null;
+            /** Weight */
+            weight?: number | null;
+        };
         /** AwardImport */
         AwardImport: {
             /** Idweb */
@@ -2056,6 +2070,44 @@ export interface components {
             /** Version */
             version: string;
         };
+        /**
+         * NoticeTerms
+         * @description Ce que l'avis dit des conditions de participation et du jugement des offres.
+         */
+        NoticeTerms: {
+            /** Award Basis */
+            award_basis?: string | null;
+            /** Award Criteria */
+            award_criteria?: components["schemas"]["AwardCriterion"][];
+            /**
+             * Criteria Vary By Lot
+             * @default false
+             */
+            criteria_vary_by_lot: boolean;
+            /** Documents */
+            documents?: string[];
+            /** Duration Months */
+            duration_months?: number | null;
+            /** Guarantees */
+            guarantees?: string | null;
+            /** Lots */
+            lots?: number | null;
+            /**
+             * Method
+             * @default notice-terms-v1
+             */
+            method: string;
+            /** Reserved */
+            reserved?: boolean | null;
+            /** Selection */
+            selection?: components["schemas"]["SelectionRequirement"][];
+            /** Site Visit */
+            site_visit?: ("mandatory" | "optional") | null;
+            /** Source Format */
+            source_format: string;
+            /** Variants Allowed */
+            variants_allowed?: boolean | null;
+        };
         /** OnboardingPatchBody */
         OnboardingPatchBody: {
             /** Current Step */
@@ -2621,6 +2673,16 @@ export interface components {
             /** Id */
             id: string;
         };
+        /** SelectionRequirement */
+        SelectionRequirement: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "suitability" | "economic" | "technical" | "other";
+            /** Text */
+            text: string;
+        };
         /** ServiceIn */
         ServiceIn: {
             /** Deliverables */
@@ -2899,6 +2961,8 @@ export interface components {
             source: string;
             /** Tender Uid */
             tender_uid: string;
+            /** @description Conditions et critères lus dans l'avis (le règlement fait foi) */
+            terms?: components["schemas"]["NoticeTerms"] | null;
             /** Title */
             title: string;
             /** Version Count */
@@ -2965,7 +3029,7 @@ export interface components {
              * Status
              * @enum {string}
              */
-            status: "À vérifier" | "Non renseigné";
+            status: "À vérifier" | "Non renseigné" | "Extrait de l'avis";
             /** Topic */
             topic: string;
         };

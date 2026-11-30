@@ -18,6 +18,7 @@ from collections.abc import Iterator
 from datetime import UTC, date, datetime
 from typing import Any
 
+from ai.extraction.notice_terms import NoticeTerms, extract_boamp
 from ingestion.common.events import compute_content_hash, make_tender_uid
 from ingestion.common.pii import scrub_text
 from streaming.normalization.canonical import CanonicalTender
@@ -206,6 +207,10 @@ def eforms_notice_id(raw: Any) -> str | None:
     return None
 
 
+def _terms_json(terms: NoticeTerms | None) -> str | None:
+    return terms.model_dump_json() if terms is not None else None
+
+
 def _dedupe(items: list[str]) -> list[str]:
     seen: set[str] = set()
     out = []
@@ -256,4 +261,5 @@ def normalize_boamp(record: dict[str, Any], collected_at: datetime) -> Canonical
         linked_notices=sorted({str(a) for a in as_list(record.get("annonce_lie")) if a}),
         official_url=record.get("url_avis"),
         notice_identifier=eforms_notice_id(record.get("donnees")) if fmt == "EFORMS" else None,
+        terms_json=_terms_json(extract_boamp(record.get("donnees"))),
     )

@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Any
 
 import pyarrow.parquet as pq
-from sqlalchemy import delete, func, select, text, update
+from sqlalchemy import bindparam, delete, func, select, text, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
@@ -61,6 +61,7 @@ def to_tender_values(row: dict[str, Any]) -> dict[str, Any]:
     for list_field in ("departments", "cpv_codes", "descriptors", "contract_types"):
         values[list_field] = list(values[list_field] or [])
     values["linked_notices"] = list(values["linked_notices"] or [])
+    values["terms"] = json.loads(row["terms_json"]) if row.get("terms_json") else None
     values["current_version_hash"] = row["version_hash"]
     values["version_count"] = int(row.get("version_number") or 1)
     return values
@@ -68,25 +69,29 @@ def to_tender_values(row: dict[str, Any]) -> dict[str, Any]:
 
 def upsert_tenders(session: Session, rows: Iterable[dict[str, Any]]) -> dict[str, int]:
     stats = {"inserted": 0, "updated": 0, "unchanged": 0}
+    # Champs ajoutés au schéma canonique après coup : recopiés sur les avis inchangés
+    # sans les traiter comme une nouvelle version (l'embedding reste valable)
+    late = {"notice_identifier": "notice_identifier", "terms": "terms"}
     existing = {
-        uid: (version, identifier)
-        for uid, version, identifier in session.execute(
-            select(Tender.tender_uid, Tender.current_version_hash, Tender.notice_identifier)
+        row.tender_uid: row
+        for row in session.execute(
+            select(
+                Tender.tender_uid, Tender.current_version_hash, *(getattr(Tender, c) for c in late)
+            )
         ).all()
     }
     batch = []
     changed_uids = []
-    identifiers: list[dict[str, Any]] = []
+    backfill: list[dict[str, Any]] = []
     for row in rows:
-        previous, identifier = existing.get(row["tender_uid"], (None, None))
+        known = existing.get(row["tender_uid"])
+        previous = known.current_version_hash if known else None
         if previous == row["version_hash"]:
             stats["unchanged"] += 1
-            # Même version, champ ajouté depuis (schéma canonique 1.1) : rattrapé seul,
-            # sans invalider l'embedding
-            if row.get("notice_identifier") and identifier != row["notice_identifier"]:
-                identifiers.append(
-                    {"uid": row["tender_uid"], "identifier": row["notice_identifier"]}
-                )
+            fresh = to_tender_values(row)
+            # Valeur absente comprise : un extracteur corrigé peut retirer des termes faux
+            if any(getattr(known, c) != fresh[c] for c in late):
+                backfill.append({"b_uid": row["tender_uid"], **{f"b_{c}": fresh[c] for c in late}})
             continue
         stats["inserted" if previous is None else "updated"] += 1
         if previous is not None:
@@ -103,12 +108,16 @@ def upsert_tenders(session: Session, rows: Iterable[dict[str, Any]]) -> dict[str
             },
         )
         session.execute(stmt)
-    if identifiers:
+    if backfill:  # une seule requête préparée, exécutée pour toutes les lignes
+        table = Tender.__table__
         session.execute(
-            text("UPDATE tenders SET notice_identifier = :identifier WHERE tender_uid = :uid"),
-            identifiers,
+            update(table)
+            .where(table.c.tender_uid == bindparam("b_uid"))
+            .values({c: bindparam(f"b_{c}", type_=table.c[c].type) for c in late}),
+            backfill,
         )
-        stats["identifiers_backfilled"] = len(identifiers)
+    if backfill:
+        stats["late_fields_backfilled"] = len(backfill)
     if changed_uids:
         # Nouvelle version : embedding et passages à recalculer sur le nouveau texte
         ids = select(Tender.id).where(Tender.tender_uid.in_(changed_uids))

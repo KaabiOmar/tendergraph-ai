@@ -47,7 +47,7 @@ PIECES: tuple[Piece, ...] = (
     Piece("assurance", "Attestation d'assurance", "administrative", r"attestations? d'assurance|assurances? (de )?responsabilite"),
     Piece("references", "Références de prestations similaires", "technical", r"(liste|presentation|indication) des (principales )?(references|prestations|services|travaux|livraisons)|references (similaires|de moins de|datees)"),
     Piece("chiffre_affaires", "Chiffre d'affaires", "administrative", r"chiffre d'affaires"),
-    Piece("effectifs", "Effectifs", "administrative", r"effectifs? (moyens? )?annuels?|effectifs? du candidat"),
+    Piece("effectifs", "Effectifs", "administrative", r"effectifs? (moyens? )?(annuels?|du candidat)|effectifs? du candidat"),
     Piece("certifications", "Certifications ou qualifications", "administrative", r"(certificats?|certifications?|qualifications?) (professionnelles?|iso|qualibat|opqibi|opqcm)|\biso ?\d{4,5}\b"),
     Piece("pouvoir", "Pouvoir du signataire", "administrative", r"pouvoir (de|habilitant)|habilitation (du|de la|des) signataires?|delegation de signature"),
     Piece("rib", "Relevé d'identité bancaire", "financial", r"\brib\b|releve d'identite bancaire"),

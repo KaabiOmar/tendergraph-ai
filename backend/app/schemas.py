@@ -12,6 +12,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from ai.extraction.notice_terms import NoticeTerms
 from ai.interfaces import MatchScore
 
 PipelineStatus = Literal[
@@ -58,6 +59,10 @@ class TenderDetail(TenderSummary):
     description: str | None
     contract_types: list[str]
     version_count: int
+    terms: NoticeTerms | None = Field(
+        default=None,
+        description="Conditions et critères lus dans l'avis (le règlement fait foi)",
+    )
 
 
 # --- explications --------------------------------------------------------------------
@@ -104,7 +109,7 @@ class SharedSkill(ApiModel):
 
 class VerifyItem(ApiModel):
     topic: str
-    status: Literal["À vérifier", "Non renseigné"]
+    status: Literal["À vérifier", "Non renseigné", "Extrait de l'avis"]
     detail: str
 
 

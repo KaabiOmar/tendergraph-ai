@@ -136,16 +136,86 @@ def shared_skills(
     ]
 
 
+EXTRACTED = "Extrait de l'avis"
+
+
+def _criteria_line(criteria: list[dict[str, Any]]) -> str:
+    parts = []
+    for c in criteria:
+        weight = c.get("weight")
+        unit = " %" if c.get("unit") == "%" else " pts" if c.get("unit") == "points" else ""
+        parts.append(f"{c['label']} {weight:g}{unit}" if weight is not None else c["label"])
+    return " · ".join(parts)
+
+
 def to_verify(
-    deadline_known: bool, amount_known: bool, departments_known: bool
+    deadline_known: bool,
+    amount_known: bool,
+    departments_known: bool,
+    terms: dict[str, Any] | None = None,
 ) -> list[dict[str, str]]:
-    items = [
-        {
-            "topic": "Critères d'éligibilité et pièces exigées",
-            "status": "À vérifier",
-            "detail": "Non extraits par le prototype : consulter le règlement de consultation.",
-        }
-    ]
+    """Points à vérifier avant de candidater. Ce que l'avis dit (critères, pièces,
+    marché réservé, visite) est repris tel quel ; le règlement de consultation reste
+    la référence, l'interface le rappelle."""
+    terms = terms or {}
+    items: list[dict[str, str]] = []
+    criteria = terms.get("award_criteria") or []
+    if criteria:
+        detail = _criteria_line(criteria)
+        if terms.get("criteria_vary_by_lot"):
+            detail += " (premier lot ; les critères varient selon les lots)"
+        items.append({"topic": "Critères d'attribution", "status": EXTRACTED, "detail": detail})
+    elif terms.get("award_basis"):
+        items.append(
+            {
+                "topic": "Critères d'attribution",
+                "status": EXTRACTED,
+                "detail": terms["award_basis"][:300],
+            }
+        )
+    else:
+        items.append(
+            {
+                "topic": "Critères d'attribution",
+                "status": "À vérifier",
+                "detail": "Non précisés dans l'avis : consulter le règlement de consultation.",
+            }
+        )
+    documents = terms.get("documents") or []
+    if documents:
+        items.append(
+            {
+                "topic": "Pièces citées dans l'avis",
+                "status": EXTRACTED,
+                "detail": ", ".join(documents)
+                + " — liste complète dans le règlement de consultation.",
+            }
+        )
+    else:
+        items.append(
+            {
+                "topic": "Critères d'éligibilité et pièces exigées",
+                "status": "À vérifier",
+                "detail": "Non détaillés dans l'avis : consulter le règlement de consultation.",
+            }
+        )
+    if terms.get("reserved"):
+        items.append(
+            {
+                "topic": "Marché réservé",
+                "status": "À vérifier",
+                "detail": "Réservé à certains opérateurs (structures d'insertion, "
+                "entreprises adaptées…) : vérifier votre éligibilité.",
+            }
+        )
+    if terms.get("site_visit") == "mandatory":
+        items.append(
+            {
+                "topic": "Visite obligatoire",
+                "status": "À vérifier",
+                "detail": "Une visite des lieux est exigée avant de remettre une offre.",
+            }
+        )
     if not deadline_known:
         items.append({"topic": "Date limite de réponse", "status": "Non renseigné", "detail": ""})
     if not amount_known:

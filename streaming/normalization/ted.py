@@ -25,11 +25,13 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from ai.extraction.notice_terms import extract_ted
 from ingestion.common.events import compute_content_hash, make_tender_uid
 from ingestion.ted.collector import notice_url
 from streaming.normalization.boamp import (
     MAX_TEXT_CHARS,
     _dedupe,
+    _terms_json,
     as_list,
     clean_text,
     normalize_cpv,
@@ -233,4 +235,5 @@ def normalize_ted(record: dict[str, Any], collected_at: datetime) -> CanonicalTe
         linked_notices=[],
         official_url=notice_url(source_id.strip()),
         notice_identifier=identifier,
+        terms_json=_terms_json(extract_ted(record)),
     )

@@ -53,6 +53,19 @@ FIELDS = (
     "estimated-value-cur-proc",
     "estimated-value-lot",
     "estimated-value-cur-lot",
+    # Conditions et critères (lus par ai.extraction.notice_terms)
+    "award-criterion-type-lot",
+    "award-criterion-name-lot",
+    "award-criterion-description-lot",
+    "award-criterion-number-lot",
+    "award-criterion-number-weight-lot",
+    "selection-criterion-description-lot",
+    "duration-period-value-lot",
+    "duration-period-unit-lot",
+    "tender-variant",
+    "reserved-procurement-lot",
+    "guarantee-required-lot",
+    "guarantee-required-description-lot",
 )
 
 

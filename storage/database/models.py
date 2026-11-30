@@ -219,6 +219,8 @@ class Tender(Timestamped, Base):
     duplicate_of_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("tenders.id", ondelete="SET NULL")
     )
+    # Conditions de participation et critères d'attribution lus dans l'avis (NoticeTerms)
+    terms: Mapped[dict[str, Any] | None] = mapped_column(JSONB(none_as_null=True))
     search_tsv: Mapped[Any] = mapped_column(
         TSVECTOR,
         Computed(

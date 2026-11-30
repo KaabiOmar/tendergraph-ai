@@ -88,7 +88,9 @@ make front-check                 # lint + types + build du frontend
 - Modèle de classement entraîné sur les attributions BOAMP (ADR-0015) et
   personnalisé par les retours (ADR-0016) ; effet des retours mesuré avec un
   utilisateur simulé, pas encore avec de vrais utilisateurs.
-- Critères administratifs non extraits : toujours « À vérifier ».
+- Conditions et critères lus dans l'avis seulement (ADR-0019) : critères pondérés
+  pour environ un tiers des appels d'offres ; le règlement de consultation n'est lu
+  que dans le Bid Assistant.
 - Bid Assistant (ADR-0017) : exigences extraites par règles et pièces rédigées par
   assemblage des données du profil, sans LLM ; LibreOffice requis pour les `.doc`,
   l'aperçu PDF et la limite de pages. Le dépôt reste fait par l'utilisateur.

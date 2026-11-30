@@ -40,8 +40,14 @@ WEIGHTS = {"skills": 0.70, "geography": 0.15, "deadline_feasibility": 0.15}
 MODEL_WEIGHTS = {"relevance": 0.85, "deadline_feasibility": 0.15}
 
 
+# Écritures observées dans le BOAMP pour la Corse (« 20A » = « 2A », « 20B » = « 2B »)
+_CORSICA = {"20A": "2A", "20B": "2B"}
+
+
 def normalize_department(code: str) -> str:
     code = code.strip().upper()
+    if code in _CORSICA:
+        return _CORSICA[code]
     return code.zfill(2) if code.isdigit() and len(code) == 1 else code
 
 

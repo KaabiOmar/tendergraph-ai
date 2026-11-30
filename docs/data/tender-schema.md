@@ -20,7 +20,7 @@ Produit par :
 Les deux appellent les mêmes fonctions : `streaming.normalization.boamp.normalize_boamp`
 et `streaming.normalization.ted.normalize_ted`, choisies selon la source.
 
-Version du schéma : **1.1** (ajout de `notice_identifier`). Un changement de schéma
+Version du schéma : **1.2** (1.1 : `notice_identifier` ; 1.2 : `terms_json`). Un changement de schéma
 impose une reconstruction complète (`make spark-batch`) avant de reprendre le flux.
 
 ## Champs
@@ -47,6 +47,7 @@ impose une reconstruction complète (`make spark-batch`) avant de reprendre le f
 | `official_url` | str ? | `url_avis` | |
 
 | `notice_identifier` | str ? | `cbc:ID` (`notice-id`) des avis eForms | UUID minuscule ; le même sur TED (`notice-identifier`) : sert au dédoublonnage |
+| `terms_json` | str ? (JSON) | critères et conditions de `donnees` (BOAMP) ou des champs `award-criterion-*`… (TED) | `NoticeTerms` (ADR-0019) : critères d'attribution pondérés, sélection, pièces, durée, variantes, marché réservé, visite, garanties, lots ; `None` si l'avis n'en dit rien |
 
 ## Correspondance TED (`normalize_ted`)
 
