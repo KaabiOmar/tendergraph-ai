@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
      * 100 Mo par fichier, plusieurs fichiers par envoi.
      */
     proxyClientMaxBodySize: "250mb",
+    /**
+     * Délai d'attente de l'API par le proxy (30 s par défaut) : la lecture d'un PDF
+     * lourd est synchrone (mesuré : 42 s pour 17 plans scannés de 19 Mo).
+     */
+    proxyTimeout: 600_000,
   },
   turbopack: {
     rules: {
