@@ -54,9 +54,16 @@ resource "aws_instance" "demo" {
   user_data_replace_on_change = false
 
   user_data = templatefile("${path.module}/cloud-init.sh.tftpl", {
-    backup_bucket = var.backup_bucket_name
-    region        = var.region
+    backup_bucket   = var.backup_bucket_name
+    region          = var.region
+    compose_version = var.compose_version
   })
+
+  # T3 : « unlimited » facture le surplus si la moyenne CPU sur 24 h dépasse la
+  # ligne de base ; « standard » bride l'instance sans surcoût.
+  credit_specification {
+    cpu_credits = var.cpu_credits
+  }
 
   metadata_options {
     http_tokens   = "required" # IMDSv2

@@ -1,0 +1,29 @@
+# =============================================================================
+# TenderGraph AI — journaux des conteneurs vers CloudWatch (instance AWS seulement)
+# Ajouté par COMPOSE_FILE dans le .env écrit par infrastructure/deploy/render-env.sh.
+# Le démon Docker utilise le rôle de l'instance (logs:CreateLogStream et
+# logs:PutLogEvents sur ce seul log group, module Terraform `iam`). Un flux par
+# conteneur ; rétention 14 jours (module `monitoring`). `docker compose logs`
+# reste disponible (cache local de Docker).
+# =============================================================================
+
+x-cloudwatch: &cloudwatch
+  logging:
+    driver: awslogs
+    options:
+      awslogs-region: ${AWS_REGION:-eu-west-3}
+      awslogs-group: ${LOG_GROUP:?Definir LOG_GROUP}
+      tag: "{{.Name}}"
+      mode: non-blocking
+      max-buffer-size: 4m
+
+services:
+  postgres: *cloudwatch
+  kafka: *cloudwatch
+  migrate: *cloudwatch
+  kafka-init: *cloudwatch
+  api: *cloudwatch
+  outbox-relay: *cloudwatch
+  refresh: *cloudwatch
+  frontend: *cloudwatch
+  caddy: *cloudwatch

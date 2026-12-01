@@ -52,3 +52,25 @@ variable "enable_work_hours_schedule" {
   type        = bool
   default     = false
 }
+
+variable "allowed_cidr" {
+  description = "Plage autorisée en HTTP/HTTPS. 0.0.0.0/0 requis pour le certificat Let's Encrypt (défi HTTP-01 sur le port 80)"
+  type        = string
+  default     = "0.0.0.0/0"
+
+  validation {
+    condition     = can(cidrhost(var.allowed_cidr, 0))
+    error_message = "allowed_cidr doit être une plage CIDR IPv4 (ex. 203.0.113.0/24)."
+  }
+}
+
+variable "cpu_credits" {
+  description = "Crédits CPU de l'instance T3 : « unlimited » (défaut AWS, surplus facturé si la moyenne sur 24 h dépasse la ligne de base) ou « standard » (bridée à la ligne de base, sans surcoût)"
+  type        = string
+  default     = "unlimited"
+
+  validation {
+    condition     = contains(["standard", "unlimited"], var.cpu_credits)
+    error_message = "cpu_credits : « standard » ou « unlimited »."
+  }
+}

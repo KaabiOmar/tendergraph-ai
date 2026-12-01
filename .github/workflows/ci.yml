@@ -70,8 +70,8 @@ jobs:
 
       - uses: hashicorp/setup-terraform@v3
         with:
-          # Remplacer par la version exacte utilisée par l'équipe (terraform version)
-          terraform_version: latest
+          # Version figée, identique sur les postes de l'équipe (terraform version)
+          terraform_version: 1.14.1
 
       - name: terraform fmt
         run: terraform fmt -check -recursive infrastructure/terraform
@@ -95,3 +95,43 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate docker-compose.yml
         run: cp .env.example .env && docker compose config --quiet
+
+      # Valeurs factices : seule la structure est vérifiée (les vraies valeurs
+      # viennent de SSM Parameter Store sur l'instance).
+      - name: Validate production stack (prod + aws)
+        env:
+          POSTGRES_PASSWORD: ci-placeholder-password
+          EXPORT_SIGNING_KEY: ci-placeholder
+          CORS_ORIGINS: https://demo.example.org
+          DOMAIN: demo.example.org
+          HTTP_USER_AGENT: TenderGraphAI-CI
+          LOG_GROUP: /tendergraph-dev/app
+        run: >-
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml
+          -f docker-compose.aws.yml --profile collect config --quiet
+
+  images:
+    name: Docker — images de production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build Python image (API, jobs)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/docker/python/Dockerfile
+          push: false
+          cache-from: type=gha,scope=python
+          cache-to: type=gha,mode=max,scope=python
+
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: frontend
+          push: false
+          build-args: API_INTERNAL_URL=http://api:8000
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend

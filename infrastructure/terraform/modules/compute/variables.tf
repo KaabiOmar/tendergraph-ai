@@ -31,3 +31,15 @@ variable "instance_profile_name" {
 variable "backup_bucket_name" {
   type = string
 }
+
+variable "cpu_credits" {
+  description = "« unlimited » (défaut AWS) ou « standard » : voir environments/dev/variables.tf"
+  type        = string
+  default     = "unlimited"
+}
+
+variable "compose_version" {
+  description = "Version figée du plugin Docker Compose installé par cloud-init (releases docker/compose)"
+  type        = string
+  default     = "v5.7.2"
+}

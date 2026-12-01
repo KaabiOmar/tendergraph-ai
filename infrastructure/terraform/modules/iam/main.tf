@@ -41,6 +41,31 @@ resource "aws_iam_role_policy" "backup" {
   policy = data.aws_iam_policy_document.backup.json
 }
 
+# Secrets de l'application, lus au déploiement (infrastructure/deploy/render-env.sh).
+# Clé KMS gérée par AWS (aws/ssm) : pas de droit kms:Decrypt à accorder.
+data "aws_iam_policy_document" "app_runtime" {
+  statement {
+    sid     = "ReadAppParameters"
+    actions = ["ssm:GetParametersByPath", "ssm:GetParameters", "ssm:GetParameter"]
+    resources = [
+      "arn:aws:ssm:${var.region}:${var.account_id}:parameter${var.parameter_path}",
+      "arn:aws:ssm:${var.region}:${var.account_id}:parameter${var.parameter_path}/*",
+    ]
+  }
+  # Journaux des conteneurs (pilote awslogs du démon Docker, docker-compose.aws.yml)
+  statement {
+    sid       = "WriteContainerLogs"
+    actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
+    resources = ["arn:aws:logs:${var.region}:${var.account_id}:log-group:${var.app_log_group_name}:*"]
+  }
+}
+
+resource "aws_iam_role_policy" "app_runtime" {
+  name   = "app-runtime"
+  role   = aws_iam_role.instance.id
+  policy = data.aws_iam_policy_document.app_runtime.json
+}
+
 resource "aws_iam_instance_profile" "instance" {
   name = "${var.name_prefix}-instance"
   role = aws_iam_role.instance.name

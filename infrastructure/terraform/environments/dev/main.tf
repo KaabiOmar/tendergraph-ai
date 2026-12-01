@@ -14,6 +14,10 @@ data "aws_caller_identity" "current" {}
 
 locals {
   name_prefix = "${var.project}-${var.environment}"
+  # Secrets de l'application (SSM Parameter Store), lus au déploiement par
+  # infrastructure/deploy/render-env.sh ; journaux des conteneurs (awslogs)
+  parameter_path     = "/${var.project}/${var.environment}"
+  app_log_group_name = "/${local.name_prefix}/app"
 
   common_tags = {
     Project     = "TenderGraph-AI"
@@ -29,12 +33,14 @@ module "s3" {
 }
 
 module "iam" {
-  source            = "../../modules/iam"
-  name_prefix       = local.name_prefix
-  account_id        = data.aws_caller_identity.current.account_id
-  region            = var.aws_region
-  backup_bucket_arn = module.s3.bucket_arn
-  github_repository = var.github_repository
+  source             = "../../modules/iam"
+  name_prefix        = local.name_prefix
+  account_id         = data.aws_caller_identity.current.account_id
+  region             = var.aws_region
+  backup_bucket_arn  = module.s3.bucket_arn
+  github_repository  = var.github_repository
+  parameter_path     = local.parameter_path
+  app_log_group_name = local.app_log_group_name
 }
 
 module "compute" {
@@ -45,6 +51,8 @@ module "compute" {
   instance_type         = var.instance_type
   instance_profile_name = module.iam.instance_profile_name
   backup_bucket_name    = module.s3.bucket_name
+  allowed_cidr          = var.allowed_cidr
+  cpu_credits           = var.cpu_credits
 }
 
 module "scheduler" {
@@ -56,9 +64,10 @@ module "scheduler" {
 }
 
 module "monitoring" {
-  count       = var.enable_demo_instance ? 1 : 0
-  source      = "../../modules/monitoring"
-  name_prefix = local.name_prefix
-  instance_id = module.compute[0].instance_id
-  alert_email = var.alert_email
+  count          = var.enable_demo_instance ? 1 : 0
+  source         = "../../modules/monitoring"
+  name_prefix    = local.name_prefix
+  instance_id    = module.compute[0].instance_id
+  alert_email    = var.alert_email
+  log_group_name = local.app_log_group_name
 }

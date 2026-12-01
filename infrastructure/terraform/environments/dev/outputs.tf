@@ -17,3 +17,12 @@ output "demo_instance_id" {
 output "github_deploy_role_arn" {
   value = module.iam.github_deploy_role_arn
 }
+
+output "parameter_path" {
+  description = "Chemin SSM Parameter Store des secrets (étape 5 du plan de déploiement)"
+  value       = local.parameter_path
+}
+
+output "app_log_group" {
+  value = var.enable_demo_instance ? module.monitoring[0].log_group_name : null
+}
