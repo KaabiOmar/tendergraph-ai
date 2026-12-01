@@ -12,6 +12,7 @@ from datetime import UTC, date, datetime
 from typing import Any
 
 from sqlalchemy import delete, func, select
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from storage.database.models import (
@@ -108,25 +109,30 @@ class ProfileRepository:
         return self._rows(CompanyCertification, company_id, CompanyCertification.name)
 
     def preferences(self, company_id: uuid.UUID) -> CompanyPreference:
-        pref = self.session.scalar(
-            select(CompanyPreference).where(
-                CompanyPreference.company_id == company_id,
-                CompanyPreference.organization_id == self.organization_id,
-            )
+        query = select(CompanyPreference).where(
+            CompanyPreference.company_id == company_id,
+            CompanyPreference.organization_id == self.organization_id,
         )
+        pref = self.session.scalar(query)
         if pref is None:
-            pref = CompanyPreference(
-                organization_id=self.organization_id,
-                company_id=company_id,
-                departments=[],
-                min_days_before_deadline=7,
-                contract_types=[],
-                excluded_sectors=[],
-                excluded_departments=[],
-                strict_criteria=[],
+            # Création idempotente : deux requêtes simultanées (pages chargées en
+            # parallèle) ne doivent pas échouer sur l'unicité de company_id
+            self.session.execute(
+                pg_insert(CompanyPreference)
+                .values(
+                    id=uuid.uuid4(),
+                    organization_id=self.organization_id,
+                    company_id=company_id,
+                    departments=[],
+                    min_days_before_deadline=7,
+                    contract_types=[],
+                    excluded_sectors=[],
+                    excluded_departments=[],
+                    strict_criteria=[],
+                )
+                .on_conflict_do_nothing(index_elements=["company_id"])
             )
-            self.session.add(pref)
-            self.session.flush()
+            pref = self.session.scalar(query)
         return pref
 
     def versions(self, company_id: uuid.UUID) -> list[ProfileVersion]:
