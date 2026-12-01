@@ -73,8 +73,8 @@ l'entreprise (Profil) :
 
 Sur une ligne « Document manquant », le lien **« Ajouter dans mes documents »** ouvre
 l'étape Documents du profil : choisir le type (Kbis, attestation d'assurance…), la date
-de validité, le fichier, puis « Téléverser ». Relancer « Analyser les documents » : la
-ligne passe à « Information disponible ».
+de validité, le fichier, puis « Téléverser ». En revenant sur le dossier, la ligne passe à
+« Information disponible » (la matrice est recalculée à chaque affichage).
 
 Le chiffre « bloquantes » compte les exigences obligatoires non couvertes.
 Bouton **« Exporter (Excel) »** pour la matrice.
