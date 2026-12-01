@@ -71,6 +71,11 @@ l'entreprise (Profil) :
 | À vérifier | Contrainte à contrôler (pages, format) |
 | Identifiée | Information utile (critère de jugement) |
 
+Sur une ligne « Document manquant », le lien **« Ajouter dans mes documents »** ouvre
+l'étape Documents du profil : choisir le type (Kbis, attestation d'assurance…), la date
+de validité, le fichier, puis « Téléverser ». Relancer « Analyser les documents » : la
+ligne passe à « Information disponible ».
+
 Le chiffre « bloquantes » compte les exigences obligatoires non couvertes.
 Bouton **« Exporter (Excel) »** pour la matrice.
 
