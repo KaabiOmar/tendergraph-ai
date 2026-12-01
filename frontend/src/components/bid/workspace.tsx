@@ -249,7 +249,7 @@ export function BidWorkspace({
               type="file"
               multiple
               required
-              accept=".pdf,.docx,.xlsx,.txt,.zip"
+              accept=".pdf,.doc,.docx,.xlsx,.txt,.zip"
               className="text-sm"
             />
           </Field>
