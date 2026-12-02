@@ -149,7 +149,7 @@ async function Dashboard() {
         <Kpi label="Nouveaux sur 7 jours" value={formatInt(d.new_last_7_days)} />
         <Kpi label="Recommandations" value={formatInt(d.recommendations)} />
         <Kpi label="Prioritaires" value={formatInt(d.priority)} hint={<>Score global ≥ {formatPct(d.priority_threshold)}</>} />
-        <Kpi label="Dans le pipeline" value={formatInt(d.saved)} />
+        <Kpi label="Marchés suivis" value={formatInt(d.saved)} />
         <Kpi
           label="Montant estimé des 10 premières"
           value={d.amounts_top.with_amount > 0 ? formatEur(d.amounts_top.total_eur) : <Missing />}

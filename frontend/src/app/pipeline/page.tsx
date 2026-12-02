@@ -5,13 +5,13 @@ import { PageHeader, ProblemPanel, Skeleton } from "@/components/ui";
 import { settle } from "@/lib/api/client";
 import { requireUser, serverApi } from "@/lib/api/server";
 
-export const metadata = { title: "Pipeline" };
+export const metadata = { title: "Marchés suivis" };
 
 export default function PipelinePage() {
   return (
     <>
-      <PageHeader title="Pipeline commercial">Opportunités retenues, regroupées par statut. Modifiez le statut ou ajoutez des notes.</PageHeader>
-      <Suspense fallback={<Skeleton lines={4} label="Chargement du pipeline…" />}>
+      <PageHeader title="Marchés suivis">Opportunités retenues, regroupées par statut. Modifiez le statut ou ajoutez des notes.</PageHeader>
+      <Suspense fallback={<Skeleton lines={4} label="Chargement des marchés suivis…" />}>
         <Pipeline />
       </Suspense>
     </>
@@ -23,6 +23,6 @@ async function Pipeline() {
   await requireUser();
   const api = await serverApi();
   const res = await settle(api.GET("/api/v1/opportunities", { params: { query: { limit: 100 } } }));
-  if (!res.ok) return <ProblemPanel problem={res.problem} context="Pipeline indisponible" />;
+  if (!res.ok) return <ProblemPanel problem={res.problem} context="Marchés suivis indisponibles" />;
   return <PipelineBoard initialItems={res.data.items} initialCursor={res.data.next_cursor ?? null} />;
 }

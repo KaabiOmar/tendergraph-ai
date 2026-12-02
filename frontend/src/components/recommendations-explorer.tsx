@@ -206,7 +206,7 @@ function RecommendationRow({ item, onFeedback }: { item: RecommendationItem; onF
           <Badge tone={item.passage_count > 0 ? "info" : "neutral"}>
             {item.passage_count} passage{item.passage_count > 1 ? "s" : ""} cité{item.passage_count > 1 ? "s" : ""}
           </Badge>
-          {item.saved ? <Badge tone="success">Dans le pipeline</Badge> : null}
+          {item.saved ? <Badge tone="success">Marché suivi</Badge> : null}
           {t.official_url ? <ExternalLink href={t.official_url}>Avis officiel {sourceLabel(t.source)}</ExternalLink> : <Missing>Lien officiel non renseigné</Missing>}
           <Link href={`/opportunites/${item.id}`} className="font-medium text-slate-700 underline underline-offset-2 hover:text-slate-900">
             Analyser

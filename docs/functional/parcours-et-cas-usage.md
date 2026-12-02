@@ -50,4 +50,4 @@
 | Profil entreprise | Identité, compétences, références, certifications, documents, équipe, préférences |
 | Bid Assistant | Dossiers, documents sources, exigences, matrice, manques, documents générés, export |
 | Éditeur documentaire | Prévisualisation, édition par section, sources, historique, regénération, validation |
-| Pipeline commercial | Statuts, notes, relances |
+| Marchés suivis | Statuts, notes, relances |
