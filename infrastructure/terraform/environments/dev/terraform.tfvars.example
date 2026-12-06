@@ -15,3 +15,5 @@ enable_work_hours_schedule = false
 # cpu_credits = "unlimited"
 # Adresse IPv4 fixe pour le domaine et le certificat HTTPS (ADR-0021, ≈ 3,65 $/mois)
 # enable_elastic_ip = true
+# Dépôts GitHub au format de sub « immuable » (gh api repos/<dépôt>/actions/oidc/customization/sub)
+# github_immutable_repository = "KaabiOmar@61543325/tendergraph-ai@1429783391"

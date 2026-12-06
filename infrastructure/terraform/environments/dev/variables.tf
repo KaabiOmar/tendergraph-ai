@@ -81,3 +81,9 @@ variable "enable_elastic_ip" {
   type        = bool
   default     = false
 }
+
+variable "github_immutable_repository" {
+  description = "Préfixe immuable du sub OIDC GitHub (« propriétaire@id/dépôt@id »), si le dépôt utilise ce format (champ sub_claim_prefix de gh api repos/<dépôt>/actions/oidc/customization/sub)"
+  type        = string
+  default     = null
+}

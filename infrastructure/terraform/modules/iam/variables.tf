@@ -29,3 +29,9 @@ variable "app_log_group_name" {
   description = "Log group CloudWatch des conteneurs (créé par le module monitoring)"
   type        = string
 }
+
+variable "github_immutable_repository" {
+  description = "Préfixe immuable du sub OIDC (« propriétaire@id/dépôt@id »), si le dépôt l'utilise : gh api repos/<dépôt>/actions/oidc/customization/sub"
+  type        = string
+  default     = null
+}
