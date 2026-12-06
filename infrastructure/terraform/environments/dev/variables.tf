@@ -26,8 +26,9 @@ variable "enable_demo_instance" {
 }
 
 variable "instance_type" {
-  type    = string
-  default = "t3.large"
+  description = "m7i-flex.large (2 vCPU, 8 Gio) : seul type éligible au Free Plan avec assez de mémoire (pic mesuré ≈ 4,5 Gio) ; t3.large est refusé sur un compte Free Plan"
+  type        = string
+  default     = "m7i-flex.large"
 }
 
 variable "alert_email" {
@@ -65,7 +66,7 @@ variable "allowed_cidr" {
 }
 
 variable "cpu_credits" {
-  description = "Crédits CPU de l'instance T3 : « unlimited » (défaut AWS, surplus facturé si la moyenne sur 24 h dépasse la ligne de base) ou « standard » (bridée à la ligne de base, sans surcoût)"
+  description = "Instances t* seulement (ignoré pour m7i-flex). Crédits CPU : « unlimited » (défaut AWS, surplus facturé si la moyenne sur 24 h dépasse la ligne de base) ou « standard » (bridée à la ligne de base, sans surcoût)"
   type        = string
   default     = "unlimited"
 

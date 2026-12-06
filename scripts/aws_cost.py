@@ -24,6 +24,7 @@ DEMO_HOURS = round(11 * WORKDAYS)  # 8 h - 19 h (module scheduler)
 ON_DEMAND_HOURS = 40  # allumée à la main pour les tests et les soutenances (hypothèse)
 CREDIT_USD = 100
 FREE_PLAN_END = "24/12/2026"  # console AWS, relevé le 02/12/2026
+INSTANCE = "m7i-flex.large"  # seul type Free Plan avec 8 Gio (t3.large refusé)
 ELASTIC_IP = True  # ADR-0021 : adresse fixe, facturée même instance éteinte
 
 # Volumes (mesurés sur le prototype le 01/12/2026, ou hypothèses)
@@ -101,10 +102,10 @@ def table_md(lines: list[tuple[str, str, float]]) -> list[str]:
 
 def main() -> int:
     table = json.loads(PRICES.read_text(encoding="utf-8"))
-    demo = scenario(table, "t3.large", DEMO_HOURS)
-    full = scenario(table, "t3.large", HOURS_FULL)
+    demo = scenario(table, INSTANCE, DEMO_HOURS)
+    full = scenario(table, INSTANCE, HOURS_FULL)
     idle = scenario(table, None, 0)
-    on_demand = scenario(table, "t3.large", ON_DEMAND_HOURS)
+    on_demand = scenario(table, INSTANCE, ON_DEMAND_HOURS)
     demo_total = sum(c for *_, c in demo)
 
     def months(lines: list[tuple[str, str, float]]) -> str:
@@ -117,7 +118,7 @@ def main() -> int:
             sum(c for *_, c in scenario(table, it, DEMO_HOURS)),
             sum(c for *_, c in scenario(table, it, HOURS_FULL)),
         )
-        for it in ("t3.medium", "t3.large", "t3.xlarge")
+        for it in ("t3.medium", "t3.large", "m7i-flex.large", "t3.xlarge")
     ]
     lines = [
         "# Coût AWS de la démonstration (eu-west-3, Paris)",
@@ -171,7 +172,12 @@ def main() -> int:
             f"| {it} | {d:.2f} | {f:.2f} | {mem} |"
             for (it, d, f), mem in zip(
                 sensitivity,
-                ("4 Gio : insuffisant (pic mesuré ≈ 4,5 Gio)", "8 Gio : retenu", "16 Gio"),
+                (
+                    "4 Gio : insuffisant (pic mesuré ≈ 4,5 Gio)",
+                    "8 Gio : refusé en Free Plan",
+                    "8 Gio : retenu (éligible Free Plan)",
+                    "16 Gio : refusé en Free Plan",
+                ),
                 strict=True,
             )
         ],

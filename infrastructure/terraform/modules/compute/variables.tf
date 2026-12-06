@@ -7,9 +7,9 @@ variable "region" {
 }
 
 variable "instance_type" {
-  description = "t3.large (8 Gio) : pic mesuré ≈ 4,5 Gio (Kafka, Spark, PostgreSQL, modèle e5, API, frontend)"
+  description = "8 Gio requis : pic mesuré ≈ 4,5 Gio (Kafka, Spark, PostgreSQL, modèle e5, API, frontend). m7i-flex.large en Free Plan, t3.large sinon"
   type        = string
-  default     = "t3.large"
+  default     = "m7i-flex.large"
 }
 
 variable "disk_gb" {
@@ -48,4 +48,10 @@ variable "elastic_ip" {
   description = "Adresse IPv4 fixe (ADR-0021), facturée même instance éteinte"
   type        = bool
   default     = false
+}
+
+variable "buildx_version" {
+  description = "Version figée du plugin buildx (requis par docker compose build), releases docker/buildx"
+  type        = string
+  default     = "v0.39.0"
 }

@@ -1,6 +1,6 @@
 # Coût AWS de la démonstration (eu-west-3, Paris)
 
-> Généré par `python -m scripts.aws_cost` à partir des prix publics AWS relus le 2026-11-30 (`infrastructure/terraform/pricing/eu-west-3.json`, SKU et date d'effet de chaque ligne). Ne pas éditer à la main. **Rien n'est créé sur AWS** sans accord explicite de l'équipe sur un `terraform plan`.
+> Généré par `python -m scripts.aws_cost` à partir des prix publics AWS relus le 2026-12-06 (`infrastructure/terraform/pricing/eu-west-3.json`, SKU et date d'effet de chaque ligne). Ne pas éditer à la main. **Rien n'est créé sur AWS** sans accord explicite de l'équipe sur un `terraform plan`.
 
 Architecture : ADR-0020 (une instance de démonstration, allumée aux heures de travail, sauvegardes chiffrées sur S3, pas de NAT Gateway, de Load Balancer ni de base managée) et ADR-0021 (Elastic IP pour le nom de domaine et le certificat HTTPS).
 
@@ -11,24 +11,24 @@ Free Plan : crédits valables jusqu'au 24/12/2026 ou jusqu'à leur épuisement ;
 | Poste | Volume | $/mois |
 |---|---|---|
 | S3 sauvegardes (Standard) | 6 Go-mois | 0.14 |
-| EC2 t3.large (Linux, à la demande) | 239 h | 22.56 |
+| EC2 m7i-flex.large (Linux, à la demande) | 239 h | 26.70 |
 | Elastic IP (même instance éteinte, ADR-0021) | 730 h | 3.65 |
 | Disque EBS gp3 chiffré (même éteinte) | 30 Go-mois | 2.78 |
 | CloudWatch : journaux ingérés | 0.5 Go | 0.30 |
 | CloudWatch : alarme | 1 | 0.10 |
 | EventBridge Scheduler | 44 appels | 0.00 |
-| **Total** | | **29.54** |
+| **Total** | | **33.68** |
 
-Sur 6 mois : ≈ 177 $, pour un crédit d'environ 100 $ : le crédit couvre 3.4 mois. **Ce scénario dépasse le crédit** ; voir le scénario à la demande.
+Sur 6 mois : ≈ 202 $, pour un crédit d'environ 100 $ : le crédit couvre 3.0 mois. **Ce scénario dépasse le crédit** ; voir le scénario à la demande.
 
 ## Récapitulatif
 
 | Scénario | $/mois | Mois couverts par 100 $ |
 |---|---|---|
 | Instance non créée (sauvegardes seules) | 0.14 | 694.4 mois |
-| À la demande, ≈ 40 h/mois (tests, soutenances) | 10.75 | 9.3 mois |
-| Jours ouvrés 8 h - 19 h (≈ 239 h/mois) | 29.54 | 3.4 mois |
-| En continu (730 h/mois) | 75.89 | 1.3 mois |
+| À la demande, ≈ 40 h/mois (tests, soutenances) | 11.45 | 8.7 mois |
+| Jours ouvrés 8 h - 19 h (≈ 239 h/mois) | 33.68 | 3.0 mois |
+| En continu (730 h/mois) | 88.53 | 1.1 mois |
 
 Recommandation : créer l'instance sans le module `scheduler` (allumage à la main) tant que la démonstration n'a pas d'utilisateurs réguliers.
 
@@ -39,13 +39,13 @@ Allumée en continu (730 h/mois) :
 | Poste | Volume | $/mois |
 |---|---|---|
 | S3 sauvegardes (Standard) | 6 Go-mois | 0.14 |
-| EC2 t3.large (Linux, à la demande) | 730 h | 68.91 |
+| EC2 m7i-flex.large (Linux, à la demande) | 730 h | 81.56 |
 | Elastic IP (même instance éteinte, ADR-0021) | 730 h | 3.65 |
 | Disque EBS gp3 chiffré (même éteinte) | 30 Go-mois | 2.78 |
 | CloudWatch : journaux ingérés | 0.5 Go | 0.30 |
 | CloudWatch : alarme | 1 | 0.10 |
 | EventBridge Scheduler | 44 appels | 0.00 |
-| **Total** | | **75.89** |
+| **Total** | | **88.53** |
 
 Instance non créée (`enable_demo_instance = false`) : sauvegardes seules.
 
@@ -59,8 +59,9 @@ Selon la taille d'instance ($/mois, tout compris) :
 | Instance | 8 h - 19 h jours ouvrés | En continu | Mémoire |
 |---|---|---|---|
 | t3.medium | 18.26 | 41.43 | 4 Gio : insuffisant (pic mesuré ≈ 4,5 Gio) |
-| t3.large | 29.54 | 75.89 | 8 Gio : retenu |
-| t3.xlarge | 52.10 | 144.80 | 16 Gio |
+| t3.large | 29.54 | 75.89 | 8 Gio : refusé en Free Plan |
+| m7i-flex.large | 33.68 | 88.53 | 8 Gio : retenu (éligible Free Plan) |
+| t3.xlarge | 52.10 | 144.80 | 16 Gio : refusé en Free Plan |
 
 ## Hypothèses et limites
 

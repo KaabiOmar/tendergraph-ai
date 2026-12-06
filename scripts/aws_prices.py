@@ -27,7 +27,7 @@ BASE = (
     + "/index.json"
 )
 OUT = Path(__file__).resolve().parents[1] / "infrastructure/terraform/pricing" / f"{REGION}.json"
-INSTANCE_TYPES = ("t3.medium", "t3.large", "t3.xlarge")
+INSTANCE_TYPES = ("t3.medium", "t3.large", "t3.xlarge", "m7i-flex.large")
 
 
 def _wanted(service: str, sku_attrs: dict) -> str | None:
