@@ -10,7 +10,7 @@
 
 | Élément | Valeur |
 |---|---|
-| Site | https://13-39-1-162.sslip.io (nom provisoire ; certificat Let's Encrypt, renouvelé par Caddy) |
+| Site | https://tendergraphai.duckdns.org (sous-domaine DuckDNS gratuit vers l'Elastic IP ; certificat Let's Encrypt renouvelé par Caddy ; HTTP redirigé vers HTTPS) |
 | Instance | `i-09f18cfe13e295995`, `m7i-flex.large` (t3.large refusé en Free Plan, ADR-0020 amendé) |
 | Adresse fixe | Elastic IP `13.39.1.162` (ADR-0021) |
 | Secrets | SSM Parameter Store `/tendergraph/dev/*` |
@@ -22,7 +22,7 @@
 
 Vérifié : HTTPS et redirection, connexion (cookie `Secure`, `HttpOnly`), origine étrangère
 refusée (403), ports 22/5432/9092/8000/3000 fermés, journaux CloudWatch par conteneur,
-bucket non public. Restent : le nom de domaine définitif, le modèle entraîné, la recette
+bucket non public. Restent : le modèle entraîné, la recette
 fonctionnelle dans le navigateur et l'annotation humaine.
 
 Corrections faites pendant le déploiement : type d'instance éligible au Free Plan, plugin
