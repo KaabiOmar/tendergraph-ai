@@ -1,0 +1,152 @@
+# =============================================================================
+# TenderGraph AI — surcharge « production » (instance de démonstration AWS, ADR-0020)
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# Sur l'instance, `infrastructure/deploy/render-env.sh` écrit le .env (secrets lus
+# dans SSM Parameter Store) avec COMPOSE_FILE, qui ajoute docker-compose.aws.yml
+# (journaux CloudWatch) : un simple `docker compose ...` suffit.
+# Seul Caddy est publié (80/443). PostgreSQL, Kafka, l'API et le frontend restent
+# sur le réseau interne de Compose.
+# Répétition locale : docs/architecture/05-plan-deploiement-aws.md (étape 2g).
+# =============================================================================
+
+x-python: &python
+  image: tendergraph-python:${IMAGE_TAG:-local}
+  build:
+    context: .
+    dockerfile: infrastructure/docker/python/Dockerfile
+  environment:
+    # Mot de passe sans caractère spécial (vérifié par render-env.sh) : il est
+    # inséré tel quel dans l'URL.
+    DATABASE_URL: postgresql://${POSTGRES_USER:-tendergraph}:${POSTGRES_PASSWORD:?Definir POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-tendergraph}
+    KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+    # Chemins relatifs au dossier de travail /app (volume data ci-dessous)
+    DATA_LAKE_URI: file://./data/lake
+    PRIVATE_STORAGE_URI: file://./data/private
+    MODEL_STORE_URI: file://./data/models
+    SESSION_COOKIE_SECURE: "true"
+    SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-7}
+    CORS_ORIGINS: ${CORS_ORIGINS:?Definir CORS_ORIGINS (https://<domaine>)}
+    EXPORT_SIGNING_KEY: ${EXPORT_SIGNING_KEY:?Definir EXPORT_SIGNING_KEY}
+    DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo@tendergraph.local}
+    DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-}
+    HTTP_USER_AGENT: ${HTTP_USER_AGENT:?Definir HTTP_USER_AGENT (contact de l'equipe)}
+    BOAMP_API_BASE_URL: https://boamp-datadila.opendatasoft.com/api/explore/v2.1
+    TED_API_BASE_URL: https://api.ted.europa.eu
+    LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  volumes:
+    # Data Lake, documents privés, modèles : sur le disque de l'instance, là où
+    # la sauvegarde nocturne les lit (/opt/tendergraph/app/data).
+    - ${DATA_DIR:-./data}:/app/data
+    # Modèle e5 (Hugging Face) et paquets Spark : téléchargés une seule fois
+    - python_cache:/cache
+  restart: unless-stopped
+
+services:
+  postgres:
+    container_name: !reset null
+    ports: !reset []
+    mem_limit: 1g
+
+  kafka:
+    container_name: !reset null
+    ports: !reset []
+    environment:
+      KAFKA_HEAP_OPTS: "-Xms256m -Xmx512m"
+    mem_limit: 1g
+
+  # --- Tâches uniques, rejouées à chaque `up` (idempotentes) -------------------
+  migrate:
+    <<: *python
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  kafka-init:
+    <<: *python
+    # Kafka garde ses journaux dans le conteneur : les topics sont recréés si besoin
+    command: ["python", "-m", "streaming.kafka.create_topics"]
+    restart: "no"
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  # --- Services permanents ------------------------------------------------------
+  api:
+    <<: *python
+    mem_limit: 2500m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 60s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      kafka-init:
+        condition: service_completed_successfully
+
+  outbox-relay:
+    <<: *python
+    command: ["python", "-m", "streaming.kafka.outbox_relay"]
+    mem_limit: 512m
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      kafka-init:
+        condition: service_completed_successfully
+
+  # Collecte incrémentale -> Spark -> PostgreSQL -> embeddings -> matching.
+  # Gourmande en CPU : lancée seulement avec le profil « collect »
+  # (COMPOSE_PROFILES=collect dans le .env, ou `docker compose --profile collect up -d`).
+  refresh:
+    <<: *python
+    command: ["python", "-m", "scripts.refresh", "--every", "${REFRESH_EVERY_SECONDS:-21600}"]
+    profiles: ["collect"]
+    mem_limit: 3g
+    depends_on:
+      api:
+        condition: service_healthy
+
+  frontend:
+    image: tendergraph-frontend:${IMAGE_TAG:-local}
+    build:
+      context: frontend
+      args:
+        API_INTERNAL_URL: http://api:8000
+    environment:
+      API_INTERNAL_URL: http://api:8000
+    mem_limit: 512m
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Seul point d'entrée : HTTPS (certificat Let's Encrypt obtenu et renouvelé par
+  # Caddy), /api/v1/* vers l'API, le reste vers le frontend.
+  caddy:
+    image: caddy:2.11.9-alpine
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+    environment:
+      DOMAIN: ${DOMAIN:?Definir DOMAIN (nom de domaine public)}
+    volumes:
+      - ./infrastructure/docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificats conservés : pas de nouvelle demande à chaque redémarrage
+      - caddy_data:/data
+      - caddy_config:/config
+    mem_limit: 256m
+    restart: unless-stopped
+    depends_on:
+      - api
+      - frontend
+
+volumes:
+  python_cache:
+  caddy_data:
+  caddy_config:

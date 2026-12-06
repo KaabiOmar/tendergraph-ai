@@ -6,4 +6,10 @@ enable_demo_instance = false
 # Allumage automatique 8 h - 19 h les jours ouvrés (sinon : aws ec2 start-instances)
 enable_work_hours_schedule = false
 # alert_email        = "equipe@example.org"
-# github_repository  = "proprietaire/tendergraph-ai"
+# github_repository  = "KaabiOmar/tendergraph-ai"
+
+# Ports 80/443 ouverts à tous : nécessaire au certificat Let's Encrypt (défi HTTP-01)
+# allowed_cidr = "0.0.0.0/0"
+# Crédits CPU T3 : "unlimited" (défaut AWS, surplus facturé si la moyenne CPU sur
+# 24 h dépasse 30 %) ou "standard" (bridée, sans surcoût)
+# cpu_credits = "unlimited"

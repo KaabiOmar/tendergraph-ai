@@ -1,0 +1,16 @@
+# Contexte = racine du dépôt. Liste blanche : seul le code d'exécution entre dans
+# l'image (jamais .env, data/, .git, .venv ni node_modules).
+*
+!pyproject.toml
+!uv.lock
+!alembic.ini
+!infrastructure/spark/
+!ai/
+!backend/
+!bid_assistant/
+!ingestion/
+!storage/
+!streaming/
+!scripts/
+**/__pycache__
+**/tests/

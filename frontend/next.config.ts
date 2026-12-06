@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 const API_INTERNAL_URL = (process.env.API_INTERNAL_URL || "http://localhost:8000").replace(/\/+$/, "");
 
 const nextConfig: NextConfig = {
+  /** Image Docker minimale (`frontend/Dockerfile`) : `node .next/standalone/server.js`. */
+  output: "standalone",
   cacheComponents: true,
   /**
    * Le navigateur appelle l'API sur la même origine (`/api/v1/...`) : le cookie de

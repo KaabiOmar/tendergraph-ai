@@ -5,10 +5,17 @@
 set -euo pipefail
 dnf install -y docker git
 systemctl enable --now docker
+# Plugin Compose : version figée (variable compose_version), somme SHA-256 vérifiée
 mkdir -p /usr/local/lib/docker/cli-plugins
-curl -fsSL "https://github.com/docker/compose/releases/latest/download/docker-compose-linux-x86_64" \
-  -o /usr/local/lib/docker/cli-plugins/docker-compose
-chmod +x /usr/local/lib/docker/cli-plugins/docker-compose
+cd /usr/local/lib/docker/cli-plugins
+compose_url="https://github.com/docker/compose/releases/download/${compose_version}/docker-compose-linux-x86_64"
+curl -fsSL "$compose_url" -o docker-compose-linux-x86_64
+curl -fsSL "$compose_url.sha256" -o docker-compose-linux-x86_64.sha256
+sha256sum -c docker-compose-linux-x86_64.sha256
+mv docker-compose-linux-x86_64 docker-compose
+rm docker-compose-linux-x86_64.sha256
+chmod +x docker-compose
+cd /
 mkdir -p /opt/tendergraph
 
 # Sauvegarde nocturne chiffrée vers S3 (versionnée, anciennes versions expirées)
@@ -20,6 +27,7 @@ docker compose exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRE
 aws s3 cp /opt/tendergraph/postgres.dump "s3://${backup_bucket}/postgres/postgres.dump" --region "${region}"
 aws s3 sync data/lake "s3://${backup_bucket}/lake" --region "${region}" --exclude "_state/checkpoints/*"
 aws s3 sync data/private "s3://${backup_bucket}/private" --region "${region}"
+aws s3 sync data/models "s3://${backup_bucket}/models" --region "${region}"
 SCRIPT
 chmod +x /usr/local/bin/tendergraph-backup
 

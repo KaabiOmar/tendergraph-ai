@@ -1,0 +1,25 @@
+# Reverse proxy de l'instance de démonstration (docker-compose.prod.yml).
+# {$DOMAIN} : nom public -> certificat Let's Encrypt automatique (port 80 joignable
+# depuis Internet pour le défi HTTP-01) ; « localhost » -> certificat local de Caddy
+# (répétition sur un poste). HTTP est redirigé vers HTTPS par Caddy.
+
+{$DOMAIN} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		X-Frame-Options DENY
+		-Server
+	}
+
+	# Même origine que le site : le cookie de session reste « first-party ».
+	# L'API reçoit directement les envois de fichiers (DCE), sans passer par Next.js.
+	handle /api/v1/* {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+}
