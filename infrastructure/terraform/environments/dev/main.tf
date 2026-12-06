@@ -33,14 +33,15 @@ module "s3" {
 }
 
 module "iam" {
-  source             = "../../modules/iam"
-  name_prefix        = local.name_prefix
-  account_id         = data.aws_caller_identity.current.account_id
-  region             = var.aws_region
-  backup_bucket_arn  = module.s3.bucket_arn
-  github_repository  = var.github_repository
-  parameter_path     = local.parameter_path
-  app_log_group_name = local.app_log_group_name
+  source                      = "../../modules/iam"
+  name_prefix                 = local.name_prefix
+  account_id                  = data.aws_caller_identity.current.account_id
+  region                      = var.aws_region
+  backup_bucket_arn           = module.s3.bucket_arn
+  github_repository           = var.github_repository
+  github_immutable_repository = var.github_immutable_repository
+  parameter_path              = local.parameter_path
+  app_log_group_name          = local.app_log_group_name
 }
 
 module "compute" {
@@ -53,6 +54,7 @@ module "compute" {
   backup_bucket_name    = module.s3.bucket_name
   allowed_cidr          = var.allowed_cidr
   cpu_credits           = var.cpu_credits
+  elastic_ip            = var.enable_elastic_ip
 }
 
 module "scheduler" {

@@ -26,3 +26,8 @@ output "parameter_path" {
 output "app_log_group" {
   value = var.enable_demo_instance ? module.monitoring[0].log_group_name : null
 }
+
+output "demo_public_ip" {
+  description = "Adresse à mettre dans l'enregistrement DNS A du domaine (fixe si enable_elastic_ip)"
+  value       = var.enable_demo_instance ? module.compute[0].public_ip : null
+}

@@ -95,7 +95,12 @@ data "aws_iam_policy_document" "github_assume" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:ref:refs/heads/main"]
+      # Ancien format (propriétaire/dépôt) et format « immuable » de GitHub
+      # (propriétaire@id/dépôt@id), utilisé par les dépôts qui l'ont activé
+      values = distinct(compact([
+        "repo:${var.github_repository}:ref:refs/heads/main",
+        var.github_immutable_repository == null ? null : "repo:${var.github_immutable_repository}:ref:refs/heads/main",
+      ]))
     }
   }
 }

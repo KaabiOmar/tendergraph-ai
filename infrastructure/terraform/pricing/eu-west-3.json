@@ -1,6 +1,6 @@
 {
  "region": "eu-west-3",
- "fetched": "2026-11-30T23:15:33+00:00",
+ "fetched": "2026-12-06T16:59:21+00:00",
  "prices": [
   {
    "name": "ec2:t3.xlarge",
@@ -9,7 +9,7 @@
    "usd": 0.1888,
    "begin_range": "0",
    "description": "$0.1888 per On Demand Linux t3.xlarge Instance Hour",
-   "effective": "2026-11-01T00:00:00Z"
+   "effective": "2026-12-01T00:00:00Z"
   },
   {
    "name": "ebs:gp3-gb-month",
@@ -18,7 +18,7 @@
    "usd": 0.0928,
    "begin_range": "0",
    "description": "$0.0928 per GB-month of General Purpose (gp3) provisioned storage - EU (Paris)",
-   "effective": "2026-11-01T00:00:00Z"
+   "effective": "2026-12-01T00:00:00Z"
   },
   {
    "name": "ec2:t3.medium",
@@ -27,7 +27,16 @@
    "usd": 0.0472,
    "begin_range": "0",
    "description": "$0.0472 per On Demand Linux t3.medium Instance Hour",
-   "effective": "2026-11-01T00:00:00Z"
+   "effective": "2026-12-01T00:00:00Z"
+  },
+  {
+   "name": "ec2:m7i-flex.large",
+   "sku": "SUWB6D66AYN82URH",
+   "unit": "Hrs",
+   "usd": 0.11172,
+   "begin_range": "0",
+   "description": "$0.11172 per On Demand Linux m7i-flex.large Instance Hour",
+   "effective": "2026-12-01T00:00:00Z"
   },
   {
    "name": "ebs:snapshot-gb-month",
@@ -36,7 +45,7 @@
    "usd": 0.053,
    "begin_range": "0",
    "description": "$0.053 per GB-Month of snapshot data stored",
-   "effective": "2026-11-01T00:00:00Z"
+   "effective": "2026-12-01T00:00:00Z"
   },
   {
    "name": "ec2:t3.large",
@@ -45,7 +54,7 @@
    "usd": 0.0944,
    "begin_range": "0",
    "description": "$0.0944 per On Demand Linux t3.large Instance Hour",
-   "effective": "2026-11-01T00:00:00Z"
+   "effective": "2026-12-01T00:00:00Z"
   },
   {
    "name": "vpc:public-ipv4-hour",
@@ -54,7 +63,7 @@
    "usd": 0.005,
    "begin_range": "0",
    "description": "$0.005 per In-use public IPv4 address per hour",
-   "effective": "2026-11-17T00:00:00Z"
+   "effective": "2026-12-01T00:00:00Z"
   },
   {
    "name": "s3:standard-gb-month",

@@ -39,4 +39,5 @@ n'a pas ces droits, l'erreur `AccessDenied` le dira explicitement au `plan` ou
 
 Le compte Free Plan est fermé automatiquement **6 mois après sa création** ou à
 épuisement des crédits. Noter ici la date de création du compte et la date
-limite qui en découle : `____________`.
+limite qui en découle : **24/12/2026** (affichée par la console le 02/12/2026, 100 $ de
+crédits restants à cette date).

@@ -39,3 +39,13 @@
 - Alternatives écartées : MSK et RDS (plusieurs dizaines de $ par mois chacun),
   ECS/Fargate avec Load Balancer (Load Balancer facturé en continu), Lambda
   collectrices dès maintenant (réécriture du stockage avant tout bénéfice).
+
+## Amendements
+
+- 06/12/2026 : un compte Free Plan refuse `t3.large` (« not eligible for Free Tier »).
+  Instance retenue : `m7i-flex.large` (2 vCPU, 8 Gio, x86_64), seul type éligible avec
+  assez de mémoire ; 0,1117 $/h à Paris contre 0,0944 $/h (chiffrage régénéré). Pas de
+  crédits CPU sur ce type (`cpu_credits` ne s'applique qu'aux instances `t*`).
+- 06/12/2026 : Elastic IP pour le nom de domaine et le HTTPS (ADR-0021).
+- 06/12/2026 : le plugin buildx est installé par cloud-init (requis par
+  `docker compose build`, absent du paquet docker d'Amazon Linux 2023).

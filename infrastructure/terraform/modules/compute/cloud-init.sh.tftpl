@@ -3,18 +3,28 @@
 # Le code est déployé ensuite par GitHub Actions (SSM) ou à la main par Session
 # Manager ; les secrets (.env) ne passent jamais par ce script.
 set -euo pipefail
-dnf install -y docker git
+dnf install -y --setopt=retries=10 docker git
 systemctl enable --now docker
 # Plugin Compose : version figée (variable compose_version), somme SHA-256 vérifiée
 mkdir -p /usr/local/lib/docker/cli-plugins
 cd /usr/local/lib/docker/cli-plugins
 compose_url="https://github.com/docker/compose/releases/download/${compose_version}/docker-compose-linux-x86_64"
-curl -fsSL "$compose_url" -o docker-compose-linux-x86_64
-curl -fsSL "$compose_url.sha256" -o docker-compose-linux-x86_64.sha256
+curl -fsSL --retry 10 --retry-delay 3 --retry-all-errors "$compose_url" -o docker-compose-linux-x86_64
+curl -fsSL --retry 10 --retry-delay 3 --retry-all-errors "$compose_url.sha256" -o docker-compose-linux-x86_64.sha256
 sha256sum -c docker-compose-linux-x86_64.sha256
 mv docker-compose-linux-x86_64 docker-compose
 rm docker-compose-linux-x86_64.sha256
 chmod +x docker-compose
+# Plugin buildx (requis par `docker compose build`, absent du paquet docker d'AL2023) :
+# version figée (variable buildx_version), somme SHA-256 vérifiée
+buildx_file="buildx-${buildx_version}.linux-amd64"
+buildx_url="https://github.com/docker/buildx/releases/download/${buildx_version}"
+curl -fsSL --retry 10 --retry-delay 3 --retry-all-errors "$buildx_url/$buildx_file" -o "$buildx_file"
+curl -fsSL --retry 10 --retry-delay 3 --retry-all-errors "$buildx_url/checksums.txt" -o buildx-checksums.txt
+grep " \*$buildx_file$" buildx-checksums.txt | sha256sum -c -
+mv "$buildx_file" docker-buildx
+rm buildx-checksums.txt
+chmod +x docker-buildx
 cd /
 mkdir -p /opt/tendergraph
 

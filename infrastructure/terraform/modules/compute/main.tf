@@ -57,12 +57,17 @@ resource "aws_instance" "demo" {
     backup_bucket   = var.backup_bucket_name
     region          = var.region
     compose_version = var.compose_version
+    buildx_version  = var.buildx_version
   })
 
-  # T3 : « unlimited » facture le surplus si la moyenne CPU sur 24 h dépasse la
-  # ligne de base ; « standard » bride l'instance sans surcoût.
-  credit_specification {
-    cpu_credits = var.cpu_credits
+  # Instances burstables (t*) seulement : « unlimited » facture le surplus si la
+  # moyenne CPU sur 24 h dépasse la ligne de base ; « standard » bride sans surcoût.
+  # m7i-flex (retenu en Free Plan) n'a pas de crédits CPU.
+  dynamic "credit_specification" {
+    for_each = startswith(var.instance_type, "t") ? [var.cpu_credits] : []
+    content {
+      cpu_credits = credit_specification.value
+    }
   }
 
   metadata_options {
@@ -78,8 +83,24 @@ resource "aws_instance" "demo" {
   }
 
   lifecycle {
-    ignore_changes = [ami] # pas de remplacement à chaque nouvelle AMI
+    # Ni remplacement à chaque nouvelle AMI, ni arrêt/redémarrage quand cloud-init
+    # change (il ne s'exécute qu'au premier démarrage d'une nouvelle instance)
+    ignore_changes = [ami, user_data]
   }
+
+  tags = {
+    Name = "${var.name_prefix}-demo"
+  }
+}
+
+# Adresse fixe (ADR-0021) : le nom de domaine et le certificat HTTPS restent valides
+# d'un démarrage à l'autre. Facturée à l'heure, instance allumée ou éteinte.
+# L'IPv4 attribuée au lancement sert seulement jusqu'à l'association (cloud-init
+# réessaie ses téléchargements pendant ce changement d'adresse).
+resource "aws_eip" "demo" {
+  count    = var.elastic_ip ? 1 : 0
+  domain   = "vpc"
+  instance = aws_instance.demo.id
 
   tags = {
     Name = "${var.name_prefix}-demo"

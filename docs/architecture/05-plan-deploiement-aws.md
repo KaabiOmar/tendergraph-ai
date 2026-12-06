@@ -6,6 +6,32 @@
 > Les coûts des services absents de `pricing/eu-west-3.json` sont des **ordres de grandeur**
 > à relire avec `scripts/aws_prices.py` avant toute décision (règle du projet).
 
+## État au 06/12/2026 : démonstration déployée (palier 1)
+
+| Élément | Valeur |
+|---|---|
+| Site | https://tendergraphai.duckdns.org (sous-domaine DuckDNS gratuit vers l'Elastic IP ; certificat Let's Encrypt renouvelé par Caddy ; HTTP redirigé vers HTTPS) |
+| Instance | `i-09f18cfe13e295995`, `m7i-flex.large` (t3.large refusé en Free Plan, ADR-0020 amendé) |
+| Adresse fixe | Elastic IP `13.39.1.162` (ADR-0021) |
+| Secrets | SSM Parameter Store `/tendergraph/dev/*` |
+| Données | base de dev restaurée (9 489 avis, 200 recommandations), lake 176 Mo ; modèle entraîné absent (`data/models` à récupérer : classement de repli en attendant) |
+| Compte de démonstration | `demo@tendergraph.local`, mot de passe dans `/tendergraph/dev/DEMO_USER_PASSWORD` |
+| Sauvegarde | `s3://tendergraph-dev-backup-235665523304` (testée) |
+| Alertes | budget 15 $/mois et alarme d'état, e-mail confirmé |
+| Déploiement continu | workflow « Deploy » (lancé à la main), variables GitHub renseignées |
+
+Vérifié : HTTPS et redirection, connexion (cookie `Secure`, `HttpOnly`), origine étrangère
+refusée (403), ports 22/5432/9092/8000/3000 fermés, journaux CloudWatch par conteneur,
+bucket non public. Restent : le modèle entraîné, la recette
+fonctionnelle dans le navigateur et l'annotation humaine.
+
+Corrections faites pendant le déploiement : type d'instance éligible au Free Plan, plugin
+buildx installé par cloud-init (requis par `docker compose build`).
+
+Utilisation : `aws ec2 start-instances` / `stop-instances --instance-ids i-09f18cfe13e295995
+--profile tendergraph` ; éteinte, l'Elastic IP, le disque et les sauvegardes restent facturés (≈ 6,60 $/mois :
+3,65 + 2,78 + 0,14).
+
 ## 1. Principe : deux paliers
 
 | Palier | Objectif | Architecture | Coût |

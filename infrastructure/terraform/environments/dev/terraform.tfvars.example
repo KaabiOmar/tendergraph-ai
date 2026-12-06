@@ -13,3 +13,7 @@ enable_work_hours_schedule = false
 # Crédits CPU T3 : "unlimited" (défaut AWS, surplus facturé si la moyenne CPU sur
 # 24 h dépasse 30 %) ou "standard" (bridée, sans surcoût)
 # cpu_credits = "unlimited"
+# Adresse IPv4 fixe pour le domaine et le certificat HTTPS (ADR-0021, ≈ 3,65 $/mois)
+# enable_elastic_ip = true
+# Dépôts GitHub au format de sub « immuable » (gh api repos/<dépôt>/actions/oidc/customization/sub)
+# github_immutable_repository = "KaabiOmar@61543325/tendergraph-ai@1429783391"
