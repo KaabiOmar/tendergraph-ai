@@ -93,7 +93,9 @@ CONSTRAINTS: tuple[tuple[str, str, str], ...] = (
     ("file_size", r"(taille|poids|volume)[^.]{0,60}?(?P<n>\d+) ?(?P<u>mo|go)\b", "Taille maximale"),
     (
         "naming",
-        r"\b(nommes?|intitules?|denommes?|nommage|nomenclature des fichiers)\b",
+        # Formulations explicites seulement : « intitulé » seul vise souvent autre chose
+        r"\bnommage\b|nomenclature des fichiers|nom (du|des) fichiers?|"
+        r"fichiers? (seront|doivent etre|devront etre) (nommes|intitules|denommes|renommes)",
         "Nommage des fichiers",
     ),
     (

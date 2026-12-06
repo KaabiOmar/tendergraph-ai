@@ -61,7 +61,7 @@ Aucun fichier `.env` n'est versionné ; seul `.env.example` l'est.
 | `/opportunites` | Recommandations paginées par curseur (« Charger plus »), filtres locaux (département, date limite, texte), tri (score global, date limite), score décomposé, passages cités, lien vers l'avis officiel, ajout au pipeline. | `GET /recommendations`, `POST /opportunities/{tender_id}/save` |
 | `/opportunites/[id]` | Analyse d'une recommandation : en-tête de l'avis, score décomposé (administratif = « À vérifier »), passages cités tels que renvoyés avec leur référence remportée, description complète avec passages et termes communs surlignés, compétences partagées, points à vérifier, avis « Pertinent / Pas pertinent », ajout au pipeline. | `GET /recommendations/{id}`, `POST /feedback`, `POST /opportunities/{tender_id}/save` |
 | `/profil` | Profil de l'entreprise : bandeau de provenance (`profile_source`), compétences par type (descripteurs BOAMP / codes CPV) avec source et état de validation, références remportées. | `GET /companies/me` |
-| `/pipeline` | Pipeline commercial regroupé par statut (Nouveau → Écarté), changement de statut et notes. | `GET /opportunities`, `PATCH /opportunities/{id}` |
+| `/pipeline` | « Marchés suivis » (pipeline commercial) regroupés par statut (Nouveau → Écarté), changement de statut et notes. | `GET /opportunities`, `PATCH /opportunities/{id}` |
 
 États communs : squelettes de chargement (`<Suspense>`), erreurs de l'API affichées avec `title`, `detail`
 et `request_id`, page `not-found` (recommandation inconnue ou route absente), `error.tsx` en dernier recours.

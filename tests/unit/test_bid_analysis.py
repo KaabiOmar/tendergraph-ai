@@ -291,3 +291,24 @@ def test_user_decision_overrides_the_suggestion_and_rejected_rows_disappear():
         today=date(2026, 11, 30),
     )
     assert [r.status for r in rows] == ["missing_document", "validated"]
+
+
+def _txt(text: str) -> ParsedDocument:
+    return ParsedDocument(
+        document_id="d1",
+        file_name="RC.txt",
+        format=FileFormat.TXT,
+        readable=True,
+        issues=[],
+        blocks=[ParsedBlock(text=text, page=None, section=None, is_table=False)],
+    )
+
+
+def test_file_naming_constraint_needs_an_explicit_phrase():
+    """« intitulé du lot » (texte du formulaire DC1) n'est pas une règle de nommage."""
+    lot = extract([_txt("Indiquer l'intitulé du ou des lots tels qu'ils figurent dans l'avis.")])
+    assert not any(e.description == "Nommage des fichiers" for e in lot)
+    named = extract(
+        [_txt("Les fichiers devront être nommés selon la nomenclature suivante : NOM_PIECE.pdf.")]
+    )
+    assert any(e.description == "Nommage des fichiers" for e in named)

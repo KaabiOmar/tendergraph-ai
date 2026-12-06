@@ -230,3 +230,22 @@ def test_dangerous_archives_are_refused_without_storing_anything():
     ).json()
     assert result["files"] == [] and any("refusée" in s for s in result["skipped"])
     assert client.post(f"{base}/analyze").status_code == 409  # rien à analyser
+
+
+def test_forms_to_fill_are_not_read_as_tender_rules():
+    """Le texte d'un formulaire DC1 vierge ne produit aucune exigence (c'est un modèle)."""
+    from pathlib import Path
+
+    client, _ = new_org()
+    app = client.post("/api/v1/applications", json={"tender_id": a_tender()}).json()
+    base = f"/api/v1/applications/{app['id']}"
+    form = (
+        Path(__file__).parents[2]
+        / "tests/fixtures/recorded/forms/DC4_2023_Duree_contrat_sous_traitance.docx"
+    ).read_bytes()
+    rc = b"Le candidat fournira un memoire technique."
+    client.post(f"{base}/documents", files=[("files", ("DC4_formulaire.docx", form, "application/octet-stream")),
+                                             ("files", ("RC.txt", rc, "text/plain"))])  # fmt: skip
+    client.post(f"{base}/analyze")
+    sources = {r["source_name"] for r in client.get(f"{base}/requirements").json()}
+    assert sources == {"RC.txt"}

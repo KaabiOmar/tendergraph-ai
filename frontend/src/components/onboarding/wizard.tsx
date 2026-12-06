@@ -117,9 +117,20 @@ export function useAutosave<T>(draft: T, toPatch: (d: T) => Patch, valid = true)
   }, [draft, flush]);
 }
 
-export function Wizard({ initial, descriptors }: { initial: OnboardingState; descriptors: Descriptor[] }) {
+export function Wizard({
+  initial,
+  descriptors,
+  startStep,
+}: {
+  initial: OnboardingState;
+  descriptors: Descriptor[];
+  /** Étape ouverte d'emblée (lien « Ajouter dans mes documents » de la matrice). */
+  startStep?: string;
+}) {
   const [state, setState] = useState(initial);
-  const [step, setStep] = useState<Step>(initial.current_step);
+  const [step, setStep] = useState<Step>(
+    STEPS.find((s) => s.id === startStep)?.id ?? initial.current_step,
+  );
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [problem, setProblem] = useState<Problem | null>(null);
   const [resetKey, setResetKey] = useState(0);

@@ -9,7 +9,7 @@ const AUTH_PATHS = ["/connexion", "/inscription"];
 const LINKS = [
   { href: "/", label: "Vue d'ensemble" },
   { href: "/opportunites", label: "Opportunités" },
-  { href: "/pipeline", label: "Pipeline" },
+  { href: "/pipeline", label: "Marchés suivis" },
   { href: "/candidatures", label: "Candidatures" },
   { href: "/annotation", label: "Annotation" },
   { href: "/profil", label: "Profil entreprise" },

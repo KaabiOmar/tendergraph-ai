@@ -28,16 +28,16 @@ export function SaveButton({ tenderId, initiallySaved, compact = false }: { tend
   if (saved) {
     return (
       <span className="inline-flex items-center gap-1 rounded-md bg-emerald-50 px-2 py-1 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200" role="status">
-        ✓ Dans le pipeline
+        ✓ Marché suivi
       </span>
     );
   }
   return (
     <div className="flex flex-col gap-2">
       <button type="button" onClick={save} disabled={pending} className={compact ? BTN_SECONDARY : BTN_PRIMARY}>
-        {pending ? "Ajout…" : "Ajouter au pipeline"}
+        {pending ? "Ajout…" : "Suivre ce marché"}
       </button>
-      {problem ? <ProblemPanel problem={problem} context="Ajout au pipeline impossible" /> : null}
+      {problem ? <ProblemPanel problem={problem} context="Suivi du marché impossible" /> : null}
     </div>
   );
 }

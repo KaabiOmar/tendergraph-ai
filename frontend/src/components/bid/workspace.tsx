@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -249,7 +250,7 @@ export function BidWorkspace({
               type="file"
               multiple
               required
-              accept=".pdf,.docx,.xlsx,.txt,.zip"
+              accept=".pdf,.doc,.docx,.xlsx,.txt,.zip"
               className="text-sm"
             />
           </Field>
@@ -423,7 +424,20 @@ export function BidWorkspace({
                         {STATUS[row.status].label}
                       </Badge>
                     </td>
-                    <td className="py-2 text-slate-700">{row.evidence}</td>
+                    <td className="py-2 text-slate-700">
+                      {row.evidence}
+                      {row.status === "missing_document" ? (
+                        <>
+                          {" "}
+                          <Link
+                            href="/onboarding?etape=documents"
+                            className="font-medium text-sky-700 underline"
+                          >
+                            Ajouter dans mes documents
+                          </Link>
+                        </>
+                      ) : null}
+                    </td>
                   </tr>
                 ))}
               </tbody>

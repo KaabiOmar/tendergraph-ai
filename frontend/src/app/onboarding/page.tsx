@@ -7,7 +7,7 @@ import { requireUser, serverApi } from "@/lib/api/server";
 
 export const metadata = { title: "Profil de l'entreprise" };
 
-export default function OnboardingPage() {
+export default function OnboardingPage({ searchParams }: { searchParams: Promise<{ etape?: string }> }) {
   return (
     <>
       <PageHeader title="Profil de l'entreprise">
@@ -15,14 +15,15 @@ export default function OnboardingPage() {
         reprendre plus tard.
       </PageHeader>
       <Suspense fallback={<Skeleton lines={6} label="Chargement du profil…" />}>
-        <OnboardingLoader />
+        <OnboardingLoader searchParams={searchParams} />
       </Suspense>
     </>
   );
 }
 
-async function OnboardingLoader() {
+async function OnboardingLoader({ searchParams }: { searchParams: Promise<{ etape?: string }> }) {
   await connection();
+  const { etape } = await searchParams;
   const me = await requireUser({ allowIncompleteProfile: true });
   if (!me.company_id) return <ProblemPanel problem={{ title: "Aucune entreprise pour ce compte", status: 404 }} />;
   const api = await serverApi();
@@ -31,5 +32,5 @@ async function OnboardingLoader() {
     settle(api.GET("/api/v1/taxonomy/descriptors")),
   ]);
   if (!state.ok) return <ProblemPanel problem={state.problem} context="Profil indisponible" />;
-  return <Wizard initial={state.data} descriptors={descriptors.ok ? descriptors.data : []} />;
+  return <Wizard initial={state.data} descriptors={descriptors.ok ? descriptors.data : []} startStep={etape} />;
 }

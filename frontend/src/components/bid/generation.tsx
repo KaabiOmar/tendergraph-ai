@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { api, settle, type Problem, type Schemas } from "@/lib/api/client";
 import { BTN_PRIMARY, BTN_SECONDARY } from "../actions";
 import { INPUT } from "../forms";
@@ -147,7 +147,7 @@ export function GenerationPanel({
         ),
       async (doc) => {
         replace(doc);
-        setOpen(doc.id);
+        show(doc.id);
         await reload();
       },
     );
@@ -202,6 +202,14 @@ export function GenerationPanel({
     );
 
   const current = documents.find((d) => d.id === open) ?? null;
+  // L'éditeur s'affiche sous la liste : sans défilement, « Ouvrir » semblait sans effet
+  const editorRef = useRef<HTMLDivElement>(null);
+  const show = (documentId: string) => {
+    setOpen(documentId);
+    requestAnimationFrame(() =>
+      editorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }),
+    );
+  };
 
   return (
     <div className="mt-6 space-y-6">
@@ -300,9 +308,10 @@ export function GenerationPanel({
                   <button
                     type="button"
                     className={BTN_SECONDARY}
-                    onClick={() => setOpen(p.document_id)}
+                    aria-pressed={open === p.document_id}
+                    onClick={() => show(p.document_id!)}
                   >
-                    Ouvrir
+                    {open === p.document_id ? "Ouverte ↓" : "Ouvrir"}
                   </button>
                 ) : null}
               </li>
@@ -315,15 +324,17 @@ export function GenerationPanel({
         )}
       </Card>
 
-      {current ? (
-        <DocumentEditor
-          key={`${current.id}:${current.current_version}`}
-          applicationId={id}
-          doc={current}
-          busy={busy}
-          onPatch={patchDoc}
-        />
-      ) : null}
+      <div ref={editorRef} className="scroll-mt-4">
+        {current ? (
+          <DocumentEditor
+            key={`${current.id}:${current.current_version}`}
+            applicationId={id}
+            doc={current}
+            busy={busy}
+            onPatch={patchDoc}
+          />
+        ) : null}
+      </div>
 
       <Card>
         <CardTitle>Contrôles avant dépôt</CardTitle>

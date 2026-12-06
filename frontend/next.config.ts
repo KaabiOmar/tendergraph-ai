@@ -16,6 +16,19 @@ const nextConfig: NextConfig = {
     return [{ source: "/api/v1/:path*", destination: `${API_INTERNAL_URL}/api/v1/:path*` }];
   },
   partialPrefetching: true,
+  experimental: {
+    /**
+     * Le proxy coupe par défaut les corps de requête au-delà de 10 Mo : un DCE plus
+     * lourd arrivait tronqué à l'API (connexion coupée, erreur 500). L'API accepte
+     * 100 Mo par fichier, plusieurs fichiers par envoi.
+     */
+    proxyClientMaxBodySize: "250mb",
+    /**
+     * Délai d'attente de l'API par le proxy (30 s par défaut) : la lecture d'un PDF
+     * lourd est synchrone (mesuré : 42 s pour 17 plans scannés de 19 Mo).
+     */
+    proxyTimeout: 600_000,
+  },
   turbopack: {
     rules: {
       "*.css": {

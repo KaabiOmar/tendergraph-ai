@@ -36,14 +36,14 @@ export function PipelineBoard({ initialItems, initialCursor }: { initialItems: O
   if (items.length === 0) {
     return (
       <p className="rounded-lg border border-dashed border-slate-300 bg-white p-6 text-center text-sm text-slate-600">
-        Le pipeline est vide. Ajoutez une opportunité depuis la liste des recommandations ou sa page d&apos;analyse.
+        Aucun marché suivi. Suivez une opportunité depuis la liste des recommandations ou sa page d&apos;analyse.
       </p>
     );
   }
 
   return (
     <div className="space-y-6">
-      <nav aria-label="Statuts du pipeline" className="flex flex-wrap gap-2 text-sm">
+      <nav aria-label="Statuts des marchés suivis" className="flex flex-wrap gap-2 text-sm">
         {PIPELINE_STATUSES.map((s) => {
           const n = items.filter((o) => o.status === s.value).length;
           return (
@@ -69,7 +69,7 @@ export function PipelineBoard({ initialItems, initialCursor }: { initialItems: O
           </section>
         );
       })}
-      {problem ? <ProblemPanel problem={problem} context="Chargement du pipeline" /> : null}
+      {problem ? <ProblemPanel problem={problem} context="Chargement des marchés suivis" /> : null}
       {cursor ? (
         <div className="flex justify-center">
           <button type="button" className={BTN_SECONDARY} onClick={loadMore} disabled={loading}>

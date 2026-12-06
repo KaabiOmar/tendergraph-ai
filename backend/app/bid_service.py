@@ -241,6 +241,9 @@ def file(session: Session, app: Application, file_id: uuid.UUID) -> ApplicationF
 # --- analyse -----------------------------------------------------------------------------
 
 
+TEMPLATE_DOC_TYPES = {"modele_reponse", "bpu", "dpgf", "dqe", "acte_engagement"}
+
+
 def parsed_documents(session: Session, app: Application) -> list[ParsedDocument]:
     docs = []
     for f in files(session, app):
@@ -273,7 +276,12 @@ def analyze(session: Session, app: Application) -> dict:
     if not files(session, app):
         raise BidError(409, "importer d'abord les documents de la consultation")
     move(app, S.ANALYZING)
-    found = requirement_extractor.extract(parsed_documents(session, app))
+    # Formulaires et bordereaux à remplir : modèles, pas règles de la consultation ;
+    # leur texte (« intitulé du lot », « montant HT »…) produirait de fausses exigences
+    templates = {str(f.id) for f in files(session, app) if f.doc_type in TEMPLATE_DOC_TYPES}
+    found = requirement_extractor.extract(
+        [d for d in parsed_documents(session, app) if d.document_id not in templates]
+    )
     kept = session.scalars(
         select(TenderRequirement).where(
             TenderRequirement.application_id == app.id,
