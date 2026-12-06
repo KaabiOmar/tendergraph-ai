@@ -74,3 +74,9 @@ variable "cpu_credits" {
     error_message = "cpu_credits : « standard » ou « unlimited »."
   }
 }
+
+variable "enable_elastic_ip" {
+  description = "Adresse IPv4 fixe pour le nom de domaine et le certificat HTTPS (ADR-0021, ≈ 3,65 $/mois même instance éteinte)"
+  type        = bool
+  default     = false
+}

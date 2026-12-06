@@ -85,3 +85,17 @@ resource "aws_instance" "demo" {
     Name = "${var.name_prefix}-demo"
   }
 }
+
+# Adresse fixe (ADR-0021) : le nom de domaine et le certificat HTTPS restent valides
+# d'un démarrage à l'autre. Facturée à l'heure, instance allumée ou éteinte.
+# L'IPv4 attribuée au lancement sert seulement jusqu'à l'association (cloud-init
+# réessaie ses téléchargements pendant ce changement d'adresse).
+resource "aws_eip" "demo" {
+  count    = var.elastic_ip ? 1 : 0
+  domain   = "vpc"
+  instance = aws_instance.demo.id
+
+  tags = {
+    Name = "${var.name_prefix}-demo"
+  }
+}

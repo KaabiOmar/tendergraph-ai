@@ -43,3 +43,9 @@ variable "compose_version" {
   type        = string
   default     = "v5.7.2"
 }
+
+variable "elastic_ip" {
+  description = "Adresse IPv4 fixe (ADR-0021), facturée même instance éteinte"
+  type        = bool
+  default     = false
+}

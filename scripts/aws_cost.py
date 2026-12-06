@@ -23,6 +23,8 @@ WORKDAYS = 261 / 12  # jours ouvrés par mois en moyenne
 DEMO_HOURS = round(11 * WORKDAYS)  # 8 h - 19 h (module scheduler)
 ON_DEMAND_HOURS = 40  # allumée à la main pour les tests et les soutenances (hypothèse)
 CREDIT_USD = 100
+FREE_PLAN_END = "24/12/2026"  # console AWS, relevé le 02/12/2026
+ELASTIC_IP = True  # ADR-0021 : adresse fixe, facturée même instance éteinte
 
 # Volumes (mesurés sur le prototype le 01/12/2026, ou hypothèses)
 DISK_GB = 30  # données ≈ 2,5 Go (Data Lake 1,8 Go, PostgreSQL 0,5 Go) + images Docker
@@ -60,6 +62,12 @@ def scenario(table: dict, instance: str | None, hours: int) -> list[tuple[str, s
             hours * price(table, f"ec2:{instance}"),
         ),
         (
+            "Elastic IP (même instance éteinte, ADR-0021)",
+            f"{HOURS_FULL} h",
+            HOURS_FULL * price(table, "vpc:public-ipv4-hour"),
+        )
+        if ELASTIC_IP
+        else (
             "IPv4 publique (seulement instance allumée)",
             f"{hours} h",
             hours * price(table, "vpc:public-ipv4-hour"),
@@ -120,7 +128,11 @@ def main() -> int:
         "accord explicite de l'équipe sur un `terraform plan`.",
         "",
         "Architecture : ADR-0020 (une instance de démonstration, allumée aux heures de travail, "
-        "sauvegardes chiffrées sur S3, pas de NAT Gateway, de Load Balancer ni de base managée).",
+        "sauvegardes chiffrées sur S3, pas de NAT Gateway, de Load Balancer ni de base managée) "
+        "et ADR-0021 (Elastic IP pour le nom de domaine et le certificat HTTPS).",
+        "",
+        f"Free Plan : crédits valables jusqu'au {FREE_PLAN_END} ou jusqu'à leur épuisement ; ensuite, "
+        "passage en Paid Plan nécessaire (coûts au-delà des crédits facturés).",
         "",
         f"## Démonstration allumée de 8 h à 19 h les jours ouvrés (≈ {DEMO_HOURS} h/mois)",
         "",

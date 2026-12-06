@@ -53,6 +53,7 @@ module "compute" {
   backup_bucket_name    = module.s3.bucket_name
   allowed_cidr          = var.allowed_cidr
   cpu_credits           = var.cpu_credits
+  elastic_ip            = var.enable_elastic_ip
 }
 
 module "scheduler" {
